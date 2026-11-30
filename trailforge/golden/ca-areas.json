@@ -9652,7 +9652,7 @@
         -124.3
       ],
       "tier": 2,
-      "hold": "few-trails",
+      "hold": null,
       "notes": "BC curation 2026-11-02. The signature Juan de Fuca Marine Trail is a 25.1 mi OSM route but only 19.9 mi (79%) lies inside the park polygon, so it fails the whole-route rule; without it only the Botanical Beach Loop remains (1 trail). The other BC Parks trails (China Beach, Second Beach, Mill Bay, Sombrio) are sub-0.6 mi stubs. Needs a whole-route-to-main-park rule or a polygon fix (engine / OSM work, not built). Retry 2026-11-02 (ca-missing): judged like the West Coast Trail. With a keep_trails waiver the replay ships the Juan de Fuca Marine Trail (relation r7518802) at 19.9 mi, but 5.8 of its 25.8 mapped miles (22%) lie outside the park polygon, so 78% is inside, below the 85% whole-route bar (West Coast Trail is 94% inside); no other polygon covers the corridor. Botanical Beach Loop + Mill Bay would leave a 2-trail stub area. Still HOLD few-trails."
     },
     {

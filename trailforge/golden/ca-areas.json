@@ -528,6 +528,14 @@
     },
     {
       "id": "cape-chignecto-provincial-park-ca-ns",
+      "whole_route": [
+        {
+          "name": "Eatonville Trail",
+          "source": "https://www.openstreetmap.org/way/372269238",
+          "reason": "Whole route (M2, curated): the park polygon cuts the OSM Eatonville Trail (two footways) at a notch; the park holds at least 50% of it and no other area polygon holds the outside part. OSM only; no agency page is readable by automation.",
+          "min_share": 0.5
+        }
+      ],
       "province": "ns",
       "state": "Canada",
       "relation_id": 4855703,
@@ -8852,6 +8860,14 @@
     },
     {
       "id": "garibaldi-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Wedgemount Lake Trail",
+          "source": "https://www.openstreetmap.org/way/130624185",
+          "reason": "Whole route (M2, curated): Wedgemount Lake Trail is the park's trail to Wedgemount Lake; the polygon clips it (2.2 of 3.5 mi inside, 63%) and no other area polygon holds the outside part. Replaces the boundary-clipped exclude. OSM only; no agency page is readable by automation.",
+          "min_share": 0.5
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2226817,
@@ -8894,11 +8910,6 @@
           "id": "n:Wedgemont Glacier Approach",
           "name": "Wedgemont Glacier Approach",
           "reason": "variant/approach/connector segment, not a standalone named trail"
-        },
-        {
-          "id": "n:Wedgemount Lake Trail",
-          "name": "Wedgemount Lake Trail",
-          "reason": "Boundary-clipped: 2.2 of 3.5 mi lie inside the polygon; not a whole route"
         },
         {
           "id": "n:Castle Towers Route",
@@ -14003,6 +14014,20 @@
     },
     {
       "id": "buntzen-lake-recreation-area-ca-bc",
+      "whole_route": [
+        {
+          "name": "Lakeview Trail",
+          "source": "https://www.openstreetmap.org/relation/16412031",
+          "reason": "Whole route (M2, curated): the OSM Lakeview Trail (route=hiking relation 16412031) is split by the polygon edge; this area holds the larger share (about 52%) and the rival Say Nuth Khaw Yum Provincial Park holds the rest, so the larger share owns the trail. OSM only; no agency page is readable by automation.",
+          "min_share": 0.5,
+          "rivals": [
+            {
+              "osm": "r2230597",
+              "name": "Say Nuth Khaw Yum Provincial Park"
+            }
+          ]
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "way_id": 1227260282,

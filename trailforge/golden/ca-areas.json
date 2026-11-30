@@ -9630,6 +9630,13 @@
     },
     {
       "id": "juan-de-fuca-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Juan de Fuca Marine Trail",
+          "source": "https://bcparks.ca/juan-de-fuca-park/",
+          "reason": "Whole route (N3): the area holds >=75% of the mapped route (19.94 of 25.07 mi, 79.5%); the rest runs past the polygon edge on the same signed trail. BC Parks signature wilderness trail of the park, one OSM route relation (r7518802); the 0.007 mi same-name stray track w158466767 is dropped as too short."
+        }
+      ],
       "keep_trails": [
         {
           "name": "Juan de Fuca Marine Trail",

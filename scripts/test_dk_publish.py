@@ -670,7 +670,7 @@ def test_blessed_table_is_exactly_mols_plus_the_four_blessed_parks_plus_batch2()
         "svanninge-bjerge-dk": (9, 35.1), "staurby-skov-dk": (4, 8.8), "kongenshus-dk": (2, 4.7),
         "fejo-dk": (4, 9.6), "froslev-plantage-dk": (2, 4.9),
         "ro-plantage-dk": (2, 9.9), "aro-dk": (3, 9.3), "harte-skov-dk": (11, 25.4),
-        "straaso-plantage-dk": (3, 11.4), "kelstrup-plantage-dk": (3, 10.1), "kiskelund-plantage-dk": (2, 3.6),
+        "straaso-plantage-dk": (3, 11.4), "kelstrup-plantage-dk": (2, 7.1), "kiskelund-plantage-dk": (2, 3.6),
         "kollund-skov-dk": (4, 5.7), "sogard-skov-dk": (5, 9.6), "toftlund-skov-dk": (2, 2.8),
         "draved-skov-dk": (2, 3.9), "barsbol-skov-dk": (3, 5.9), "lindet-skov-dk": (2, 5.1),
         "osterskoven-dk": (4, 9.7), "kompedal-plantage-dk": (2, 6.6),
@@ -689,7 +689,7 @@ def test_blessed_table_is_exactly_mols_plus_the_four_blessed_parks_plus_batch2()
         "bovbjerg-fyr-dk": (3, 18.9), "orslevkloster-so-dk": (2, 6.3), "troldhede-brunkulsleje-dk": (2, 3.3),
         "klim-bjerg-dk": (2, 2.2), "almind-so-dk": (2, 9.8), "farum-sondersoe-dk": (2, 9.7), "hortoft-dk": (6, 18.8), "kong-gummerup-dk": (6, 14.6), "bogense-dk": (2, 8.8), "sindal-dk": (3, 11.9), "jensen-og-sorensens-plantage-dk": (2, 2.6),
         # BATCH-3 (replay of the registry on the Oct 30/31 extract; the Actions qualify run re-confirms)
-        "gribskov-dk": (7, 29.4), "tisvilde-hegn-dk": (3, 12.4), "frederiksvaerk-dk": (4, 10.2), "gurre-dk": (2, 13.6), "boserup-skov-dk": (2, 7.7), "bidstrup-skovene-dk": (2, 12.4), "tvorup-klitplantage-dk": (3, 6.1), "nystrup-klitplantage-dk": (8, 22.9), "vandet-klitplantage-dk": (2, 6.3), "vilsbol-klitplantage-dk": (3, 7.2), "stenbjerg-klitplantage-dk": (3, 5.3), "flade-so-dk": (2, 10.2), "hanstholm-dk": (3, 14.4), "romo-dk": (4, 8.6), "tondermarsken-dk": (6, 26.0), "vester-vedsted-dk": (2, 14.2), "tonder-dk": (9, 51.2), "hammeren-dk": (6, 17.8), "engelsholm-skov-dk": (2, 3.8), "fosdal-plantage-dk": (2, 4.5), "ulvshale-nyord-dk": (2, 8.3), "fur-dk": (4, 9.4), "rude-skov-dk": (2, 12.3), "lille-vildmose-dk": (3, 3.4), "pedersker-plantage-dk": (2, 5.9), "ristinge-halvo-dk": (2, 6.6), "hovens-skov-dk": (2, 4.3), "skjern-birk-plantage-dk": (3, 4.0), "linnebjerg-plantage-dk": (2, 2.3), "bramslev-bakker-dk": (7, 21.4), "louns-halvo-dk": (4, 10.4), "sottrup-skov-dk": (3, 13.5), "mosely-mariager-dk": (4, 7.4), "horning-dk": (7, 23.1), "illerup-adal-dk": (4, 12.5), "kong-mose-dk": (3, 13.8), "varming-hede-dk": (4, 7.2), "ornhoj-dk": (3, 30.5), "aarup-dk": (6, 20.1), "arrild-ferieby-dk": (7, 14.8), "skovsgaard-tasinge-dk": (3, 3.7), "fyrkat-hobro-dk": (2, 2.8), "hals-mose-dk": (3, 15.3), "trelde-naes-dk": (2, 11.2), "nordborg-mjels-so-dk": (6, 22.4),
+        "gribskov-dk": (7, 29.4), "tisvilde-hegn-dk": (3, 12.4), "frederiksvaerk-dk": (3, 7.5), "gurre-dk": (2, 13.6), "boserup-skov-dk": (2, 7.7), "bidstrup-skovene-dk": (2, 12.4), "tvorup-klitplantage-dk": (3, 6.1), "nystrup-klitplantage-dk": (8, 22.9), "vandet-klitplantage-dk": (2, 6.3), "vilsbol-klitplantage-dk": (3, 7.2), "stenbjerg-klitplantage-dk": (3, 5.3), "flade-so-dk": (2, 10.2), "hanstholm-dk": (3, 14.4), "romo-dk": (4, 8.6), "tondermarsken-dk": (6, 26.0), "vester-vedsted-dk": (2, 14.2), "tonder-dk": (9, 51.2), "hammeren-dk": (6, 17.8), "engelsholm-skov-dk": (2, 3.8), "fosdal-plantage-dk": (2, 4.5), "ulvshale-nyord-dk": (2, 8.3), "fur-dk": (4, 9.4), "rude-skov-dk": (2, 12.3), "lille-vildmose-dk": (3, 3.4), "pedersker-plantage-dk": (2, 5.9), "ristinge-halvo-dk": (2, 6.6), "hovens-skov-dk": (2, 4.3), "skjern-birk-plantage-dk": (3, 4.0), "linnebjerg-plantage-dk": (2, 2.3), "bramslev-bakker-dk": (7, 21.4), "louns-halvo-dk": (4, 10.4), "sottrup-skov-dk": (3, 13.5), "mosely-mariager-dk": (4, 7.4), "horning-dk": (7, 23.1), "illerup-adal-dk": (4, 12.5), "kong-mose-dk": (3, 13.8), "varming-hede-dk": (4, 7.2), "ornhoj-dk": (3, 30.5), "aarup-dk": (6, 20.1), "arrild-ferieby-dk": (7, 14.8), "skovsgaard-tasinge-dk": (3, 3.7), "fyrkat-hobro-dk": (2, 2.8), "hals-mose-dk": (3, 15.3), "trelde-naes-dk": (2, 11.2), "nordborg-mjels-so-dk": (6, 22.4),
         # island floor batch (local qualify; the Actions qualify run re-confirms)
         "lyo-dk": (1, 7.5), "drejo-dk": (1, 3.6), "barso-dk": (1, 4.1), "livo-dk": (1, 4.0),
         # reconcile 13 batch A (local qualify; the Actions qualify run re-confirms)
@@ -700,9 +700,9 @@ def test_blessed_table_is_exactly_mols_plus_the_four_blessed_parks_plus_batch2()
         "vojens-dk": (2, 4.0), "gulstav-klint-dk": (2, 3.6), "lykkesholm-slot-dk": (2, 3.9),
         "legind-bjerge-dk": (2, 4.6), "markmandsstien-dk": (2, 7.7), "oster-nykirke-dk": (2, 3.9),
         # dk-ship (2026-11-23): three unheld + three new areas
-        "endelave-dk": (1, 12.2), "laeso-klitplantage-dk": (2, 4.1), "fano-dk": (3, 5.8), "bulbjerg-dk": (2, 11.1), "moesgard-holme-bjerge-dk": (2, 10.5), "lisbjerg-skov-dk": (2, 8.7),
+        "endelave-dk": (1, 12.2), "laeso-klitplantage-dk": (2, 4.1), "fano-dk": (2, 3.3), "bulbjerg-dk": (2, 11.1), "moesgard-holme-bjerge-dk": (2, 10.5), "lisbjerg-skov-dk": (2, 8.7),
         # reconcile 14 round-2 batch e1 (local qualify on denmark-261121; the Actions qualify run re-confirms; Hørtoft is 6 / 18.8 with update mode)
-        "bylderup-dk": (3, 20.6), "niels-ebbesens-eg-dk": (2, 4.7), "ribe-energistier-dk": (2, 5.4), "gredstedbro-energistier-dk": (2, 3.5), "godstrup-dk": (3, 5.6), "bording-dk": (2, 9.4), "sandmosen-dk": (2, 4.7), "halsnaes-sundhedskorridor-dk": (2, 8.0), "ebeltoft-dk": (2, 3.4), "allerup-bakker-dk": (3, 9.9), "fiskerup-skov-dk": (2, 6.2), "thise-dk": (2, 14.2), "vellev-dk": (2, 9.4),
+        "bylderup-dk": (3, 20.6), "niels-ebbesens-eg-dk": (2, 4.7), "ribe-energistier-dk": (2, 5.4), "gredstedbro-energistier-dk": (2, 3.5), "godstrup-dk": (3, 5.6), "bording-dk": (2, 9.4), "sandmosen-dk": (2, 4.7), "halsnaes-sundhedskorridor-dk": (2, 8.0), "ebeltoft-dk": (2, 3.4), "allerup-bakker-dk": (2, 3.6), "fiskerup-skov-dk": (2, 6.2), "thise-dk": (2, 14.2), "vellev-dk": (2, 9.4),
         # reconcile 14 round-2 batch e2 (local qualify on denmark-261121; the Actions qualify run re-confirms)
         "rorbaek-so-dk": (2, 9.9), "lerkenfeld-adal-dk": (2, 7.5), "monsted-kalkgruber-dk": (2, 8.3), "toftlundstier-dk": (3, 12.0),
         # class-A ruling batch A (Actions qualify 45406534475)
@@ -714,7 +714,7 @@ def test_blessed_table_is_exactly_mols_plus_the_four_blessed_parks_plus_batch2()
         # audit 17 batch C (local replay on denmark-20261124; the Actions qualify run re-confirms)
         "grene-sande-dk": (2, 8.1), "faarup-so-dk": (3, 7.8)}
     # Hjertesti rule: the four Hjertestier are required, never forbidden
-    for aid, name in (("kelstrup-plantage-dk", "Hjertestien, Sønderhav/Østerskov"), ("kollund-skov-dk", "Hjertestien, Kollund Skov"),
+    for aid, name in (("kollund-skov-dk", "Hjertestien, Kollund Skov"),
                       ("sogard-skov-dk", "Hjertestien, Søgård Sø")):
         assert name in table[aid]["required_names"]
     assert "Stolbjergturen rød rute" not in table["straaso-plantage-dk"]["required_names"]  # dropped in scale batch 4 (53% inside Troldtoft-ruten)

@@ -4616,6 +4616,15 @@
         "Biscane Cove Trail",
         "Cobbler's Path"
       ]
+    },
+    "point-pelee-national-park-ca-on": {
+      "trail_count": 8,
+      "total_mi": 5.8,
+      "total_mi_tolerance": 0.05,
+      "required_names": [],
+      "forbidden_names": [
+        "Tip Trail"
+      ]
     }
   }
 }

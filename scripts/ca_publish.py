@@ -45,6 +45,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ca_adopt_ways  # noqa: E402
+import ca_extend_trail  # noqa: E402
 import ca_hiking_tag_wins  # noqa: E402
 import ca_leg_merge  # noqa: E402
 import ca_park_boundary  # noqa: E402
@@ -269,6 +270,26 @@ def apply_leg_merge_id_plan(aid: str, geom: dict[str, Any], merges: list[dict[st
             if not (before or after):
                 raise CaError(f"{aid}: leg_merges {merge['name']!r}: the live trail ids match neither the old ids "
                               f"{merge['old_ids']} nor the merged result {merge['new_id']!r} (the id plan is stale)")
+def _check_extend_trail(aid: str, entry: dict[str, Any]) -> None:
+    """Opt-in: bridge two pieces of one assembled trail with explicit OSM ways (scripts/ca_extend_trail.py)."""
+    if "extend_trail" not in entry:
+        return
+    try:
+        items = ca_extend_trail.validate_extend_trail(entry["extend_trail"], f"{aid}: extend_trail")
+    except ca_extend_trail.ExtendError as error:
+        raise CaError(str(error)) from None
+    if "way_id" in entry:
+        raise CaError(f"{aid}: extend_trail needs a relation-backed entry (the exact-area boundary file)")
+    built = {e.get("name") for key in ("adopt_ways", "hiking_tag_wins", "way_name_overrides", "leg_merges")
+             for e in entry.get(key, [])}
+    clash = {e["name"] for e in items} & built
+    if clash:
+        raise CaError(f"{aid}: extend_trail lists trails that adopt_ways/hiking_tag_wins/way_name_overrides/"
+                      f"leg_merges build: {sorted(clash)[:4]}")
+    if "whole_route" in entry and {e["name"] for e in items} & {e.get("name") for e in entry["whole_route"]}:
+        raise CaError(f"{aid}: extend_trail and whole_route list the same trail")
+    if "container_from_routes" in entry and not {e["name"] for e in items} <= set(entry["container_from_routes"]["way_names"]):
+        raise CaError(f"{aid}: extend_trail on a container_from_routes area must name a listed way_names path")
 def _check_whole_route(aid: str, entry: dict[str, Any]) -> None:
     """Opt-in: publish listed trails with their complete geometry when this area holds at least 75% of the
     route (trailforge/assemble/ca_rules.py whole_route_decisions); the rivals' consistency is checked after
@@ -520,6 +541,7 @@ def load_registry(path: Path = REGISTRY_PATH) -> dict[str, Any]:
         _check_way_name_overrides(aid, entry)
         _check_leg_merges(aid, entry)
         _check_whole_route(aid, entry)
+        _check_extend_trail(aid, entry)
         _check_remnant_drop(aid, entry)
         _check_container_from_routes(aid, entry)
         _check_engine_rules(aid, entry)
@@ -812,7 +834,8 @@ def route_container_info(pbf: Path, entry: dict[str, Any]) -> dict[str, Any]:
     if anchor is None:
         return info
     area, failure = _areas_module().ca_route_container(
-        relations, ways, nodes, rid, cfg["way_names"], entry["name"], cfg["max_span_deg"])
+        relations, ways, nodes, rid, cfg["way_names"], entry["name"], cfg["max_span_deg"],
+        cfg.get("extra_way_ids", []))
     if area is None:
         info["container_failure"] = failure
     else:

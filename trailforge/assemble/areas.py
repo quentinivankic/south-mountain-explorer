@@ -249,11 +249,15 @@ CA_ROUTE_CONTAINER_MIN_NAMES = 2
 CA_ROUTE_CONTAINER_MAX_SPAN_DEG = 1.0               # hard cap per axis; an entry names its own (lower) cap
 CA_ROUTE_CONTAINER_LON, CA_ROUTE_CONTAINER_LAT = (-141.1, -52.0), (41.0, 84.0)
 CA_ROUTE_CONTAINER_LONG_DISTANCE_NETWORKS = frozenset({"iwn", "nwn", "rwn"})
+CA_ROUTE_CONTAINER_EXTRA_HIGHWAYS = frozenset({"path", "footway", "steps"})
 def ca_route_container(relations: dict, ways: dict, nodes: dict, anchor_id: int,
                        way_names: list[str], name: str,
-                       max_span_deg: float) -> tuple[dict | None, str | None]:
+                       max_span_deg: float,
+                       extra_way_ids: tuple | list = ()) -> tuple[dict | None, str | None]:
     """Canada opt-in (registry container_from_routes): derive the container of a route-defined area from the
-    member ways named in ``way_names`` of the anchor route relation. Fail closed (None, reason) on: fewer than
+    member ways named in ``way_names`` of the anchor route relation, plus the optional ``extra_way_ids`` (UNNAMED
+    path/footway/steps main-role member ways of the same anchor, for a bridge between two named pieces; each must be
+    such a member of the anchor and carry no name tag, else the container fails closed). Fail closed (None, reason) on: fewer than
     CA_ROUTE_CONTAINER_MIN_NAMES distinct names, an anchor that is missing, not a hiking/foot route or on a
     regional/national/international network, a listed name that no member way of the anchor carries, a member
     way with incomplete geometry, a span over the entry's cap (itself capped at CA_ROUTE_CONTAINER_MAX_SPAN_DEG)
@@ -300,6 +304,22 @@ def ca_route_container(relations: dict, ways: dict, nodes: dict, anchor_id: int,
             if any(node not in nodes for node in way["nodes"]):
                 return None, f"member way {way_id} of route relation {anchor_id} has missing nodes"
             lines.append((anchor_id, way_id, [nodes[node] for node in way["nodes"]]))
+    extras = list(extra_way_ids)
+    if len(set(extras)) != len(extras):
+        return None, "extra_way_ids repeats a way id"
+    main_members = {ref for kind_, ref, role in relation["members"] if kind_ == "w" and role == ""}
+    for way_id in extras:
+        way = ways.get(way_id)
+        if way_id not in main_members or way is None:
+            return None, (f"extra way {way_id} is not a main-role (empty role) member way of anchor relation "
+                          f"{anchor_id} in the extract")
+        if way["tags"].get("highway") not in CA_ROUTE_CONTAINER_EXTRA_HIGHWAYS:
+            return None, f"extra way {way_id} is not a path/footway/steps way"
+        if way["tags"].get("name") is not None:
+            return None, f"extra way {way_id} carries a name: list its name in way_names, extra ways are unnamed"
+        if any(node not in nodes for node in way["nodes"]):
+            return None, f"extra way {way_id} of route relation {anchor_id} has missing nodes"
+        lines.append((anchor_id, way_id, [nodes[node] for node in way["nodes"]]))
     lons = [c[0] for _r, _w, cs in lines for c in cs]
     lats = [c[1] for _r, _w, cs in lines for c in cs]
     box = [min(lons), min(lats), max(lons), max(lats)]
@@ -320,6 +340,8 @@ def ca_route_container(relations: dict, ways: dict, nodes: dict, anchor_id: int,
         "route_way_count": len({w for _r, w, _c in lines}),
         "route_linework_sha256": _route_cluster_linework_sha(lines),
         "linework_bbox": [round(v, 6) for v in box]}
+    if extras:
+        evidence["extra_way_ids"] = sorted(extras)
     return {"name": name, "osm_type": "relation", "osm_id": anchor_id,
             "tags": {}, "geom": poly, "route_cluster": evidence}, None
 

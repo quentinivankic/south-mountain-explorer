@@ -221,7 +221,8 @@ def _select_ca_container_from_routes(args, relations, ways, nodes,
                     f"{args.ca_container['anchor_name']!r}")
     area, failure = areamod.ca_route_container(
         relations, ways, nodes, args.expected_area_relation_id,
-        args.ca_container["way_names"], args.only_area, args.ca_container["max_span_deg"])
+        args.ca_container["way_names"], args.only_area, args.ca_container["max_span_deg"],
+        args.ca_container.get("extra_way_ids", []))
     return ([area] if area else []), failure
 def _boundary_selection_fields(args, exact_area) -> dict:
     """Report key that exists only when a Denmark boundary-id opt-in was used."""

@@ -2951,9 +2951,23 @@
           "Silver Mine Head Path"
         ],
         "max_span_deg": 1.0,
+        "extra_way_ids": [
+          439052976
+        ],
         "source": "https://eastcoasttrail.com/choose-a-path/",
         "reason": "East Coast Trail Association lists each path as its own numbered hike (Sugarloaf Path 09, Tinkers Point Path 16, Cape Broyle Head Path 20, ...); OSM maps them as named member ways of the one ECT route relation, which has no park polygon"
       },
+      "extend_trail": [
+        {
+          "name": "Cape Spear Path",
+          "way_ids": [
+            439052976
+          ],
+          "max_added_mi": 4,
+          "source": "https://www.openstreetmap.org/relation/2199386",
+          "reason": "OSM only: Cape Spear Path is 2 pieces (3.53 mi); unnamed way 439052976 (highway=path, no motor or access tags) is a member of the East Coast Trail relation r2199386 and joins them (+2.84 mi, 2 pieces to 1), so the container lists it in extra_way_ids. The ECTA path list page returns 403 to automation, so no agency evidence is claimed."
+        }
+      ],
       "trail_name_fixes": [
         {
           "osm_name": "East Coast Trail - White Horse Path",

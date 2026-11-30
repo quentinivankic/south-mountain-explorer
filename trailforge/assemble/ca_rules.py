@@ -669,6 +669,8 @@ def drop_stray_remnants(features: list[dict[str, Any]], entries: list[dict[str, 
 # listed name stay (every other trail the container happens to touch, the anchor's own long-distance row included,
 # is removed with category ca-container-not-listed), and every listed name must yield exactly one trail.
 CONTAINER_KEYS = frozenset({"anchor_name", "way_names", "max_span_deg", "source", "reason"})
+CONTAINER_OPTIONAL_KEYS = frozenset({"extra_way_ids"})   # unnamed member ways of the anchor (a bridge between two named pieces)
+CONTAINER_EXTRA_WAY_CAP = 5
 CONTAINER_NAME_CAP = 40               # more names than this cannot be reviewed line by line
 CONTAINER_MAX_SPAN_DEG = 1.0          # hard cap per axis (mirrors areas.CA_ROUTE_CONTAINER_MAX_SPAN_DEG)
 def _container_text(value: Any, label: str, key: str, limit: int = 600) -> str:
@@ -677,9 +679,20 @@ def _container_text(value: Any, label: str, key: str, limit: int = 600) -> str:
         raise ValueError(f"{label} {key} must be trimmed non-empty NFC text (at most {limit} characters): {value!r}")
     return value
 def validate_container_from_routes(entry: Any, label: str = "container_from_routes") -> dict[str, Any]:
-    """The validated entry {anchor_name, way_names, max_span_deg, source, reason}; any other shape raises ValueError."""
-    if not isinstance(entry, dict) or set(entry) != CONTAINER_KEYS:
-        raise ValueError(f"{label} must be an object with exactly {sorted(CONTAINER_KEYS)}")
+    """The validated entry {anchor_name, way_names, max_span_deg, source, reason[, extra_way_ids]}; any other shape
+    raises ValueError. `extra_way_ids` (optional, absent by default) lists at most CONTAINER_EXTRA_WAY_CAP distinct
+    positive OSM way ids of UNNAMED member ways of the anchor route (areas.ca_route_container re-checks membership)."""
+    if (not isinstance(entry, dict) or not CONTAINER_KEYS <= set(entry)
+            or set(entry) - CONTAINER_KEYS - CONTAINER_OPTIONAL_KEYS):
+        raise ValueError(f"{label} must be an object with exactly {sorted(CONTAINER_KEYS)} "
+                         f"(and optionally {sorted(CONTAINER_OPTIONAL_KEYS)})")
+    if "extra_way_ids" in entry:
+        extra = entry["extra_way_ids"]
+        if (not isinstance(extra, list) or not 1 <= len(extra) <= CONTAINER_EXTRA_WAY_CAP
+                or len(set(extra)) != len(extra)
+                or not all(isinstance(i, int) and not isinstance(i, bool) and i > 0 for i in extra)):
+            raise ValueError(f"{label} extra_way_ids must be a list of 1..{CONTAINER_EXTRA_WAY_CAP} distinct "
+                             "positive way ids")
     _container_text(entry["anchor_name"], label, "anchor_name", 120)
     _container_text(entry["reason"], label, "reason")
     source = _container_text(entry["source"], label, "source")

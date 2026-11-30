@@ -25,7 +25,7 @@ EXPECTED = {
     "grastenskovene-dk": ["r1853406"],
     "grenen-dk": ["r12554769", "r12554700"],
     "gribskov-dk": ["r12559901"],
-    "hald-so-dk": ["r19703948", "r10868051", "r10876676"],
+    "hald-so-dk": ["r19703948", "r10868051", "r10876676", "r7023828"],
     "hammeren-dk": ["r14573576"],
     "harte-skov-dk": ["r961913", "r12598019"],
     "horning-dk": ["r21040378"],
@@ -75,6 +75,8 @@ EXPECTED = {
     "molleaadalen-dk": ["r12772210"],
     "maribosoerne-dk": ["r2115132"],
     "jaegerspris-nordskov-dk": ["r12632387"],
+    # DK connectivity (2026-11-30): driveways / parking aisle on a signed route
+    "mosely-mariager-dk": ["r21202928"],
 }
 # accept_gap entries the restore made unneeded (the gap was the dropped members;
 # an unneeded accept_gap fails the area closed), withdrawn in the same change.
@@ -131,7 +133,7 @@ def test_live_registry_carries_exactly_the_reviewed_opt_ins():
     found = {a["id"]: [e["relation"] for e in a["restore_member_ways"]]
              for a in doc["areas"] if "restore_member_ways" in a}
     assert found == EXPECTED
-    assert sum(len(v) for v in EXPECTED.values()) == 72
+    assert sum(len(v) for v in EXPECTED.values()) == 74
     for area in doc["areas"]:
         for entry in area.get("restore_member_ways", []):
             assert set(entry) == {"relation", "max_restored_m", "reason"}
@@ -185,6 +187,9 @@ def test_every_cap_is_a_reviewed_number_above_the_measured_need():
         "r12772210": 100,
         "r2115132": 200,
         "r12632387": 100,
+        # DK connectivity (2026-11-30): measured 48 / 53 m
+        "r7023828": 100,
+        "r21202928": 100,
     }
 def test_the_opt_in_does_not_change_any_holds():
     # Every opted-in area is a live area (no hold); the opt-in changes how a

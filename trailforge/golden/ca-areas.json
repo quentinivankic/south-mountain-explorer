@@ -11261,6 +11261,13 @@
           "source": "https://baliseqc.ca/3S/explorer/gaspesie/parc-national-de-la-gaspesie-LR0119",
           "reason": "Sépaq park trail Mont Jacques-Cartier (Rando Québec lists it among the park's 18 trails; Sépaq pages return 403 to automation). OSM names the summit path only for the SIA-IAT, so the path is adopted under its own name. Only the 4.2 km path is adopted: the two unnamed gravel service ways below it (3.9 km, lanes=2, access=customers) are the drivable approach road."
         }
+      ],
+      "keep_trails": [
+        {
+          "name": "Sentier de belvédère de la Lucarne",
+          "source": "https://baliseqc.ca/3S/explorer/gaspesie/parc-national-de-la-gaspesie-LR0119",
+          "reason": "Sépaq park trail: Rando Québec / Balise lists La Lucarne (randonnée pédestre) among the park's trails. OSM route relation r8427804 (operator SÉPAQ, 5 ways, 0.56 mi) is a signed hiking trail wholly inside the park and shares no ways with any live Gaspésie trail; it is dropped only by the 0.6 mi fragment floor."
+        }
       ]
     },
     {

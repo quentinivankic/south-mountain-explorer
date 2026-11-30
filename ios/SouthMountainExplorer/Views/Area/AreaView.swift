@@ -2079,8 +2079,8 @@ struct AreaView: View {
             Text(areaName)
                 .font(dynamicTypeSize.isAccessibilitySize ? .caption2.weight(.semibold) : .title3.weight(.semibold))
                 .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .center)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize && !(atPeek && !isWideLayout) ? nil : 1)
+                .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize && !(atPeek && !isWideLayout))
                 .frame(maxWidth: .infinity,
                        alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .center)
                 .accessibilityIdentifier(
@@ -2091,7 +2091,7 @@ struct AreaView: View {
                 peekRecordingLine
                     .frame(maxWidth: .infinity,
                            alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .center)
-            } else if dynamicTypeSize.isAccessibilitySize {
+            } else if dynamicTypeSize.isAccessibilitySize && !(atPeek && !isWideLayout) {
                 VStack(alignment: .leading, spacing: 6) {
                     areaHeaderMetric(
                         label: "Trails",
@@ -2247,6 +2247,7 @@ struct AreaView: View {
             // floats in black and reads as a defect. Every scrolling screen in
             // iOS marks this edge; ours was the only one that did not.
             Divider()
+                .opacity(atPeek && !isWideLayout ? 0 : 1)
 
             // One trail list, always present. What sits ABOVE it is the
             // context: the live recording dashboard while a hike runs, or the

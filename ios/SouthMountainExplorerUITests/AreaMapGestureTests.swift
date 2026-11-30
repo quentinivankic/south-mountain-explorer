@@ -160,9 +160,11 @@ final class AreaMapGestureTests: XCTestCase {
         // hittable at the fit stop first.
         let recenter = app.buttons["area-recenter-button"].firstMatch
         XCTAssertTrue(recenter.isHittable, "Map button column not hittable at the fit stop")
+        XCTAssertTrue(app.buttons["Stats"].firstMatch.isHittable, "Right-hand control column covered at the fit stop")
         XCTAssertFalse(app.buttons["area-sheet-lower-button"].exists, "Lower chevron should be gone")
         XCTAssertTrue(swipeSheetDown(app, until: { waitForGone(record, timeout: 3) }),
                       "Swiping the sheet down did not lower it to the peek")
+        XCTAssertTrue(app.buttons["Stats"].firstMatch.isHittable, "Right-hand control column covered at the peek")
         XCTAssertFalse(app.buttons["area-sheet-hide-button"].exists, "Hide chevron should be gone")
         let header = app.descendants(matching: .any)["area-header"].firstMatch
         XCTAssertTrue(header.exists && header.frame.width > 300, "Peek header missing or narrow")

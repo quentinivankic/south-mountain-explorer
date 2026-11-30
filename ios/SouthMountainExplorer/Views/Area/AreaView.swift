@@ -675,11 +675,6 @@ struct AreaView: View {
                     // bottom edge, which is what was wanted. Bottom edge only,
                     // so the header can never slide under the notch.
                     .ignoresSafeArea(edges: .bottom)
-                    // Full width on the folded Duo. The trailing safe area is
-                    // the app's own tab bar column, which the sheet card
-                    // already covers at the fit and browse stops, so content
-                    // held out of it was dead space.
-                    .ignoresSafeArea(edges: .trailing)
                     .presentationDetents(sheetDetentSet, selection: $sheetDetent)
                     // `.height(190)` and `.height(240)` are DIFFERENT detents,
                     // so a smallest stop that changes height would leave the

@@ -3607,6 +3607,11 @@
           "relation": "r10876676",
           "max_restored_m": 1500,
           "reason": "Reviewed per-relation opt-in (audit 16 reconcile, reviewed 2026-11-24): Hald Sø Rød: the OSM relation is connected; the member-safety gates drop a 56 m service driveway and the unnamed role=route path ways and leave the published route in pieces. Cap 1500 m."
+        },
+        {
+          "relation": "r7023828",
+          "max_restored_m": 100,
+          "reason": "Reviewed per-relation opt-in (DK connectivity 2026-11-30): Hald Sø gul sti: the OSM relation is connected; the member-safety gates drop a driveway and a parking aisle on Ravnsbjergvej (48 m, 0.8% of 6289 m) and leave the published route in pieces. Cap 100 m."
         }
       ]
     },
@@ -5571,6 +5576,13 @@
           "id": "r21202928",
           "name": "Oldtidsruten",
           "reason": "Mariagerfjord Kommune hiking route (blue:green:blue_triangle, udinaturen.dk page), whole route, same municipal series as Frydensbjergruten"
+        }
+      ],
+      "restore_member_ways": [
+        {
+          "relation": "r21202928",
+          "max_restored_m": 100,
+          "reason": "Reviewed per-relation opt-in (DK connectivity 2026-11-30): Oldtidsruten: the OSM relation is connected; the member-safety gates drop 2 driveways (53 m, 2.6% of 2061 m) and leave the published route in pieces. Cap 100 m."
         }
       ]
     },

@@ -4507,16 +4507,16 @@
       "name": "Bovbjerg Fyr",
       "state": "Denmark",
       "relation_id": 12759358,
-      "bbox": [8.07, 56.42, 8.22, 56.58],
+      "bbox": [8.07, 56.42, 8.22, 56.62],
       "center": [56.5, 8.144],
       "rules": "dk-v3",
       "tier": 2,
       "hold": null,
-      "est_trails": 2,
-      "est_mi": 12.5,
-      "notes": "Batch L (route-cluster, container_from_routes from PR 677, 2026-10-31): SHIP. Bovbjerg Fyr (Lemvig coast): the Trans loop 2.41 mi and the four-churches loop 10.06 mi (Friluftguiden), 12.5 mi, both named for the lighthouse. Tipvognsstien has no route relation and stays out. Not inside a Danish national park (Thy ends further north).",
+      "est_trails": 3,
+      "est_mi": 18.9,
+      "notes": "Batch L (route-cluster, container_from_routes from PR 677, 2026-10-31): SHIP. Bovbjerg Fyr (Lemvig coast): the Trans loop 2.41 mi and the four-churches loop 10.06 mi (Friluftguiden), 12.5 mi, both named for the lighthouse. Tipvognsstien has no route relation and stays out. Not inside a Danish national park (Thy ends further north). Audit 17 untested vet: Ferring Sø r12549418 (6.4 mi, 91% path/track, whole route without ENGINE-2) added in update mode; registry bbox north edge widened 56.58 to 56.62 to clear the 0.02 deg margin.",
       "container_from_routes": {
-        "reason": "No usable named OSM polygon for Bovbjerg Fyr; container derived from the 2 included signed routes"
+        "reason": "No usable named OSM polygon for Bovbjerg Fyr; container derived from the 3 included signed routes"
       },
       "include_trails": [
         {
@@ -4528,6 +4528,11 @@
           "id": "r12759414",
           "name": "Bovbjerg Fyr - fire kirker",
           "reason": "Friluftguiden lwn walk, red hiker waymarks, whole route"
+        },
+        {
+          "id": "r12549418",
+          "name": "Ferring Sø",
+          "reason": "lwn walk (Destination Nordvestkysten), whole route"
         }
       ]
     },
@@ -6366,11 +6371,11 @@
       "rules": "dk-v3",
       "tier": 2,
       "hold": null,
-      "est_trails": 5,
-      "est_mi": 12.4,
-      "notes": "Scale batch 6 (wf_554aec60e2e8401d, census cluster-010 near Dolebanke): container_from_routes. Local replay b9 ok (no cross-area duplicates). Bless only from the Actions qualify run.",
+      "est_trails": 6,
+      "est_mi": 14.6,
+      "notes": "Scale batch 6 (wf_554aec60e2e8401d, census cluster-010 near Dolebanke): container_from_routes. Local replay b9 ok (no cross-area duplicates). Bless only from the Actions qualify run. Audit 17 untested vet: Skanneshave-Rulleskov turene r13630279 (3.7 mi, 81% path/track) added in update mode.",
       "container_from_routes": {
-        "reason": "No usable named OSM polygon for Køng og Gummerup; container derived from the 5 included signed routes"
+        "reason": "No usable named OSM polygon for Køng og Gummerup; container derived from the 6 included signed routes"
       },
       "include_trails": [
         {
@@ -6397,6 +6402,11 @@
           "id": "r12688784",
           "name": "Søholmstien",
           "reason": "signed named walk, whole route"
+        },
+        {
+          "id": "r13630279",
+          "name": "Skanneshave-Rulleskov turene",
+          "reason": "signed named walk (lwn, one relation, one yellow-green-yellow pointer waymark), whole route"
         }
       ]
     },

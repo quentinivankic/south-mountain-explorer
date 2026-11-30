@@ -45,6 +45,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ca_adopt_ways  # noqa: E402
+import ca_boundary_parts  # noqa: E402
 import ca_hiking_tag_wins  # noqa: E402
 import ca_leg_merge  # noqa: E402
 import ca_park_boundary  # noqa: E402
@@ -298,7 +299,8 @@ def _check_remnant_drop(aid: str, entry: dict[str, Any]) -> None:
 # opt-in: a route-defined area has no polygon for them to act on, and one mechanism per area keeps each proof small.
 CONTAINER_EXCLUSIVE = ("boundary_by_id", "dedupe_ring_way", "keep_park_boundary", "park_boundary", "span_waiver",
                        "small_polygon_waiver", "whole_route", "adopt_ways", "hiking_tag_wins", "way_name_overrides",
-                       "leg_merges", "accept_gap", "keep_superroute", "remnant_drop", "center_cluster")
+                       "leg_merges", "accept_gap", "keep_superroute", "remnant_drop", "center_cluster",
+                       "boundary_parts")
 def _check_container_from_routes(aid: str, entry: dict[str, Any]) -> None:
     """Opt-in: the area is a ROUTE (relation_id = the anchor route relation), its container derived from the listed
     member ways (trailforge/assemble/areas.py ca_route_container). Long-distance rules stay in force: no listed
@@ -401,6 +403,20 @@ def _check_canada_boundary_opt_ins(aid: str, entry: dict[str, Any]) -> None:
             raise CaError(f"{aid}: {key} needs a relation-backed entry (relation_id)")
     if "dedupe_ring_way" in entry and "boundary_by_id" in entry:
         raise CaError(f"{aid}: dedupe_ring_way and boundary_by_id are mutually exclusive")
+    if "boundary_parts" in entry:
+        # Opt-in: a way-backed area whose park OSM maps as its own way plus detached same-name ways
+        # (scripts/ca_boundary_parts.py; the gates run in check-boundary-unique).
+        if "way_id" not in entry:
+            raise CaError(f"{aid}: boundary_parts needs a way-backed entry (way_id)")
+        clash = [k for k in ("boundary_by_id", "dedupe_ring_way", "keep_park_boundary", "park_boundary")
+                 if k in entry]
+        if clash:
+            raise CaError(f"{aid}: boundary_parts excludes {clash}")
+        try:
+            ca_boundary_parts.validate_boundary_parts(entry["boundary_parts"], entry["way_id"],
+                                                      f"{aid}: boundary_parts")
+        except ca_boundary_parts.CaPartsError as error:
+            raise CaError(str(error)) from None
     if "park_boundary" in entry:
         # Opt-in: keep this area's own leisure=park relation or way (scripts/ca_park_boundary.py).
         try:
@@ -1202,6 +1218,16 @@ def check_boundary_unique_cmd(args: argparse.Namespace) -> int:
             raise CaError(f"{args.area_id}: boundary_by_id needs several boundaries named "
                           f"{entry['name']!r} including {kind} {ident} in the AOI, found {hits}")
         print(f"{args.area_id}: boundary {kind} {ident} pinned by id among {len(hits)} same-name boundaries")
+        return 0
+    if "boundary_parts" in entry:
+        # Opt-in: the same-name boundary set must be the own way plus the listed detached parts (every gate in
+        # scripts/ca_boundary_parts.py), else the area fails closed exactly like the unflagged name-collision.
+        try:
+            report = ca_boundary_parts.check_parts(args.pbf, entry, hits)
+        except ca_boundary_parts.CaPartsError as error:
+            raise CaError(str(error)) from None
+        print(f"{args.area_id}: boundary {kind} {ident} plus {len(report)} listed same-name part(s): "
+              + json.dumps(report, sort_keys=True))
         return 0
     if hits != [(kind, ident)]:
         raise CaError(f"{args.area_id}: expected exactly one boundary named {entry['name']!r} "

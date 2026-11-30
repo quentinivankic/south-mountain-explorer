@@ -18138,10 +18138,16 @@
         -80.482
       ],
       "tier": 3,
-      "hold": "name-collision",
+      "hold": null,
       "est_trails": 7,
       "est_mi": 10.3,
-      "notes": "Phase B P2-1 ON curation 2026-11-12 (chat/ca-b-on; T1 draft from scripts/ca_discover.py on main 71500f08a; tier 3). HOLD (name-collision). Replay refuses: two boundaries named 'Backus Woods' (ways 1136150657 and 1387399048); boundary_by_id needs a relation-backed entry, so no opt-in applies."
+      "notes": "Phase B P2-1 ON curation 2026-11-12 (chat/ca-b-on; T1 draft from scripts/ca_discover.py on main 71500f08a; tier 3). HOLD (name-collision). Replay refuses: two boundaries named 'Backus Woods' (ways 1136150657 and 1387399048); boundary_by_id needs a relation-backed entry, so no opt-in applies. M1 boundary_parts 2026-12-01: hold lifted. The name-collision was a detached same-name part of the same preserve with the same operator (gates in scripts/ca_boundary_parts.py). No agency page was read.",
+      "boundary_parts": {
+        "way_ids": [
+          1387399048
+        ],
+        "reason": "OSM maps Backus Woods (both ways operator The Nature Conservancy of Canada) as w1136150657 plus a detached same-name nature_reserve way w1387399048: 0.149 sq mi (6.5% of the park), 14.8 m away, no overlap. It holds Dogwood Trail (1.85 mi), so dropping it would lose a real trail. The guard stays closed if OSM adds a same-name polygon."
+      }
     },
     {
       "id": "binbrook-conservation-area-ca-on",
@@ -18807,10 +18813,16 @@
         -123.116
       ],
       "tier": 3,
-      "hold": "name-collision",
+      "hold": null,
       "est_trails": 3,
       "est_mi": 3.0,
-      "notes": "Phase B P2-2 BC curation 2026-11-12 (chat/ca-b-bc; T1 draft from scripts/ca_discover.py on main 71500f08a; tier 3). HOLD (name-collision). Replay refuses: two boundaries named 'Capilano River Regional Park' (ways 391310861 and 391320909); boundary_by_id needs a relation-backed entry."
+      "notes": "Phase B P2-2 BC curation 2026-11-12 (chat/ca-b-bc; T1 draft from scripts/ca_discover.py on main 71500f08a; tier 3). HOLD (name-collision). Replay refuses: two boundaries named 'Capilano River Regional Park' (ways 391310861 and 391320909); boundary_by_id needs a relation-backed entry. M1 boundary_parts 2026-12-01: hold lifted. The name-collision was a detached same-name nature_reserve sliver of the same park, not a second park (gates in scripts/ca_boundary_parts.py). No agency page was read.",
+      "boundary_parts": {
+        "way_ids": [
+          391310861
+        ],
+        "reason": "OSM maps Capilano River Regional Park (Metro Vancouver Regional Parks) as the leisure=park way w391320909 plus a detached nature_reserve way w391310861 of the same name, 12.9 m away, 3.4% of the park's size (0.016 sq mi), no overlap. It is the same park mapped in two pieces; no other polygon carries the name. The guard stays closed if OSM adds or merges a same-name polygon."
+      }
     },
     {
       "id": "clayton-falls-conservancy-ca-bc",
@@ -19074,10 +19086,16 @@
         -119.334
       ],
       "tier": 3,
-      "hold": "name-collision",
+      "hold": null,
       "est_trails": 6,
       "est_mi": 6.2,
-      "notes": "Phase B P2-2 BC curation 2026-11-12 (chat/ca-b-bc; T1 draft from scripts/ca_discover.py on main 71500f08a; tier 3). HOLD (name-collision). Replay refuses: two same-name boundaries (ways 1552132096 and 1552132097); boundary_by_id needs a relation-backed entry."
+      "notes": "Phase B P2-2 BC curation 2026-11-12 (chat/ca-b-bc; T1 draft from scripts/ca_discover.py on main 71500f08a; tier 3). HOLD (name-collision). Replay refuses: two same-name boundaries (ways 1552132096 and 1552132097); boundary_by_id needs a relation-backed entry. M1 boundary_parts 2026-12-01: hold lifted. The name-collision was a tiny detached same-name fragment of the same park (gates in scripts/ca_boundary_parts.py). No agency page was read.",
+      "boundary_parts": {
+        "way_ids": [
+          1552132097
+        ],
+        "reason": "OSM maps the park as two same-name leisure=nature_reserve ways, w1552132096 and w1552132097. The second is 0.0006 sq mi (0.02% of the park), 15.6 m from it, no overlap: a mapping fragment of the same park, not a second park. The guard stays closed if OSM adds a same-name polygon."
+      }
     },
     {
       "id": "sooke-hills-wilderness-regional-park-ca-bc",
@@ -20243,10 +20261,28 @@
         -122.854
       ],
       "tier": 3,
-      "hold": "name-collision",
+      "hold": null,
       "est_trails": 4,
-      "est_mi": 15.3,
-      "notes": "Phase C P3-2 BC curation 2026-11-12 (chat/ca-c-bc2; T1 draft from scripts/ca_discover.py on main 90768260c; tier 3). HOLD (name-collision). Class C8-like reserve. check-boundary: two same-name ways (1029506958, 1029506959); way-backed, so boundary_by_id (relation only) cannot pin it."
+      "est_mi": 5.7,
+      "notes": "Phase C P3-2 BC curation 2026-11-12 (chat/ca-c-bc2; T1 draft from scripts/ca_discover.py on main 90768260c; tier 3). HOLD (name-collision). Class C8-like reserve. check-boundary: two same-name ways (1029506958, 1029506959); way-backed, so boundary_by_id (relation only) cannot pin it. M1 boundary_parts 2026-12-01 (curated): hold lifted; Cerulean Lake Route and the 12.03 mi Tenquille-Owl Lakes Traverse excluded (reasons in exclude_trails; decision in final/wf/m1/decisions.md). The name-collision was a detached same-name part of the same reserve (gates in scripts/ca_boundary_parts.py). No agency page was read.",
+      "boundary_parts": {
+        "way_ids": [
+          1029506958
+        ],
+        "reason": "OSM maps 8 Peaks Recreation Reserve (BC Data Catalogue Recreation Polygons import, protect_class 1b, no operator tag) as two same-name nature_reserve ways, w1029506959 and w1029506958. The second is 2.35 sq mi (5.2% of the park), 145.8 m from it, no overlap: the detached part of the same reserve. The guard stays closed if OSM adds a same-name polygon."
+      },
+      "exclude_trails": [
+        {
+          "id": "n:Cerulean Lake Route",
+          "name": "Cerulean Lake Route",
+          "reason": "A 'Route', not a signed trail: OSM tags it informal=yes, trail_visibility=horrible, trailblazed=no, sac_scale=demanding_mountain_hiking, with no operator or foot designation. Only real signed hiking trails ship"
+        },
+        {
+          "id": "n:Tenquille-Owl Lakes Traverse",
+          "name": "Tenquille-Owl Lakes Traverse",
+          "reason": "12.03 mi, two pieces 51 m apart, mapped from the BC recreation-line inventory (ref:FFID REC5637, old_name 'Tenquille/Owl Lakes Trail System'): no operator, foot or signage tags, cairn-marked, 3.4 of its 12.5 mapped mi are trail_visibility bad or horrible and 1.35 mi is demanding_mountain_hiking. OSM cannot show it is one signed hiking trail rather than a stitched alpine route, so it is not shipped (ship only real signed trails). The signed access trails (Mount Barbour, Tenquille Creek, Tenquille Lake - Branch 12) still ship. No agency page was read"
+        }
+      ]
     },
     {
       "id": "au-welnew-john-dean-park-ca-bc",
@@ -20554,10 +20590,16 @@
         -124.977
       ],
       "tier": 3,
-      "hold": "name-collision",
+      "hold": null,
       "est_trails": 10,
       "est_mi": 9.3,
-      "notes": "Phase C P3-2 BC curation 2026-11-12 (chat/ca-c-bc2; T1 draft from scripts/ca_discover.py on main 90768260c; tier 3). HOLD (name-collision). Class C7-like. check-boundary: two same-name ways (202224379, 1497203137); way-backed, boundary_by_id unavailable."
+      "notes": "Phase C P3-2 BC curation 2026-11-12 (chat/ca-c-bc2; T1 draft from scripts/ca_discover.py on main 90768260c; tier 3). HOLD (name-collision). Class C7-like. check-boundary: two same-name ways (202224379, 1497203137); way-backed, boundary_by_id unavailable. M1 boundary_parts 2026-12-01: hold lifted. The name-collision was a tiny detached same-name fragment of the same park (gates in scripts/ca_boundary_parts.py). No agency page was read.",
+      "boundary_parts": {
+        "way_ids": [
+          1497203137
+        ],
+        "reason": "OSM maps the park as two same-name leisure=nature_reserve ways, w202224379 and w1497203137 (both also carry name:coo Xwee Xwhya Luq). The second is 0.0056 sq mi (0.2% of the park), 11.9 m away, no overlap: a detached fragment of the same park. The guard stays closed if OSM adds a same-name polygon."
+      }
     },
     {
       "id": "skwelwil-em-squamish-estuary-wildlife-management-area-ca-bc",

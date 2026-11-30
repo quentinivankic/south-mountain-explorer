@@ -141,6 +141,73 @@ final class AreaMapGestureTests: XCTestCase {
                       "Satellite trail line width changed with zoom: \(w0.median) to \(w1.median) pt")
     }
 
+    /// Lowering the trail sheet to the peek and hiding it must leave the map
+    /// pannable, and the "Show list" button must bring the list back.
+    @MainActor
+    func testLoweredAndHiddenSheetKeepsMapPannableAndRestores() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-seed"]
+        app.launch()
+        openSouthMountain(app)
+        let map = app.maps.firstMatch
+        XCTAssertTrue(map.exists, "Area map missing")
+        let probe = probePoint(app: app, map: map)
+        let record = app.buttons["area-record-button"].firstMatch
+        XCTAssertTrue(record.waitForExistence(timeout: 20), "Start a Hike button missing at the fit stop")
+        // 1. Lower to the peek: the toolbar leaves the screen, the button becomes Hide.
+        let lower = app.buttons["area-sheet-lower-button"].firstMatch
+        XCTAssertTrue(lower.waitForExistence(timeout: 20), "Lower button missing")
+        tap(lower)
+        let hide = app.buttons["area-sheet-hide-button"].firstMatch
+        XCTAssertTrue(hide.waitForExistence(timeout: 20), "Hide button missing at the peek")
+        XCTAssertTrue(waitForGone(record, timeout: 20), "Toolbar still reachable at the peek")
+        // 2. The map still pans with the sheet lowered.
+        var before = settledShot("lower-0-peek", around: probe)
+        drag(app, from: probe)
+        var after = settledShot("lower-1-peek-after-drag", around: probe)
+        var moved = diff(before, after, around: probe)
+        print("MAPGESTURE peekDragDiff=\(moved)")
+        XCTAssertGreaterThan(moved, 0.3, "Map did not pan with the sheet lowered")
+        // 3. Hide: the list is gone and the reopen button exists.
+        tap(hide)
+        let show = app.buttons["area-show-list-button"].firstMatch
+        XCTAssertTrue(show.waitForExistence(timeout: 20), "Show list button missing after hiding")
+        let header = app.descendants(matching: .any)["area-header"].firstMatch
+        XCTAssertTrue(waitForGone(header, timeout: 20), "Sheet header still on screen after hiding")
+        before = settledShot("lower-2-hidden", around: probe)
+        drag(app, from: probe)
+        after = settledShot("lower-3-hidden-after-drag", around: probe)
+        moved = diff(before, after, around: probe)
+        print("MAPGESTURE hiddenDragDiff=\(moved)")
+        XCTAssertGreaterThan(moved, 0.3, "Map did not pan with the sheet hidden")
+        // 4. Reopen: the list is back at the fit stop.
+        tap(show)
+        XCTAssertTrue(app.buttons["area-record-button"].firstMatch.waitForExistence(timeout: 30),
+                      "List did not come back after Show list")
+        XCTAssertTrue(waitForGone(show, timeout: 20), "Show list button still visible with the list open")
+        _ = shot("lower-4-restored")
+    }
+
+    private func drag(_ app: XCUIApplication, from probe: CGPoint) {
+        let start = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: probe.x, dy: probe.y))
+        start.press(forDuration: 0.1,
+                    thenDragTo: start.withOffset(CGVector(dx: -150, dy: 110)),
+                    withVelocity: 600, thenHoldForDuration: 0.3)
+    }
+
+    /// Waits until the element no longer exists or is no longer on screen.
+    private func waitForGone(_ element: XCUIElement, timeout: TimeInterval) -> Bool {
+        let window = XCUIApplication().windows.firstMatch.frame
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if !element.exists || !element.frame.intersects(window) { return true }
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        return false
+    }
+
     /// Stats tab, then the South Mountain Area Progress row, then wait for the
     /// Area map to open and settle.
     @MainActor

@@ -675,6 +675,11 @@ struct AreaView: View {
                     // bottom edge, which is what was wanted. Bottom edge only,
                     // so the header can never slide under the notch.
                     .ignoresSafeArea(edges: .bottom)
+                    // Full width on the folded Duo. The trailing safe area is
+                    // the app's own tab bar column, which the sheet card
+                    // already covers at the fit and browse stops, so content
+                    // held out of it was dead space.
+                    .ignoresSafeArea(edges: .trailing)
                     .presentationDetents(sheetDetentSet, selection: $sheetDetent)
                     // `.height(190)` and `.height(240)` are DIFFERENT detents,
                     // so a smallest stop that changes height would leave the
@@ -1377,6 +1382,7 @@ struct AreaView: View {
     private var peekHeight: CGFloat {
         AreaSheetLowering.peekDetentHeight(
             accessibility: dynamicTypeSize.isAccessibilitySize,
+            largestAccessibility: dynamicTypeSize >= .accessibility3,
             bottomSafeInset: Self.bottomSafeInset)
     }
     private var peekDetent: PresentationDetent { .height(peekHeight) }
@@ -1780,12 +1786,12 @@ struct AreaView: View {
     /// trail-list sheet itself.
     /// One-line area summary for the sheet header: trails · total
     /// distance (honors the units toggle via UnitFormatter) · completion.
-    private func areaSummaryLine(area: Area, completed: Int) -> String {
+    private func areaSummaryLine(area: Area, completed: Int, short: Bool = false) -> String {
         var parts = [
             "\(area.resolvedTrailCount) trails",
             UnitFormatter.distance(miles: area.resolvedTotalMi, units: units),
         ]
-        if area.resolvedTrailCount > 0 {
+        if area.resolvedTrailCount > 0, !short {
             parts.append("\(completed) of \(area.resolvedTrailCount) completed")
         }
         return parts.joined(separator: " · ")
@@ -2053,11 +2059,14 @@ struct AreaView: View {
                 )
             }
         }
-        .overlay(alignment: .topTrailing) {
-            if !isWideLayout { sheetLowerControl }
-        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("area-header")
+        // No chevron button: it cost title width. Swiping the sheet is the
+        // gesture, tapping the peek raises it, and VoiceOver gets named
+        // actions with the same labels the buttons had.
+        .modifier(SheetLowerActions(
+            enabled: !isWideLayout, atPeek: atPeek, canHide: canHideSheet,
+            lower: lowerSheetToPeek, hide: hideSheet, raise: revealSheet))
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
             if abs(headerHeightFull - h) >= 2 { headerHeightFull = h }
         }
@@ -2080,6 +2089,7 @@ struct AreaView: View {
                 .font(dynamicTypeSize.isAccessibilitySize ? .caption2.weight(.semibold) : .title3.weight(.semibold))
                 .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .center)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize && !(atPeek && !isWideLayout) ? nil : 1)
+                .minimumScaleFactor(atPeek && !isWideLayout ? 0.6 : 1)
                 .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize && !(atPeek && !isWideLayout))
                 .frame(maxWidth: .infinity,
                        alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .center)
@@ -2110,62 +2120,26 @@ struct AreaView: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("area-header-metrics")
             } else {
-                Text(areaSummaryLine(area: area, completed: completed))
-                    .font(.subheadline)
-                    .foregroundStyle(areaComplete ? .green : .secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                // Full line if it fits, else the line without the completion
+                // count, so a number is never cut mid-way with an ellipsis.
+                ViewThatFits(in: .horizontal) {
+                    ForEach([false, true], id: \.self) { short in
+                        Text(areaSummaryLine(area: area, completed: completed, short: short))
+                            .font(.subheadline)
+                            .foregroundStyle(areaComplete ? .green : .secondary)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity,
                alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .center)
-        // Room for the lower / hide button at the header's trailing corner.
-        // Centered text gets it on both sides so it stays centered.
-        .padding(.leading, dynamicTypeSize.isAccessibilitySize || isWideLayout ? 20 : 48)
-        .padding(.trailing, isWideLayout ? 20 : 48)
+        .padding(.horizontal, 20)
         .padding(.top, 0)
         .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 6 : 12)
     }
 
-    /// The header's trailing button. Above the peek it lowers the sheet to the
-    /// peek. At the peek it hides the sheet, or, while a hike is recording
-    /// (hiding is not allowed then), raises it back to the dashboard. Swiping
-    /// the sheet does the same; this is the labeled, discoverable route.
-    @ViewBuilder
-    private var sheetLowerControl: some View {
-        let size = max(AreaSheetLowering.minTapSize, mapControlSize)
-        if !atPeek {
-            sheetLowerButton(
-                symbol: "chevron.down", size: size, label: "Lower trail list",
-                hint: "Shrinks the list so more of the map shows.",
-                id: "area-sheet-lower-button", action: lowerSheetToPeek)
-        } else if canHideSheet {
-            sheetLowerButton(
-                symbol: "chevron.down.2", size: size, label: "Hide trail list",
-                hint: "Hides the list. Use Show list to bring it back.",
-                id: "area-sheet-hide-button", action: hideSheet)
-        } else {
-            sheetLowerButton(
-                symbol: "chevron.up", size: size, label: "Raise trail list",
-                hint: nil, id: "area-sheet-raise-button", action: revealSheet)
-        }
-    }
-    private func sheetLowerButton(
-        symbol: String, size: CGFloat, label: String, hint: String?,
-        id: String, action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: size, height: size)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityHint(hint ?? "")
-        .accessibilityIdentifier(id)
-    }
     /// The peek's second line while recording: elapsed time and distance, so
     /// the hike stays visible when the dashboard is lowered.
     private var peekRecordingLine: some View {
@@ -2756,5 +2730,38 @@ struct LoadingSilhouetteCanvas: View {
     var body: some View {
         LoadingSilhouetteLayers(lines: orderedLines, bounds4: silhouette.b)
             .opacity(colorScheme == .dark ? 0.9 : 0.82)
+    }
+}
+
+/// Lower, hide and raise for the area sheet without a visible control.
+/// Swiping the sheet is the gesture; this adds VoiceOver actions and a tap on
+/// the peek that raises the sheet.
+private struct SheetLowerActions: ViewModifier {
+    let enabled: Bool
+    let atPeek: Bool
+    let canHide: Bool
+    let lower: () -> Void
+    let hide: () -> Void
+    let raise: () -> Void
+    func body(content: Content) -> some View {
+        if !enabled {
+            content
+        } else if atPeek {
+            content
+                .contentShape(Rectangle())
+                .onTapGesture(perform: raise)
+                .accessibilityAction(named: "Raise trail list", raise)
+                .modifier(HideAction(canHide: canHide, hide: hide))
+        } else {
+            content.accessibilityAction(named: "Lower trail list", lower)
+        }
+    }
+}
+
+private struct HideAction: ViewModifier {
+    let canHide: Bool
+    let hide: () -> Void
+    func body(content: Content) -> some View {
+        if canHide { content.accessibilityAction(named: "Hide trail list", hide) } else { content }
     }
 }

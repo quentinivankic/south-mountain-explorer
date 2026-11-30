@@ -7,9 +7,9 @@ struct AreaSheetLoweringTests {
         // Home-indicator phone (34 pt band) and a home-button device (no band).
         let withBand = AreaSheetLowering.peekDetentHeight(accessibility: false, bottomSafeInset: 34)
         let noBand = AreaSheetLowering.peekDetentHeight(accessibility: false, bottomSafeInset: 0)
-        #expect(withBand == 60)
-        #expect(noBand == 96)
-        #expect(withBand + 34 >= 94 && withBand + 34 <= 96)
+        #expect(withBand == 56)  // clamped up to the minimum peek detent
+        #expect(noBand == 88)
+        #expect(withBand + 34 >= 88 && withBand + 34 <= 90)
     }
 
     @Test func accessibilityPeekIsTallerAndStaysAMultipleOfFour() {
@@ -19,10 +19,18 @@ struct AreaSheetLoweringTests {
         #expect(ax.truncatingRemainder(dividingBy: 4) == 0)
     }
 
+    @Test func largestAccessibilityPeekIsTallestAndNeverShorterThanTheStandardPeek() {
+        let std = AreaSheetLowering.peekDetentHeight(accessibility: false, bottomSafeInset: 34)
+        let ax = AreaSheetLowering.peekDetentHeight(accessibility: true, bottomSafeInset: 34)
+        let top = AreaSheetLowering.peekDetentHeight(
+            accessibility: true, largestAccessibility: true, bottomSafeInset: 34)
+        #expect(std < ax && ax < top)
+        #expect(top.truncatingRemainder(dividingBy: 4) == 0)
+    }
     @Test func peekHeightIsClampedAndSurvivesBadInsets() {
         #expect(AreaSheetLowering.peekDetentHeight(accessibility: false, bottomSafeInset: 500) == 56)
-        #expect(AreaSheetLowering.peekDetentHeight(accessibility: false, bottomSafeInset: .nan) == 96)
-        #expect(AreaSheetLowering.peekDetentHeight(accessibility: false, bottomSafeInset: -20) == 96)
+        #expect(AreaSheetLowering.peekDetentHeight(accessibility: false, bottomSafeInset: .nan) == 88)
+        #expect(AreaSheetLowering.peekDetentHeight(accessibility: false, bottomSafeInset: -20) == 88)
     }
 
     @Test func peekSitsBelowTheSmallestFitStop() {

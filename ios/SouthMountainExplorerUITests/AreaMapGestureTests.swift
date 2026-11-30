@@ -155,13 +155,17 @@ final class AreaMapGestureTests: XCTestCase {
         let probe = probePoint(app: app, map: map)
         let record = app.buttons["area-record-button"].firstMatch
         XCTAssertTrue(record.waitForExistence(timeout: 20), "Start a Hike button missing at the fit stop")
-        // 1. Lower to the peek: the toolbar leaves the screen, the button becomes Hide.
-        let lower = app.buttons["area-sheet-lower-button"].firstMatch
-        XCTAssertTrue(lower.waitForExistence(timeout: 20), "Lower button missing")
-        tap(lower)
-        let hide = app.buttons["area-sheet-hide-button"].firstMatch
-        XCTAssertTrue(hide.waitForExistence(timeout: 20), "Hide button missing at the peek")
-        XCTAssertTrue(waitForGone(record, timeout: 20), "Toolbar still reachable at the peek")
+        // 1. Lower to the peek by swiping the sheet. There is no chevron button
+        // any more: the toolbar leaves the screen and the map buttons were
+        // hittable at the fit stop first.
+        let recenter = app.buttons["area-recenter-button"].firstMatch
+        XCTAssertTrue(recenter.isHittable, "Map button column not hittable at the fit stop")
+        XCTAssertFalse(app.buttons["area-sheet-lower-button"].exists, "Lower chevron should be gone")
+        XCTAssertTrue(swipeSheetDown(app, until: { waitForGone(record, timeout: 3) }),
+                      "Swiping the sheet down did not lower it to the peek")
+        XCTAssertFalse(app.buttons["area-sheet-hide-button"].exists, "Hide chevron should be gone")
+        let header = app.descendants(matching: .any)["area-header"].firstMatch
+        XCTAssertTrue(header.exists && header.frame.width > 300, "Peek header missing or narrow")
         // 2. The map still pans with the sheet lowered.
         var before = settledShot("lower-0-peek", around: probe)
         drag(app, from: probe)
@@ -170,10 +174,11 @@ final class AreaMapGestureTests: XCTestCase {
         print("MAPGESTURE peekDragDiff=\(moved)")
         XCTAssertGreaterThan(moved, 0.3, "Map did not pan with the sheet lowered")
         // 3. Hide: the list is gone and the reopen button exists.
-        tap(hide)
         let show = app.buttons["area-show-list-button"].firstMatch
-        XCTAssertTrue(show.waitForExistence(timeout: 20), "Show list button missing after hiding")
-        let header = app.descendants(matching: .any)["area-header"].firstMatch
+        XCTAssertTrue(swipeSheetDown(app, until: { show.waitForExistence(timeout: 3) }),
+                      "Swiping down at the peek did not hide the sheet")
+        XCTAssertTrue(show.isHittable, "Show list button not hittable when hidden")
+        XCTAssertTrue(app.buttons["Stats"].firstMatch.isHittable, "Tab bar covered when the list is hidden")
         XCTAssertTrue(waitForGone(header, timeout: 20), "Sheet header still on screen after hiding")
         before = settledShot("lower-2-hidden", around: probe)
         drag(app, from: probe)
@@ -187,6 +192,19 @@ final class AreaMapGestureTests: XCTestCase {
                       "List did not come back after Show list")
         XCTAssertTrue(waitForGone(show, timeout: 20), "Show list button still visible with the list open")
         _ = shot("lower-4-restored")
+    }
+
+    /// Swipes the sheet down by its header until `done` holds (at most 4 tries).
+    private func swipeSheetDown(_ app: XCUIApplication, until done: () -> Bool) -> Bool {
+        for _ in 0..<4 {
+            let header = app.descendants(matching: .any)["area-header"].firstMatch
+            guard header.exists else { return done() }
+            let from = header.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
+            from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 260)),
+                       withVelocity: 500, thenHoldForDuration: 0.2)
+            if done() { return true }
+        }
+        return false
     }
 
     private func drag(_ app: XCUIApplication, from probe: CGPoint) {

@@ -10,9 +10,11 @@ import CoreGraphics
 enum AreaSheetLowering {
     /// Visible height of the peek, from the physical screen bottom, at standard
     /// text sizes. Holds the grab handle, the area name and the summary line.
-    static let peekVisibleHeight: CGFloat = 96
+    static let peekVisibleHeight: CGFloat = 88
     /// The same at accessibility text sizes, where the header grows.
-    static let peekVisibleHeightAccessibility: CGFloat = 150
+    static let peekVisibleHeightAccessibility: CGFloat = 132
+    /// The same at the three largest accessibility text sizes.
+    static let peekVisibleHeightLargestAccessibility: CGFloat = 176
     /// Smallest `.height()` value the peek detent may take.
     static let minPeekDetentHeight: CGFloat = 56
     /// Minimum tap size of every lower / hide / show control.
@@ -23,8 +25,11 @@ enum AreaSheetLowering {
     /// indicator band; subtracting the band keeps the visible height constant
     /// across devices. A per-device constant, never measured, so comparing a
     /// detent against it is stable.
-    static func peekDetentHeight(accessibility: Bool, bottomSafeInset: CGFloat) -> CGFloat {
-        let visible = accessibility ? peekVisibleHeightAccessibility : peekVisibleHeight
+    static func peekDetentHeight(
+        accessibility: Bool, largestAccessibility: Bool = false, bottomSafeInset: CGFloat
+    ) -> CGFloat {
+        let visible = largestAccessibility ? peekVisibleHeightLargestAccessibility
+            : accessibility ? peekVisibleHeightAccessibility : peekVisibleHeight
         let inset = bottomSafeInset.isFinite ? max(bottomSafeInset, 0) : 0
         let raw = ((visible - inset) / 4).rounded(.down) * 4
         return max(raw, minPeekDetentHeight)

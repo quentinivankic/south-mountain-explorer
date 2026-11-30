@@ -123,6 +123,8 @@ def test_gate_at_least_two_pieces():
     ({"highway": "service"}, "highway='service'"), ({"highway": "unclassified"}, "highway="),
     ({"highway": "track"}, "needs foot=yes"), ({"highway": "cycleway"}, "needs foot=yes"),
     ({"foot": "no"}, "foot=no"), ({"access": "private"}, "access=private"), ({"access": "no"}, "access=no"),
+    ({"foot": "private"}, "foot=private"), ({"access": "customers"}, "access=customers"),
+    ({"access": "permit"}, "access=permit"), ({"foot": "customers"}, "foot=customers"),
     ({"mtb:scale": "0"}, "mtb:scale"), ({"piste:type": "skitour"}, "piste:type"), ({"piste:type": "downhill"}, "piste:type"),
     ({"motor_vehicle": "yes"}, "motor access"), ({"motorcar": "destination"}, "motor access"),
     ({"motor_vehicle:conditional": "no @ (winter)"}, "motor access"),
@@ -133,7 +135,7 @@ def test_gate_way_tags(tags, why):
     ({"highway": "track", "foot": "yes"}, {}), ({"highway": "track", "foot": "designated"}, {}),
     ({"highway": "track"}, {500: [("hiking", "")]}), ({"highway": "cycleway", "foot": "designated"}, {}),
     ({"highway": "steps"}, {}), ({"highway": "footway"}, {}), ({"highway": "pedestrian"}, {}),
-    ({"motor_vehicle": "no"}, {}),
+    ({"motor_vehicle": "no"}, {}), ({"access": "permissive"}, {}), ({"access": "yes", "foot": "permissive"}, {}),
 ])
 def test_gate_way_tags_allow(tags, routes):
     assert build(ways={500: way(BRIDGE["coords"], [1, 2, 3], **tags)}, routes=routes)[0]

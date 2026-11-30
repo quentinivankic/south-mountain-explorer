@@ -10,7 +10,7 @@ Every gate fails closed (exit 2 "SAFETY BLOCK", trails file untouched):
   - the entry shape (name, 1..5 distinct way ids, https source, reason, max_added_mi in (0, 5.0], default 1.0);
   - exactly one assembled trail carries the name and it has at least 2 pieces (pieces = parts within 3 m);
   - every listed way is in the extract; highway=path|footway|steps|pedestrian, or track|cycleway only with
-    foot=yes|designated or membership of a route=hiking|foot relation; no access=private|no, foot=no, mtb:scale or
+    foot=yes|designated or membership of a route=hiking|foot relation; access only yes|permissive|designated when tagged, foot only yes|permissive|designated when tagged (so no private/no/customers/permit), mtb:scale or
     piste:type tag; no motor access tag that does not prohibit motors; not a member of a route=bicycle|mtb relation;
     not a spur-role (approach, connection, excursion, alternative) member of a route=hiking|foot relation;
   - no listed way is a member of any assembled trail: not of another trail, not of the target trail (a way the engine
@@ -46,6 +46,8 @@ MIN_INSIDE = aw.MIN_INSIDE
 OVERLAP_M, MAX_OVERLAP_SHARE = 15.0, 0.10
 SPUR_ROLES = frozenset({"approach", "connection", "excursion", "alternative"})
 BIKE_ROUTES = frozenset({"bicycle", "mtb"})
+ACCESS_OK = frozenset({"yes", "permissive", "designated"})
+FOOT_OK = frozenset({"yes", "permissive", "designated"})
 HIKE_HW = frozenset({"path", "footway", "steps", "pedestrian"})
 CONDITIONAL_HW = frozenset({"track", "cycleway"})
 M_PER_DEG = math.pi / 180 * 6371008.8
@@ -128,6 +130,10 @@ def _way_gate_problems(wid: int, way: dict, routes: dict[int, list[tuple[str, st
         problems.append(f"way {wid}: spur-role member ({', '.join(spur)}) of a hiking route relation")
     if tags.get("highway") in CONDITIONAL_HW and not (tags.get("foot") in ("yes", "designated") or hiking_member):
         problems.append(f"way {wid}: highway={tags['highway']} needs foot=yes|designated or membership of a hiking route relation")
+    if "access" in tags and tags["access"] not in ACCESS_OK:
+        problems.append(f"way {wid}: access={tags['access']} is not one of {sorted(ACCESS_OK)}")
+    if "foot" in tags and tags["foot"] not in FOOT_OK:
+        problems.append(f"way {wid}: foot={tags['foot']} is not one of {sorted(FOOT_OK)}")
     if aw.motor_tags(tags):
         problems.append(f"way {wid}: motor access tags {aw.motor_tags(tags)}")
     return problems

@@ -948,12 +948,11 @@
       ]
     },
     "kelstrup-plantage-dk": {
-      "trail_count": 3,
-      "total_mi": 10.1,
+      "trail_count": 2,
+      "total_mi": 7.1,
       "total_mi_tolerance": 0.05,
       "required_names": [
-        "Sønderhavskovene, gul rute",
-        "Hjertestien, Sønderhav/Østerskov"
+        "Sønderhavskovene, gul rute"
       ],
       "forbidden_names": [
         "1 - Start loop",
@@ -1766,12 +1765,11 @@
       ]
     },
     "frederiksvaerk-dk": {
-      "trail_count": 4,
-      "total_mi": 10.2,
+      "trail_count": 3,
+      "total_mi": 7.5,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Frederiksværk Rød historisk vandring",
-        "Hjertesti ved Magleblik",
         "Bakkestien",
         "Sundhedsspor Arresødal Skov"
       ],
@@ -2817,11 +2815,10 @@
       ]
     },
     "fano-dk": {
-      "trail_count": 3,
-      "total_mi": 5.8,
+      "trail_count": 2,
+      "total_mi": 3.3,
       "total_mi_tolerance": 0.05,
       "required_names": [
-        "Fanø Hjertesti",
         "Pælebjerg Gul rute",
         "Pælebjerg Rød rute"
       ],
@@ -2997,8 +2994,8 @@
       ]
     },
     "allerup-bakker-dk": {
-      "trail_count": 3,
-      "total_mi": 9.9,
+      "trail_count": 2,
+      "total_mi": 3.6,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [

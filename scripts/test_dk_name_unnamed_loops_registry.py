@@ -67,6 +67,8 @@ def test_the_unlisted_fano_loops_are_never_named_and_the_labelled_ones_are_exclu
     # Kikkebjerg is assembled under a road name and must not reach the app; the two Fuglekøje relations have no
     # label at all (the app writer skips a nameless trail), and the curated-exclude gate cannot name "no name".
     assert {i: excluded[i] for i in unlisted & set(excluded)} == {"r4209046": "Nørrebjergevej", "r4209047": "Nørrebjergevej"}
+    # audit 18 removal (2026-11-30): Fanø Hjertesti r7741221 fails the class-A ruling and is excluded too
+    assert excluded.pop("r7741221") == "Fanø Hjertesti"
     assert len(excluded) == 19 + 2
     assert all(e["reason"].strip() for e in fano["exclude_trails"])
 def test_no_shared_engine_file_mentions_the_opt_in():

@@ -1274,9 +1274,9 @@
       "rules": "dk-v3",
       "tier": 2,
       "hold": null,
-      "est_trails": 3,
-      "est_mi": 5.8,
-      "notes": "Tier 2I island, Islands. Held: shipping needs the qualify run (bbox/center) and a blessed row. M4 NAMING (reviewed 2026-11-22, Naturstyrelsen Fanø guide https://naturstyrelsen.dk/find-et-naturomraade/naturguider/midt-og-vestjylland/fanoe/praktisk and /oplevelser): of the six unnamed lwn loops only the two Pælebjerg loops (r4215022 red, r4215023 yellow) are listed by an agency page with a matching place, colour and length, so they are named from their waymark (name_unnamed_loops, dk-v3). Kikkebjerg r4209046/47 (the yellow one is listed only as the Sundhedssporet running track) stay unnamed and are excluded (assembled with the road name Nørrebjergevej). Fuglekøjeturen r4215703 (red 3.61 km vs listed 2.5 km) and r4215704 (0.78 km stub vs listed 5.5 km) stay unnamed too: they have no label at all, so the app writer drops them and the registry cannot name them in exclude_trails. 19 Badesti bathing paths excluded as in Vadehavet. Fanø Hjertesti r7741221 (Hjerteforeningen lwn, 2.57 mi) is the one named relation. Expected 3 trails, 5.84 mi. Known omissions: Fuglekøjeturen red/yellow, the Kikkebjerg loops, Klitturen via Paradisdalen (red 1 km and yellow, listed by Naturstyrelsen, not mapped as a relation). SHIP (dk-ship, 2026-11-23): M4 naming merged (#866); ships 3 trails (Fanø Hjertesti, Pælebjerg Gul rute, Pælebjerg Rød rute). bbox/center come from the qualify run; bless only from the Actions qualify run.",
+      "est_trails": 2,
+      "est_mi": 3.3,
+      "notes": "Tier 2I island, Islands. Held: shipping needs the qualify run (bbox/center) and a blessed row. M4 NAMING (reviewed 2026-11-22, Naturstyrelsen Fanø guide https://naturstyrelsen.dk/find-et-naturomraade/naturguider/midt-og-vestjylland/fanoe/praktisk and /oplevelser): of the six unnamed lwn loops only the two Pælebjerg loops (r4215022 red, r4215023 yellow) are listed by an agency page with a matching place, colour and length, so they are named from their waymark (name_unnamed_loops, dk-v3). Kikkebjerg r4209046/47 (the yellow one is listed only as the Sundhedssporet running track) stay unnamed and are excluded (assembled with the road name Nørrebjergevej). Fuglekøjeturen r4215703 (red 3.61 km vs listed 2.5 km) and r4215704 (0.78 km stub vs listed 5.5 km) stay unnamed too: they have no label at all, so the app writer drops them and the registry cannot name them in exclude_trails. 19 Badesti bathing paths excluded as in Vadehavet. Fanø Hjertesti r7741221 (Hjerteforeningen lwn, 2.57 mi) is the one named relation. Expected 3 trails, 5.84 mi. Known omissions: Fuglekøjeturen red/yellow, the Kikkebjerg loops, Klitturen via Paradisdalen (red 1 km and yellow, listed by Naturstyrelsen, not mapped as a relation). SHIP (dk-ship, 2026-11-23): M4 naming merged (#866); ships 3 trails (Fanø Hjertesti, Pælebjerg Gul rute, Pælebjerg Rød rute). bbox/center come from the qualify run; bless only from the Actions qualify run. AUDIT-18 REMOVAL (2026-11-30, audit18-vet.md fix 2): Fanø Hjertesti r7741221 is excluded (exclude_trails): class A, 19% path and 0% named area against the 2026-11-24 hjertesti rule (a)(b). 2 trails, 3.3 mi. Revert this commit to restore it.",
       "exclude_trails": [
         {"id": "r6617467", "name": "Badesti 1", "reason": "bathing-access path ('badesti') to the shore, 0.1-0.4 mi; not a hiking route"},
         {"id": "r6617478", "name": "Badesti 2", "reason": "bathing-access path ('badesti') to the shore, 0.1-0.4 mi; not a hiking route"},
@@ -1298,7 +1298,8 @@
         {"id": "r6617479", "name": "Badesti 20", "reason": "bathing-access path ('badesti') to the shore, 0.1-0.4 mi; not a hiking route"},
         {"id": "r6617480", "name": "Badesti 20", "reason": "bathing-access path ('badesti') to the shore, 0.1-0.4 mi; not a hiking route"},
         {"id": "r4209046", "name": "Nørrebjergevej", "reason": "Kikkebjerg red-dot loop (1.79 km), unnamed in OSM and labelled with a member road name; no agency page lists a red Kikkebjerg loop, so it stays unnamed and out of the app (naming it would be invention)"},
-        {"id": "r4209047", "name": "Nørrebjergevej", "reason": "Kikkebjerg yellow-dot loop (2.30 km), unnamed in OSM and labelled with a member road name; Naturstyrelsen lists the Kikkebjerg yellow route only as the 1.7 km Sundhedssporet running track (Praktisk page), not a walk, and 2.30 km is outside that length, so it stays unnamed and out"}
+        {"id": "r4209047", "name": "Nørrebjergevej", "reason": "Kikkebjerg yellow-dot loop (2.30 km), unnamed in OSM and labelled with a member road name; Naturstyrelsen lists the Kikkebjerg yellow route only as the 1.7 km Sundhedssporet running track (Praktisk page), not a walk, and 2.30 km is outside that length, so it stays unnamed and out"},
+        {"id": "r7741221", "name": "Fanø Hjertesti", "reason": "audit 18 vet 2026-11-30, class-A ruling 2026-11-24 (a)(b): Hjerteforeningen heart path (2.57 mi) with 19% on path/track and 0% inside a named forest or nature area (OSM, Geofabrik 2026-11-29); shipped 2026-11-23, a day before the ruling, no waiver"}
       ],
       "name_unnamed_loops": [
         {"relation": "r4215022", "name": "Pælebjerg Rød rute", "source": "https://naturstyrelsen.dk/find-et-naturomraade/naturguider/midt-og-vestjylland/fanoe/praktisk", "listed_km": [1, 2], "reason": "Naturstyrelsen Fanø guide, Praktisk > Vandreruter: 'Pælebjergturen ... Rød rute er 1 km lang og gul rute er på 4 km', and 'kortere rundtur på 1-2 km afmærket med røde farver'; Oplevelser #6: 'Fra p-pladsen P4 fører gul og rød sti ... til Pælebjerg'. OSM r4215022 (red dot) runs from Mågekolonivej/P4 over Pælebjerg (55.3878, 8.4104), 1.78 km. Reviewed 2026-11-22."},
@@ -1704,16 +1705,11 @@
       "rules": "dk-v3",
       "tier": 2,
       "hold": null,
-      "est_trails": 3,
-      "est_mi": 9.7,
+      "est_trails": 2,
+      "est_mi": 3.6,
       "trail_name_prefix": "Allerup Bakker",
-      "notes": "Tier 2 forest, Jutland. bbox/center computed by the qualify run. Hold (curation): reviewed by a local-expert pass and not shipped (thin, road-like, generic-named or truncated trail list); see curation report. Batch K (D-US polygon tier, dk-v3 replay, 2026-10-31): stays held. Only Blå rute (1.02 mi) survives; Allerup Bakker lwn 10.1 km, Jyske Ås and Pilgrimsrute are dropped (relation gaps, long-distance), the Flauenskjold walks are not lwn. One trail is not an area. Reconcile 14 round-2 batch e1 (wf_957abe6026df33cc, 2026-11-23), reconcile-audit-14 rows D097. unheld: ENGINE-2 restores 4 road members of the Allerup Bakker lwn loop (6.3 mi); Rød rute Grevsmosen og Slettingen (red hiker marks, 2.4 mi) is whole. Jyske Ås and Hærvejen stay out as regional routes. Bless only from the Actions qualify run.",
+      "notes": "Tier 2 forest, Jutland. bbox/center computed by the qualify run. Hold (curation): reviewed by a local-expert pass and not shipped (thin, road-like, generic-named or truncated trail list); see curation report. Batch K (D-US polygon tier, dk-v3 replay, 2026-10-31): stays held. Only Blå rute (1.02 mi) survives; Allerup Bakker lwn 10.1 km, Jyske Ås and Pilgrimsrute are dropped (relation gaps, long-distance), the Flauenskjold walks are not lwn. One trail is not an area. Reconcile 14 round-2 batch e1 (wf_957abe6026df33cc, 2026-11-23), reconcile-audit-14 rows D097. unheld: ENGINE-2 restores 4 road members of the Allerup Bakker lwn loop (6.3 mi); Rød rute Grevsmosen og Slettingen (red hiker marks, 2.4 mi) is whole. Jyske Ås and Hærvejen stay out as regional routes. Bless only from the Actions qualify run. AUDIT-18 REMOVAL (2026-11-30, audit18-vet.md fix 6): Allerup Bakker r19428584 (6.3 mi) removed from include_trails together with its now-stale restore_member_ways entry: 100% on public roads incl. 1.5 km of secondary road, no path alternative. Blå rute kept (no OSM relation under it, origin unverified, see blaa-rute-finding.md). 2 trails, 3.6 mi. Revert this commit to restore it.",
       "include_trails": [
-        {
-          "id": "r19428584",
-          "name": "Allerup Bakker",
-          "reason": "signed named walk, whole route"
-        },
         {
           "id": "r16116665",
           "name": "Rød rute Grevsmosen og Slettingen",
@@ -1723,13 +1719,6 @@
           "id": "n:Blå rute",
           "name": "Blå rute",
           "reason": "signed named walk (way 851171665, 1.86 km, foot=designated, no route relation); name-stitch of the live fragments, whole route"
-        }
-      ],
-      "restore_member_ways": [
-        {
-          "relation": "r19428584",
-          "max_restored_m": 1850,
-          "reason": "Reviewed per-relation opt-in (ENGINE-2, reconcile 14 round-2 batch e1): the route loses short member ways (driveways, parking aisles, village crossings, sidewalks) to the member-safety road gates; with them restored the route publishes whole"
         }
       ]
     },
@@ -3053,9 +3042,9 @@
       "rules": "dk-v3",
       "tier": 2,
       "hold": null,
-      "est_trails": 3,
-      "est_mi": 10.1,
-      "notes": "Batch C (dk-v3 replay, 2026-10-31): Only Gedestien (0.31 mi, unsigned). The NS routes (Rode Mose blå, Rode Mose og Rode Skov gul, Sønderhavskovene gul) do not resolve inside this polygon. Held. Batch E (dk-v3 replay on the include-aware bbox code of PR 658, 2026-10-31): SHIP. Sønderhavskovene, 3 Naturstyrelsen routes / 7.6 mi: Sønderhavskovene gul rute 4.71, Rode Mose og Rode Skov gul rute 2.42, Rode Mose blå rute 0.49 (all via include_trails r1856837, r1855691, r1855757; the Kelstrup polygon itself holds only the unsigned Gedestien, excluded). Known omissions: none known for the Kelstrup forest section. The Naturstyrelsen walks of Kiskelund Plantage and Smedeby Grube are the separate kiskelund-plantage-dk area. Naturstyrelsen guide page not opened. Second review: Hjertestien, Sønderhav/Østerskov (r6602316, 2.94 mi) added under the Hjertesti rule (explicit lwn relation, whole route). Known omission: the Naturstyrelsen Diversitetsstien (1.3 km) is not in OSM. BATCH-1 2026-11-01: Rode Mose, blå rute (0.49 mi) removed from include_trails: fragment under the 0.6 mi rule, and the Naturstyrelsen guide page does not list it (AllTrails shows a 1.2 mi walk, so the OSM relation is partial). 3 trails.",
+      "est_trails": 2,
+      "est_mi": 7.1,
+      "notes": "Batch C (dk-v3 replay, 2026-10-31): Only Gedestien (0.31 mi, unsigned). The NS routes (Rode Mose blå, Rode Mose og Rode Skov gul, Sønderhavskovene gul) do not resolve inside this polygon. Held. Batch E (dk-v3 replay on the include-aware bbox code of PR 658, 2026-10-31): SHIP. Sønderhavskovene, 3 Naturstyrelsen routes / 7.6 mi: Sønderhavskovene gul rute 4.71, Rode Mose og Rode Skov gul rute 2.42, Rode Mose blå rute 0.49 (all via include_trails r1856837, r1855691, r1855757; the Kelstrup polygon itself holds only the unsigned Gedestien, excluded). Known omissions: none known for the Kelstrup forest section. The Naturstyrelsen walks of Kiskelund Plantage and Smedeby Grube are the separate kiskelund-plantage-dk area. Naturstyrelsen guide page not opened. Second review: Hjertestien, Sønderhav/Østerskov (r6602316, 2.94 mi) added under the Hjertesti rule (explicit lwn relation, whole route). Known omission: the Naturstyrelsen Diversitetsstien (1.3 km) is not in OSM. BATCH-1 2026-11-01: Rode Mose, blå rute (0.49 mi) removed from include_trails: fragment under the 0.6 mi rule, and the Naturstyrelsen guide page does not list it (AllTrails shows a 1.2 mi walk, so the OSM relation is partial). 3 trails. AUDIT-18 REMOVAL (2026-11-30, audit18-vet.md fix 3): Hjertestien, Sønderhav/Østerskov r6602316 removed from include_trails (an exclude of an included relation fails the area closed): class A, 37% path (1.5 km on tertiary Fjordvejen), against the 2026-11-24 hjertesti rule (b). 2 trails, 7.1 mi. Revert this commit to restore it.",
       "include_trails": [
         {
           "id": "r1856837",
@@ -3066,11 +3055,6 @@
           "id": "r1855691",
           "name": "Rode Mose og Rode Skov, gul rute",
           "reason": "Naturstyrelsen yellow walk at Rode Mose and Rode Skov; whole route"
-        },
-        {
-          "id": "r6602316",
-          "name": "Hjertestien, Sønderhav/Østerskov",
-          "reason": "Hjerteforeningen marked walk in Sønderhav and Østerskov, whole route"
         }
       ],
       "exclude_trails": [
@@ -4957,11 +4941,10 @@
       "tier": 2,
       "hold": null,
       "display_name": "Frederiksværk og Arresø · Nationalpark Kongernes Nordsjælland",
-      "notes": "BATCH-3 (reviewed 2026-11-01 (BATCH-3)): split of the Kongernes Nordsjælland umbrella. Three Halsnæs walks around Frederiksværk and Arresødal. Gul and Grøn historisk vandring (the short variants of the Rød heritage walk, 100% and 98% inside it, 0 and 62 m of own ground) dropped 2026-11-22 (blind audits 11 and 12, nested routes) under the same rule as Jydelejet and Aarø grøn. Class-A ruling batch B (wf_a11dcfff0d7617fc, 2026-11-24), final/classA-ruling-dispositions.md, update mode adds r13649311 Sundhedsspor Arresødal Skov (0.85 mi). Bless only from the Actions qualify run.",
+      "notes": "BATCH-3 (reviewed 2026-11-01 (BATCH-3)): split of the Kongernes Nordsjælland umbrella. Three Halsnæs walks around Frederiksværk and Arresødal. Gul and Grøn historisk vandring (the short variants of the Rød heritage walk, 100% and 98% inside it, 0 and 62 m of own ground) dropped 2026-11-22 (blind audits 11 and 12, nested routes) under the same rule as Jydelejet and Aarø grøn. Class-A ruling batch B (wf_a11dcfff0d7617fc, 2026-11-24), final/classA-ruling-dispositions.md, update mode adds r13649311 Sundhedsspor Arresødal Skov (0.85 mi). Bless only from the Actions qualify run. AUDIT-18 REMOVAL (2026-11-30, audit18-vet.md fix 1): Hjertesti ved Magleblik r13649318 removed from include_trails (container_from_routes forbids exclude_trails): class A, 0% path (62% paved cycleway, 29% tertiary Kappelhøjvej) and 0% named area, against the 2026-11-24 hjertesti rule (a)(b). 3 trails, 7.5 mi. Revert this commit to restore it.",
       "container_from_routes": {"reason": "No usable named OSM polygon for Frederiksværk/Arresødal; container derived from the 3 included signed Halsnæs walks"},
       "include_trails": [
         {"id": "r17350410", "name": "Rød historisk vandring", "reason": "OSM lwn hiking relation r17350410 (5.59 mi), whole route, waymarked red:red:green_dot; Rød historisk vandring 'Kongemagt og Vandets Kraft' (Frederiksværk/Arresødal)"},
-        {"id": "r13649318", "name": "Hjertesti ved Magleblik", "reason": "OSM lwn hiking relation r13649318 (2.67 mi), whole route, waymarked red:white:red_triangle_turned; Hjerteforeningen heart path at Magleblik, Frederiksværk (Halsnæs Kommune)"},
         {"id": "r13592991", "name": "Bakkestien", "reason": "OSM lwn hiking relation r13592991 (1.16 mi), whole route; Bakkestien, Halsnæs Kommune walk in Frederiksværk"},
         {"id": "r13649311", "name": "Sundhedsspor Arresødal Skov", "reason": "signed health walk (lwn) in the named forest Arresødal Skov, 100% inside, 100% path, 23% shared ground with Rød historisk vandring; class-A ruling 2026-11-24"}
       ],
@@ -4969,7 +4952,7 @@
         {"osm_name": "Rød historisk vandring", "name": "Frederiksværk Rød historisk vandring", "source": "https://www.visitnordsjaelland.dk/nordsjaelland/det-sker/kongemagt-og-vandets-kraft-historisk-vandring-paa-arrenaes-gdk1141992", "reason": "reviewed 2026-11-01 (BATCH-3): the three coloured historic walks share the heritage-walk title 'Kongemagt og Vandets Kraft' (alt_name tag) and carry no place in their OSM name; the prefix says where they are"}
       ],
       "est_trails": 3,
-      "est_mi": 9.3
+      "est_mi": 7.5
     },
     {
       "id": "gurre-dk",

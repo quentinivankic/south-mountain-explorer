@@ -10055,8 +10055,15 @@
         -82.508
       ],
       "tier": 1,
-      "hold": "needs-rescope",
+      "hold": null,
       "notes": "ON curation 2026-11-02. Whole park. Parks Canada trail page read (https://parks.canada.ca/pn-np/on/pelee/activ/randonnee-hiking): Marsh Boardwalk, DeLaurier, Woodland Nature, West Beach Footpath present; Tilden Woods, Tip Trail and three footpaths (Cactus Field, Redbud, Sparrow Field) waived as official standalone walks. Not mapped by name (known omissions): Chinquapin Oak Trail, Shuster Trail. Review 708: HELD needs-rescope. Tip Trail ships 0.17 of 0.62 mi and Chinquapin Oak Trail (4 km) is absent; hold until OSM supports both or the stub is accepted. Retry 2026-11-02 (ca-missing): replay 9 trails / 5.9 mi. OSM scan: Tip Trail is 0.16 mi of 0.62 official, Shuster Trail is 0.02 mi, Chinquapin Oak is unnamed (only unnamed paths remain). No registry-only route; still HOLD needs-rescope. Re-check 2026-11-10 (ON Phase A): replay 9 trails / 5.9 mi, identical to 2026-11-02; Tip Trail still 0.17 mi of 0.62, Shuster Trail still a fragment, Chinquapin Oak still unnamed in OSM. Stays held.",
+      "exclude_trails": [
+        {
+          "id": "n:Tip Trail",
+          "name": "Tip Trail",
+          "reason": "OSM maps only 0.17 mi of the 1 km (0.62 mi) Parks Canada Tip Trail loop; the rest follows Point Pelee Drive (shuttle road). Owner ruling 2026-11-26: exclude rather than ship an understated trail"
+        }
+      ],
       "keep_trails": [
         {
           "name": "Tilden Woods Trail",

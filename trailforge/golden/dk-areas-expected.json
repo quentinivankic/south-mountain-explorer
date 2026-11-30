@@ -1587,12 +1587,13 @@
       ]
     },
     "bovbjerg-fyr-dk": {
-      "trail_count": 2,
-      "total_mi": 12.5,
+      "trail_count": 3,
+      "total_mi": 18.9,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Bovbjerg Fyr - fire kirker",
-        "Bovbjerg Fyr - Trans rundtur"
+        "Bovbjerg Fyr - Trans rundtur",
+        "Ferring Sø"
       ],
       "forbidden_names": []
     },
@@ -2561,8 +2562,8 @@
       ]
     },
   "kong-gummerup-dk": {
-      "trail_count": 5,
-      "total_mi": 10.9,
+      "trail_count": 6,
+      "total_mi": 14.6,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [

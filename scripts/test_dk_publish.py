@@ -573,7 +573,8 @@ def test_batch_l_route_cluster_ships_and_holds():
         "skamlingsbanken-dk": (3, 5.0),
         "kas-hoved-dk": (2, 6.7),
         "nysted-dk": (2, 7.4),
-        "bovbjerg-fyr-dk": (2, 12.5),
+        # audit 17 untested vet: Ferring Sø r12549418 added in update mode (3 trails, 18.9 mi)
+        "bovbjerg-fyr-dk": (3, 18.9),
         "orslevkloster-so-dk": (2, 6.3),
         "troldhede-brunkulsleje-dk": (2, 3.3),
         "bogense-dk": (2, 8.8),
@@ -594,7 +595,7 @@ def test_batch_l_route_cluster_ships_and_holds():
         "skamlingsbanken-dk": 3,
         "kas-hoved-dk": 2,
         "nysted-dk": 2,
-        "bovbjerg-fyr-dk": 2,
+        "bovbjerg-fyr-dk": 3,
         "orslevkloster-so-dk": 2,
         "troldhede-brunkulsleje-dk": 2,
         "bogense-dk": 2,
@@ -685,8 +686,8 @@ def test_blessed_table_is_exactly_mols_plus_the_four_blessed_parks_plus_batch2()
         "asted-adal-dk": (3, 6.7), "ammitsbol-baek-dk": (3, 4.0), "tinglev-dk": (6, 18.4),
         "skaelskor-dk": (5, 12.7), "hingelbjerge-dk": (2, 3.3), "nybol-nor-dk": (2, 11.4),
         "skamlingsbanken-dk": (3, 5.0), "kas-hoved-dk": (2, 6.7), "nysted-dk": (2, 7.5),
-        "bovbjerg-fyr-dk": (2, 12.5), "orslevkloster-so-dk": (2, 6.3), "troldhede-brunkulsleje-dk": (2, 3.3),
-        "klim-bjerg-dk": (2, 2.2), "almind-so-dk": (2, 9.8), "farum-sondersoe-dk": (2, 9.7), "hortoft-dk": (6, 18.8), "kong-gummerup-dk": (5, 10.9), "bogense-dk": (2, 8.8), "sindal-dk": (3, 11.9), "jensen-og-sorensens-plantage-dk": (2, 2.6),
+        "bovbjerg-fyr-dk": (3, 18.9), "orslevkloster-so-dk": (2, 6.3), "troldhede-brunkulsleje-dk": (2, 3.3),
+        "klim-bjerg-dk": (2, 2.2), "almind-so-dk": (2, 9.8), "farum-sondersoe-dk": (2, 9.7), "hortoft-dk": (6, 18.8), "kong-gummerup-dk": (6, 14.6), "bogense-dk": (2, 8.8), "sindal-dk": (3, 11.9), "jensen-og-sorensens-plantage-dk": (2, 2.6),
         # BATCH-3 (replay of the registry on the Oct 30/31 extract; the Actions qualify run re-confirms)
         "gribskov-dk": (7, 29.4), "tisvilde-hegn-dk": (3, 12.4), "frederiksvaerk-dk": (4, 10.2), "gurre-dk": (2, 13.6), "boserup-skov-dk": (2, 7.7), "bidstrup-skovene-dk": (2, 12.4), "tvorup-klitplantage-dk": (3, 6.1), "nystrup-klitplantage-dk": (8, 22.9), "vandet-klitplantage-dk": (2, 6.3), "vilsbol-klitplantage-dk": (3, 7.2), "stenbjerg-klitplantage-dk": (3, 5.3), "flade-so-dk": (2, 10.2), "hanstholm-dk": (3, 14.4), "romo-dk": (4, 8.6), "tondermarsken-dk": (6, 26.0), "vester-vedsted-dk": (2, 14.2), "tonder-dk": (9, 51.2), "hammeren-dk": (6, 17.8), "engelsholm-skov-dk": (2, 3.8), "fosdal-plantage-dk": (2, 4.5), "ulvshale-nyord-dk": (2, 8.3), "fur-dk": (4, 9.4), "rude-skov-dk": (2, 12.3), "lille-vildmose-dk": (3, 3.4), "pedersker-plantage-dk": (2, 5.9), "ristinge-halvo-dk": (2, 6.6), "hovens-skov-dk": (2, 4.3), "skjern-birk-plantage-dk": (3, 4.0), "linnebjerg-plantage-dk": (2, 2.3), "bramslev-bakker-dk": (7, 21.4), "louns-halvo-dk": (4, 10.4), "sottrup-skov-dk": (3, 13.5), "mosely-mariager-dk": (4, 7.4), "horning-dk": (7, 23.1), "illerup-adal-dk": (4, 12.5), "kong-mose-dk": (3, 13.8), "varming-hede-dk": (4, 7.2), "ornhoj-dk": (3, 30.5), "aarup-dk": (6, 20.1), "arrild-ferieby-dk": (7, 14.8), "skovsgaard-tasinge-dk": (3, 3.7), "fyrkat-hobro-dk": (2, 2.8), "hals-mose-dk": (3, 15.3), "trelde-naes-dk": (2, 11.2), "nordborg-mjels-so-dk": (6, 22.4),
         # island floor batch (local qualify; the Actions qualify run re-confirms)

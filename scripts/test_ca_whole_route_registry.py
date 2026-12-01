@@ -22,7 +22,7 @@ def test_valid_entry_and_rival_load(tmp_path):
     assert reg["by_id"]["area-000-ca-ns"]["whole_route"][0]["rivals"] == [RIVAL]
 @pytest.mark.parametrize("bad", [
     [], {}, "x", [{**ROW, "extra": 1}], [{**ROW, "source": "http://x.example/y"}], [{k: v for k, v in ROW.items() if k != "reason"}],
-    [ROW, ROW], [{**ROW, "rivals": []}], [{**ROW, "min_share": 0.5}],
+    [ROW, ROW], [{**ROW, "rivals": []}], [{**ROW, "min_share": 0.49}], [{**ROW, "min_share": 0.75}], [{**ROW, "min_share": True}],
 ])
 def test_malformed_whole_route_is_rejected(tmp_path, bad):
     with pytest.raises(ca.CaError, match="whole_route"):
@@ -98,3 +98,26 @@ def test_run_area_passes_the_flag_only_when_listed(tmp_path):
     listed, work = _stub_run(tmp_path / "listed", {"whole_route": [ROW]})
     assert listed.count("--region ca") == 1 and f"--ca-whole-route {work}/ca-whole_route.json" in listed
     assert json.loads((work / "ca-whole_route.json").read_text()) == [ROW]
+# --- M2 curation: the golden registry lowers the floor for exactly three named trails -----------------------------
+GOLDEN = Path(__file__).resolve().parent.parent / "trailforge" / "golden" / "ca-areas.json"
+APPROVED_MIN_SHARE = {
+    ("cape-chignecto-provincial-park-ca-ns", "Eatonville Trail"): [],
+    ("buntzen-lake-recreation-area-ca-bc", "Lakeview Trail"): ["r2230597"],
+    ("garibaldi-provincial-park-ca-bc", "Wedgemount Lake Trail"): [],
+}
+def _golden_min_share():
+    areas = json.loads(GOLDEN.read_text(encoding="utf-8"))["areas"]
+    return {(a["id"], e["name"]): e for a in areas for e in a.get("whole_route", []) if "min_share" in e}
+def test_golden_registry_lowers_the_floor_for_exactly_the_approved_entries():
+    rows = _golden_min_share()
+    assert set(rows) == set(APPROVED_MIN_SHARE)
+    for key, rivals in APPROVED_MIN_SHARE.items():
+        assert rows[key]["min_share"] == 0.5
+        assert [r["osm"] for r in rows[key].get("rivals", [])] == rivals
+    ca.load_registry(GOLDEN)
+def test_not_approved_trails_have_no_lowered_floor_in_the_golden_registry():
+    refused = {"Slhanay Trail", "High Note Trail", "Percy Trail", "Sea to Summit Trail", "Hollyburn Mountain Trail",
+               "Howe Sound Crest Trail", "Cobalt Lake Trail"}
+    areas = json.loads(GOLDEN.read_text(encoding="utf-8"))["areas"]
+    listed = {e["name"] for a in areas for e in a.get("whole_route", [])}
+    assert not refused & listed

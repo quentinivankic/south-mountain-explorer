@@ -412,10 +412,18 @@ def dedupe_ring_way_areas(matches: list[dict], rings: set[int],
 # (`rivals`, boundary object "r<id>" or "w<id>" + name); each rival polygon must be found in the extract and hold a strictly smaller
 # share than this area (the larger share owns the trail). Fail closed: no match, several matches, a route that is
 # not clipped, a share under the floor, an unlocatable rival or a rival with an equal or larger share.
-CA_WHOLE_ROUTE_MIN_SHARE = 0.75      # fixed floor; an entry cannot lower it
+CA_WHOLE_ROUTE_MIN_SHARE = 0.75      # default floor; an entry may lower it only with an explicit `min_share`
+# Narrow exception (per entry, never a default): `min_share` in [CA_WHOLE_ROUTE_LOWEST_SHARE, 0.75), explicit. A lowered
+# floor adds three gates: (1) the outside part is unowned: no other area polygon in the extract holds more than
+# CA_WHOLE_ROUTE_OUTSIDE_OTHER_SHARE of the outside miles (and more than CA_WHOLE_ROUTE_OUTSIDE_OTHER_MI) unless it is a
+# listed rival with a strictly smaller share; (2) the whole trail has no more connected pieces than its clipped version;
+# (3) one assembled trail per name (existing). The floor never goes below 0.50, so the area always holds at least half.
+CA_WHOLE_ROUTE_LOWEST_SHARE = 0.50
+CA_WHOLE_ROUTE_OUTSIDE_OTHER_SHARE = 0.03
+CA_WHOLE_ROUTE_OUTSIDE_OTHER_MI = 0.02
 CA_WHOLE_ROUTE_MIN_OUTSIDE_MI = 0.01  # under this the route is not clipped: the entry is stale
 WHOLE_ROUTE_KEYS = frozenset({"name", "source", "reason"})
-WHOLE_ROUTE_OPTIONAL_KEYS = frozenset({"rivals"})
+WHOLE_ROUTE_OPTIONAL_KEYS = frozenset({"rivals", "min_share"})
 RIVAL_KEYS = frozenset({"osm", "name"})
 RIVAL_OSM = re.compile(r"^[rw][1-9][0-9]*$")
 def validate_whole_route(entries: Any, label: str = "whole_route") -> list[dict[str, Any]]:
@@ -438,6 +446,13 @@ def validate_whole_route(entries: Any, label: str = "whole_route") -> list[dict[
         if entry["name"] in seen:
             raise ValueError(f"{label} repeats {entry['name']!r}")
         seen.add(entry["name"])
+        if "min_share" in entry:
+            value = entry["min_share"]
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not CA_WHOLE_ROUTE_LOWEST_SHARE <= value < CA_WHOLE_ROUTE_MIN_SHARE):
+                raise ValueError(f"{label} {entry['name']!r}: min_share must be a number from "
+                                 f"{CA_WHOLE_ROUTE_LOWEST_SHARE} up to (not including) {CA_WHOLE_ROUTE_MIN_SHARE}: "
+                                 f"{value!r}")
         rivals = entry.get("rivals", [])
         if not isinstance(rivals, list) or ("rivals" in entry and not rivals):
             raise ValueError(f"{label} {entry['name']!r}: rivals must be a non-empty list when present")
@@ -457,6 +472,41 @@ def _line_miles(geometry: Any) -> float:
     import model
     from areas import _line_parts
     return sum(model.line_mi([(c[0], c[1]) for c in line.coords]) for line in _line_parts(geometry))
+def _piece_count(geometry: Any) -> int:
+    """Connected pieces of a line geometry (parts within CA_REMNANT_LINK_M of each other are one piece)."""
+    from areas import _line_parts
+    lines = [[(c[0], c[1]) for c in line.coords] for line in _line_parts(geometry)]
+    return split_stray_pieces(lines, 0.0)["components"] if lines else 0
+def _lowered_floor_failure(label: str, source: Any, inside: Any, area_union: Any, area_objs: list[dict[str, Any]],
+                           own_osm: str | None, entry: dict[str, Any], outside_mi: float) -> str | None:
+    """Extra gates for an entry with an explicit `min_share` (a floor under 75%). Returns the failure text or None."""
+    whole_pieces, clipped_pieces = _piece_count(source), _piece_count(inside)
+    if whole_pieces > clipped_pieces:
+        return (f"{label}: the whole trail has {whole_pieces} connected pieces, more than its clipped version "
+                f"({clipped_pieces}); a fragmented route is not published whole")
+    outside = source.difference(area_union)
+    listed = {r["osm"] for r in entry.get("rivals", [])}
+    blocked = []
+    for a in area_objs:
+        g = a.get("geom")
+        if g is None:
+            continue
+        key = ("r" if a.get("osm_type") == "relation" else "w") + str(a.get("osm_id"))
+        if key in listed or key == own_osm:
+            continue
+        try:
+            if g.is_empty or g.intersection(area_union).area >= 0.99 * g.area:
+                continue                       # lies inside the area itself: cannot own outside miles
+            mi = _line_miles(outside.intersection(g))
+        except Exception:  # noqa: BLE001 - an unusable polygon cannot prove the outside is unowned
+            blocked.append(f"{a.get('name')!r} ({key}) unusable geometry")
+            continue
+        if mi > CA_WHOLE_ROUTE_OUTSIDE_OTHER_SHARE * outside_mi and mi > CA_WHOLE_ROUTE_OUTSIDE_OTHER_MI:
+            blocked.append(f"{a.get('name')!r} ({key}) {mi:.2f} mi")
+    if blocked:
+        return (f"{label}: a lowered floor needs an unowned outside part, but other area polygons hold it "
+                f"(list them as rivals only if this area holds the larger share): " + ", ".join(blocked[:5]))
+    return None
 def whole_route_decisions(features: list[dict[str, Any]], area_union: Any, entries: list[dict[str, Any]],
                           area_objs: list[dict[str, Any]], own_osm: str | None, *,
                           min_inside_mi: float) -> tuple[dict[int, dict[str, Any]], list[str]]:
@@ -495,10 +545,17 @@ def whole_route_decisions(features: list[dict[str, Any]], area_union: Any, entri
             failures.append(f"{label}: the route is not clipped by the polygon ({outside_mi:.3f} mi outside); "
                             "remove the entry")
             continue
-        if inside_mi < min_inside_mi or share + 1e-12 < CA_WHOLE_ROUTE_MIN_SHARE:
+        floor = entry.get("min_share", CA_WHOLE_ROUTE_MIN_SHARE)
+        if inside_mi < min_inside_mi or share + 1e-12 < floor:
             failures.append(f"{label}: the area holds {inside_mi:.2f} of {full_mi:.2f} mi ({share:.1%}), under "
-                            f"the {CA_WHOLE_ROUTE_MIN_SHARE:.0%} ownership floor")
+                            f"the {floor:.0%} ownership floor")
             continue
+        if "min_share" in entry:
+            lowered = _lowered_floor_failure(label, source, inside, area_union, area_objs, own_osm, entry,
+                                             outside_mi)
+            if lowered:
+                failures.append(lowered)
+                continue
         rival_rows: list[dict[str, Any]] = []
         owned = True
         for rival in entry.get("rivals", []):
@@ -528,6 +585,10 @@ def whole_route_decisions(features: list[dict[str, Any]], area_union: Any, entri
         decisions[index] = {"name": name, "full_mi": round(full_mi, 3), "inside_mi": round(inside_mi, 3),
                             "outside_mi": round(outside_mi, 3), "share": round(share, 4),
                             "rivals": rival_rows, "source": entry["source"]}
+        if "min_share" in entry:
+            decisions[index]["min_share"] = entry["min_share"]
+            decisions[index]["pieces_whole"] = _piece_count(source)
+            decisions[index]["pieces_clipped"] = _piece_count(inside)
     return decisions, failures
 # --- remnant_drop (registry `remnant_drop`, per trail name; Canada publish only) -------------------------------
 # A published trail can carry stray pieces: small separate line pieces that are not connected to the trail's main

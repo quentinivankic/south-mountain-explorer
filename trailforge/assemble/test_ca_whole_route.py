@@ -108,14 +108,72 @@ class Cli(Base):
                     self.assertIn("ownership floor", result.stderr)
                     self.assertEqual(report["status"], "failed")
 
-    def test_the_floor_cannot_be_lowered_by_an_entry(self):
-        for extra in ({"min_share": 0.5}, {"share": 0.5}, {"floor": 0.1}):
+    def test_the_floor_can_only_be_lowered_by_an_explicit_min_share_of_at_least_half(self):
+        # Invariant (narrow form): no lower than 0.50, explicit `min_share`, rival gate, one trail per name.
+        # Any other spelling, and any value outside [0.50, 0.75), is refused at validation.
+        for extra in ({"share": 0.5}, {"floor": 0.1}, {"min_share": 0.49}, {"min_share": 0.1}, {"min_share": 0},
+                      {"min_share": 0.75}, {"min_share": 0.9}, {"min_share": 1}, {"min_share": True},
+                      {"min_share": "0.5"}, {"min_share": None}):
             with self.subTest(extra=extra):
                 result, features, *_ = self.run_cli(whole_fixture(share=0.6), [(FLAG, [entry(**extra)])])
                 self.assertEqual(result.returncode, 2)
                 self.assertIn("--ca-whole-route is invalid", result.stderr)
                 self.assertIsNone(features)
-
+        # explicit min_share 0.5 with the rival listed publishes a 60% route; without the key the 75% floor refuses it
+        result, features, report, *_ = self.run_cli(whole_fixture(share=0.6),
+                                                    [(FLAG, [entry(min_share=0.5, rivals=[RIVAL_ROW])])])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(trails(features)[NAME]["properties"]["ca_whole_route"])
+        rec = report["ca_whole_route"]["decisions"][0]
+        self.assertEqual((rec["min_share"], rec["share"], rec["pieces_whole"], rec["pieces_clipped"]),
+                         (0.5, 0.6, 1, 1))
+        result, *_ = self.run_cli(whole_fixture(share=0.6), [(FLAG, [entry(rivals=[RIVAL_ROW])])])
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("75% ownership floor", result.stderr)
+    def test_gate_lowered_floor_is_the_entrys_own_floor(self):
+        for share, floor, ok in ((0.60, 0.5, True), (0.50, 0.5, True), (0.55, 0.6, False), (0.62, 0.6, True),
+                                 (0.49, 0.5, False)):
+            with self.subTest(share=share, floor=floor):
+                result, features, *_ = self.run_cli(whole_fixture(share=share, rival=False),
+                                                    [(FLAG, [entry(min_share=floor)])])
+                if ok:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertTrue(trails(features)[NAME]["properties"]["ca_whole_route"])
+                else:
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("ownership floor", result.stderr)
+    def test_gate_lowered_floor_needs_an_unowned_outside_or_a_listed_rival(self):
+        # negative control "Buntzen without rival": another area polygon holds the outside miles and is not listed
+        result, features, *_ = self.run_cli(whole_fixture(share=0.6), [(FLAG, [entry(min_share=0.5)])])
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("needs an unowned outside part", result.stderr)
+        self.assertIn(RIVAL, result.stderr)
+        self.assertNotIn("ca_whole_route", trails(features or [])[NAME]["properties"])   # nothing published whole
+        # mutation: the same input passes when the rival is listed (it holds strictly less)
+        result, *_ = self.run_cli(whole_fixture(share=0.6), [(FLAG, [entry(min_share=0.5, rivals=[RIVAL_ROW])])])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # mutation: and when no other polygon holds the outside part at all
+        result, *_ = self.run_cli(whole_fixture(share=0.6, rival=False), [(FLAG, [entry(min_share=0.5)])])
+        self.assertEqual(result.returncode, 0, result.stderr)
+    def test_gate_lowered_floor_never_lets_a_listed_rival_hold_more(self):
+        # the rival gate still applies to a lowered floor: a listed rival with an equal or larger share refuses
+        osm = whole_fixture(share=0.6, rival=False)
+        ring = osm.way([(-61.00, 46.00), (-60.80, 46.00), (-60.80, 46.10), (-61.00, 46.10), (-61.00, 46.00)])
+        osm.rel(REL_RIVAL, [ring], type="multipolygon", boundary="protected_area", name=RIVAL)
+        result, *_ = self.run_cli(osm, [(FLAG, [entry(min_share=0.5, rivals=[RIVAL_ROW])])])
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("the larger share owns the trail", result.stderr)
+    def test_gate_lowered_floor_refuses_an_ambiguous_name(self):
+        # negative control "Cobalt Lake": two assembled trails carry the name
+        result, *_ = self.run_cli(whole_fixture(share=0.6, rival=False, twin=True), [(FLAG, [entry(min_share=0.5)])])
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("2 assembled trails have this name", result.stderr)
+        result, *_ = self.run_cli(whole_fixture(share=0.6, rival=False), [(FLAG, [entry(min_share=0.5)])])
+        self.assertEqual(result.returncode, 0, result.stderr)             # mutation: one trail passes
+    def test_lowered_floor_leaves_every_other_trail_byte_identical(self):
+        _, control, *_ = self.run_cli(whole_fixture(share=0.6, rival=False))
+        _, opt, *_ = self.run_cli(whole_fixture(share=0.6, rival=False), [(FLAG, [entry(min_share=0.5)])])
+        self.assertEqual(trails(control)["Short Inside Trail"], trails(opt)["Short Inside Trail"])
     # --- gate: stale / unneeded entry (input mutation) -------------------------------------------------
     def test_gate_stale_name(self):
         result, _, report, *_ = self.run_cli(whole_fixture(), [(FLAG, [entry(name="No Such Trail")])])
@@ -297,6 +355,73 @@ class Pure(unittest.TestCase):
         self.assertIn("ownership floor", self.run_decide(features, min_inside=60.0)[1][0])
         self.assertEqual(self.run_decide(features, min_inside=0.05)[1], [])
 
+    # --- lowered floor (explicit min_share): unowned-outside gate, pieces gate, negative controls ----------------------
+    def lowered(self, rivals=None):
+        return entry(min_share=0.5, **({"rivals": rivals} if rivals else {}))
+    def test_lowered_floor_unowned_outside_gate_and_its_mutation(self):
+        features = [self.line(1.6)]                        # 60% inside, the rival box holds the other 40%
+        failures = self.run_decide(features, entries=[self.lowered()])[1]
+        self.assertEqual(len(failures), 1)
+        self.assertIn("needs an unowned outside part", failures[0])
+        self.assertIn("'Rival' (r77)", failures[0])
+        self.assertEqual(self.run_decide(features, entries=[self.lowered([{"osm": "r77", "name": "Rival"}])])[1], [])
+        with mock.patch.object(ca_rules, "CA_WHOLE_ROUTE_OUTSIDE_OTHER_SHARE", 2.0):      # weakened gate passes it
+            self.assertEqual(self.run_decide(features, entries=[self.lowered()])[1], [])
+        with mock.patch.object(ca_rules, "CA_WHOLE_ROUTE_OUTSIDE_OTHER_MI", 1e9):
+            self.assertEqual(self.run_decide(features, entries=[self.lowered()])[1], [])
+    def test_lowered_floor_ignores_polygons_inside_the_area_and_far_polygons(self):
+        from shapely.geometry import box
+        features = [self.line(1.6)]
+        nested = {"osm_type": "way", "osm_id": 9, "name": "Nested", "geom": box(0.2, 0.2, 0.4, 0.8)}
+        far = {"osm_type": "way", "osm_id": 10, "name": "Far", "geom": box(5, 5, 6, 6)}
+        self.assertEqual(self.run_decide(features, entries=[self.lowered()], areas=[nested, far])[1], [])
+        straddling = {"osm_type": "way", "osm_id": 11, "name": "Straddle", "geom": box(0.9, 0.2, 2.0, 0.8)}
+        self.assertTrue(self.run_decide(features, entries=[self.lowered()], areas=[straddling])[1])
+    def test_lowered_floor_unusable_polygon_fails_closed(self):
+        class Broken:
+            is_empty = False
+            def intersection(self, other):
+                raise ValueError("bad geometry")
+        broken = {"osm_type": "way", "osm_id": 12, "name": "Broken", "geom": Broken()}
+        self.assertIn("unusable geometry", self.run_decide([self.line(1.6)], entries=[self.lowered()],
+                                                           areas=[broken])[1][0])
+    def test_lowered_floor_pieces_gate_and_its_mutation(self):
+        from shapely.geometry import box
+        self.rival = {**self.rival, "geom": box(5, 5, 6, 6)}      # nobody owns the outside
+        # whole trail has a second, detached piece outside the polygon; the clipped version is one piece
+        multi = {"type": "Feature", "properties": {"name": NAME, "kind": "trail"},
+                 "geometry": {"type": "MultiLineString", "coordinates": [
+                     [[0.1, 0.5], [1.3, 0.5]], [[1.6, 0.5], [1.8, 0.5]]]}}
+        failures = self.run_decide([multi], entries=[self.lowered()])[1]
+        self.assertEqual(len(failures), 1)
+        self.assertIn("more than its clipped version", failures[0])
+        with mock.patch.object(ca_rules, "_piece_count", lambda geometry: 0):          # weakened gate passes it
+            self.assertEqual(self.run_decide([multi], entries=[self.lowered()])[1], [])
+        # the gate belongs to a lowered floor only: the default 75% floor does not apply it
+        wide = {**multi, "geometry": {"type": "MultiLineString", "coordinates": [
+            [[0.1, 0.5], [1.1, 0.5]], [[1.15, 0.5], [1.18, 0.5]]]}}
+        self.assertEqual(self.run_decide([wide], entries=[entry()])[1], [])
+    def test_lowered_floor_whole_route_that_rejoins_pieces_passes(self):
+        from shapely.geometry import box
+        self.rival = {**self.rival, "geom": box(5, 5, 6, 6)}
+        # leaves the polygon and comes back: clipped = 2 pieces, whole = 1 piece (the Eatonville shape)
+        loop = {"type": "Feature", "properties": {"name": NAME, "kind": "trail"},
+                "geometry": {"type": "LineString", "coordinates": [[0.1, 0.5], [1.2, 0.5], [1.2, 0.8], [0.5, 0.8]]}}
+        decisions, failures = self.run_decide([loop], entries=[self.lowered()])
+        self.assertEqual(failures, [])
+        self.assertEqual((decisions[0]["pieces_whole"], decisions[0]["pieces_clipped"]), (1, 2))
+        self.assertEqual(decisions[0]["min_share"], 0.5)
+    def test_lowered_floor_validation_mutation(self):
+        bad = {**self.row, "min_share": 0.3}
+        with self.assertRaises(ValueError):
+            ca_rules.validate_whole_route([bad])
+        with mock.patch.object(ca_rules, "CA_WHOLE_ROUTE_LOWEST_SHARE", 0.0):
+            self.assertEqual(ca_rules.validate_whole_route([bad]), [bad])
+        for value in (0.5, 0.6, 0.7499):
+            self.assertTrue(ca_rules.validate_whole_route([{**self.row, "min_share": value}]))
+        for value in (0.4999, 0.75, 1.0, True, False, "0.5", None, [0.5]):
+            with self.assertRaises(ValueError):
+                ca_rules.validate_whole_route([{**self.row, "min_share": value}])
     def test_validate_is_exact(self):
         self.assertEqual(ca_rules.validate_whole_route([self.row]), [self.row])
         with self.assertRaises(ValueError):

@@ -160,7 +160,11 @@ final class AreaMapGestureTests: XCTestCase {
         // hittable at the fit stop first.
         let recenter = app.buttons["area-recenter-button"].firstMatch
         XCTAssertTrue(recenter.isHittable, "Map button column not hittable at the fit stop")
-        XCTAssertTrue(app.buttons["Stats"].firstMatch.isHittable, "Right-hand control column covered at the fit stop")
+        // "Stats" is the tab bar button, not part of a map control column. At
+        // the fit stop the sheet sits over the tab bar on a regular-width
+        // iPhone (the sheet's own behavior, unchanged); a folded Duo lays the
+        // tab bar out beside it. Only the peek and the hidden state promise a
+        // reachable tab bar, asserted below.
         XCTAssertFalse(app.buttons["area-sheet-lower-button"].exists, "Lower chevron should be gone")
         XCTAssertTrue(swipeSheetDown(app, until: { waitForGone(record, timeout: 3) }),
                       "Swiping the sheet down did not lower it to the peek")

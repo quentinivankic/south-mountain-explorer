@@ -4494,8 +4494,8 @@
       ]
     },
     "garibaldi-provincial-park-ca-bc": {
-      "trail_count": 14,
-      "total_mi": 47.0,
+      "trail_count": 15,
+      "total_mi": 50.4,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Elfin Lakes Trail",
@@ -4534,8 +4534,7 @@
         "Top of the World",
         "Wedge Couloir Route",
         "Wedge Mountain Trail",
-        "Wedgemont Glacier Approach",
-        "Wedgemount Lake Trail"
+        "Wedgemont Glacier Approach"
       ]
     },
     "hidden-lake-territorial-park-ca-nt": {

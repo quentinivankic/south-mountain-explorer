@@ -91,29 +91,31 @@ final class NativeAreaMenuTests: XCTestCase {
         XCTAssertTrue(swipeSheet(app, dy: 300, until: { record.frame.minY > mediumTop - 40 }),
                       "Swiping down did not return the sheet to the medium stop")
 
-        // Peek.
-        XCTAssertTrue(swipeSheet(app, dy: 300, until: { waitForGone(record, timeout: 3) }),
-                      "Swiping the sheet down did not lower it to the peek")
-        before = settledShot("native-3-peek", around: probe)
-        drag(app, from: probe)
-        after = settledShot("native-4-peek-after-drag", around: probe)
-        moved = diff(before, after, around: probe)
-        print("NATIVEMENU peekDragDiff=\(moved)")
-        XCTAssertGreaterThan(moved, 0.08, "Map did not pan with the sheet lowered")
-
-        // Hidden.
+        // Lower. A phone without a rail stops at the peek; the folded Duo (trailing
+        // rail) skips the peek and goes straight to hidden.
         let show = app.buttons["area-show-list-button"].firstMatch
-        // At the peek the sheet is mostly off screen: flick it down by the grabber.
-        var hidden = false
-        for _ in 0..<4 where !hidden {
-            let grabber = app.buttons["Sheet Grabber"].firstMatch
-            guard grabber.exists else { break }
-            let from = grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 60)),
-                       withVelocity: 1500, thenHoldForDuration: 0.1)
-            hidden = show.waitForExistence(timeout: 3)
+        XCTAssertTrue(swipeSheet(app, dy: 300, until: { waitForGone(record, timeout: 3) || show.exists }),
+                      "Swiping the sheet down did not lower it")
+        var hidden = show.waitForExistence(timeout: 3)
+        print("NATIVEMENU skipsPeek=\(hidden)")
+        if !hidden {
+            before = settledShot("native-3-peek", around: probe)
+            drag(app, from: probe)
+            after = settledShot("native-4-peek-after-drag", around: probe)
+            moved = diff(before, after, around: probe)
+            print("NATIVEMENU peekDragDiff=\(moved)")
+            XCTAssertGreaterThan(moved, 0.08, "Map did not pan with the sheet lowered")
+            // At the peek the sheet is mostly off screen: flick it down by the grabber.
+            for _ in 0..<4 where !hidden {
+                let grabber = app.buttons["Sheet Grabber"].firstMatch
+                guard grabber.exists else { break }
+                let from = grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 60)),
+                           withVelocity: 1500, thenHoldForDuration: 0.1)
+                hidden = show.waitForExistence(timeout: 3)
+            }
         }
-        XCTAssertTrue(hidden, "Swiping down at the peek did not hide the sheet")
+        XCTAssertTrue(hidden, "Swiping down did not hide the sheet")
         XCTAssertTrue(show.isHittable, "Show list button not hittable when hidden")
         before = settledShot("native-5-hidden", around: probe)
         drag(app, from: probe)

@@ -17,13 +17,21 @@ extension AreaView {
             },
             set: { newValue in
                 if !newValue, AreaSheetLowering.acceptsSwipeDismiss(
-                    atPeek: self.atPeek, canHide: self.canHideSheet) {
+                    atPeek: self.atPeek || self.nativeSkipsPeek, canHide: self.canHideSheet) {
                     self.sheetHidden = true
                 }
             }
         )
     }
 
+    /// With a trailing rail (the folded Duo) a peek bar would sit over the rail
+    /// and the Apple Maps mark, so lowering goes straight to hidden. While
+    /// recording the sheet cannot hide, so the peek stays (known overlap).
+    var nativeSkipsPeek: Bool { measuredTrailingInset > 0 && !isRecording }
+    var nativeDetentSet: [PresentationDetent] {
+        nativeSkipsPeek ? [NativeAreaMenuRules.defaultDetent, .large]
+            : [peekDetent, NativeAreaMenuRules.defaultDetent, .large]
+    }
     /// The sheet over the map: stock detents, stock drag indicator, default
     /// background, and the map stays interactive at every stop.
     func nativeSheet(area: Area) -> some View {
@@ -33,12 +41,16 @@ extension AreaView {
             } action: { top in
                 if abs((measuredSheetTop ?? -1) - top) >= 1 { measuredSheetTop = top }
             }
-            .presentationDetents([peekDetent, NativeAreaMenuRules.defaultDetent, .large], selection: $nativeDetent)
+            .presentationDetents(Set(nativeDetentSet), selection: $nativeDetent)
             .presentationDragIndicator(.visible)
             .presentationBackgroundInteraction(.enabled)
             .presentationContentInteraction(.scrolls)
             .interactiveDismissDisabled(
-                !AreaSheetLowering.acceptsSwipeDismiss(atPeek: atPeek, canHide: canHideSheet))
+                !AreaSheetLowering.acceptsSwipeDismiss(
+                    atPeek: atPeek || nativeSkipsPeek, canHide: canHideSheet))
+            .onChange(of: nativeSkipsPeek) { _, skips in
+                if skips, atPeek { nativeDetent = NativeAreaMenuRules.defaultDetent }
+            }
             .onChange(of: nativeDetent, initial: true) { old, detent in
                 atPeek = detent == peekDetent
                 guard old != detent else { return }

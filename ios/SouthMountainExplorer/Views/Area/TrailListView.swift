@@ -1052,7 +1052,7 @@ struct TrailRow: View {
 /// icon. Same equirectangular projection as the area silhouettes,
 /// decimated to keep list scrolling cheap on long trails (a few
 /// thousand points drawn per row would be wasted at 36 pt).
-private struct TrailShapeThumb: View {
+struct TrailShapeThumb: View {
     let trail: Trail
     let color: Color
 

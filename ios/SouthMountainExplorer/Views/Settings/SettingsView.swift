@@ -77,6 +77,7 @@ struct SettingsView: View {
     @Environment(LocationService.self) private var location
 
     @AppStorage(StorageKeys.trailMesh) private var trailMesh = true
+    @AppStorage(StorageKeys.nativeAreaMenu) private var nativeAreaMenu = false
     @AppStorage(StorageKeys.debugHUD) private var showDebugHUD: Bool = false
     /// Temporary, TestFlight-only: see the Developer picker below.
     @AppStorage(StorageKeys.units) private var units: UnitsPreference = .imperial
@@ -189,7 +190,7 @@ struct SettingsView: View {
                 // No Theme picker: the app is dark-mode only for now (see
                 // ContentView's preferredColorScheme), so offering a choice that
                 // does nothing would be worse than offering none.
-                Section("Appearance") {
+                Section {
                     Picker("Units", selection: $units) {
                         ForEach(UnitsPreference.allCases) { unit in
                             Text(unit.label).tag(unit)
@@ -209,6 +210,17 @@ struct SettingsView: View {
                                 context: ["value": String(newValue)]
                             )
                         }
+                    Toggle("Native area menu (beta)", isOn: $nativeAreaMenu)
+                        .onChange(of: nativeAreaMenu) { _, newValue in
+                            ActivityLogService.shared.log(
+                                category: "settings", action: "nativeAreaMenu",
+                                context: ["value": String(newValue)]
+                            )
+                        }
+                } header: {
+                    Text("Appearance")
+                } footer: {
+                    Text("Native area menu rebuilds the area screen with standard iOS controls. It takes effect the next time an area opens.")
                 }
 
                 Section {

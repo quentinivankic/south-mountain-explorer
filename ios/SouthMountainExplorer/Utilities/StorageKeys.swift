@@ -26,6 +26,9 @@ enum StorageKeys {
     static let areaPanelFraction = "summit:area-panel-fraction"
     /// Show the faint Tonto trail-mesh backdrop behind the main tabs. Default on.
     static let trailMesh = "summit:trail-mesh"
+    /// Beta: use the native SwiftUI area menu instead of the classic one.
+    /// Default off. Read once when an area opens (see `AreaMenuMode`).
+    static let nativeAreaMenu = "summit:native-area-menu"
 
     /// Distance + elevation unit preference. Raw value matches
     /// `UnitsPreference` (`imperial` / `metric`). Default `imperial`

@@ -26,35 +26,44 @@ struct AreaView: View {
     /// existing local/deep-link callers that only know an ID keep working.
     var initialSelectedTrailName: String? = nil
 
-    @Environment(AreaDataService.self) private var areas
-    @Environment(AreaSilhouetteService.self) private var silhouettes
-    @Environment(RecordingService.self) private var recording
-    @Environment(FavoritesService.self) private var favorites
-    @Environment(LocationService.self) private var location
-    @Environment(ProgressService.self) private var progress
-    @Environment(CoverageService.self) private var coverage
-    @Environment(ActivityService.self) private var activity
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(AreaDataService.self) var areas
+    @Environment(AreaSilhouetteService.self) var silhouettes
+    @Environment(RecordingService.self) var recording
+    @Environment(FavoritesService.self) var favorites
+    @Environment(LocationService.self) var location
+    @Environment(ProgressService.self) var progress
+    @Environment(CoverageService.self) var coverage
+    @Environment(ActivityService.self) var activity
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
     /// Map style binding lives on AreaView so the user can flip
     /// it from the per-map "•••" menu rather than digging into
     /// Settings. Same `@AppStorage` key MapKitMapView reads, so
     /// changes propagate immediately to the open map.
-    @AppStorage(StorageKeys.mapStyle) private var mapStyle: MapStylePreference = .standard
-    @AppStorage(StorageKeys.showAllParking) private var showAllParking = false
+    @AppStorage(StorageKeys.mapStyle) var mapStyle: MapStylePreference = .standard
+    @AppStorage(StorageKeys.showAllParking) var showAllParking = false
     /// Units preference so the header's area total renders in mi/km and
     /// reacts to the Settings toggle. Was previously hardcoded to miles.
-    @AppStorage(StorageKeys.units) private var units: UnitsPreference = .imperial
+    @AppStorage(StorageKeys.units) var units: UnitsPreference = .imperial
 
-    @State private var area: Area? = nil
-    @State private var isLoading = true
-    @State private var loadError: String? = nil
+    /// Which area menu this screen builds. Read once when the screen is created,
+    /// so a Settings change applies the next time an area opens and never swaps
+    /// the menu mid-hike.
+    let useNativeMenu = AreaMenuMode.current() == .native
+    /// Native menu only: the sheet's selected stop (peek, medium or large).
+    @State var nativeDetent: PresentationDetent = .medium
+    /// Native menu only: whether the stock search field is active.
+    @State var nativeSearchActive = false
+
+    @State var area: Area? = nil
+    @State var isLoading = true
+    @State var loadError: String? = nil
     /// Bumped by the failure screen's Try Again button to re-run the load task.
-    @State private var loadAttempt = 0
+    @State var loadAttempt = 0
 
     /// Whether the load failed for lack of a connection, so the failure screen
     /// can say so plainly instead of echoing a system string.
-    private var isOfflineError: Bool {
+    var isOfflineError: Bool {
         guard let e = loadError?.lowercased() else { return false }
         return e.contains("offline") || e.contains("internet")
             || e.contains("network") || e.contains("connection")
@@ -63,11 +72,11 @@ struct AreaView: View {
     /// reveal animation finishes even when real data lands in under
     /// half a second. Flipped by a task timer that starts on
     /// `.task(id: areaId)` and ends 1.5 s later.
-    @State private var minLoadingTimeElapsed = false
+    @State var minLoadingTimeElapsed = false
     /// Set once the silhouette draw-in has finished. The live map, sheet and
     /// wide panel stay unmounted until then so their mount cost lands behind a
     /// fully drawn silhouette instead of freezing the reveal.
-    @State private var revealComplete = false
+    @State var revealComplete = false
 
     // MARK: - Measured blocks behind the smallest sheet stop
     //
@@ -82,7 +91,7 @@ struct AreaView: View {
     // device. The values here are only seeds for the first frame.
 
     /// Area name + summary line, both single-line by design.
-    @State private var headerHeightFull: CGFloat = 91
+    @State var headerHeightFull: CGFloat = 91
     // The list's search-and-filter chrome no longer has a height here: it
     // renders ONLY at the browse stop (see `trailList`), so it is absent from
     // the fit arithmetic entirely — and a text field the keyboard could grab
@@ -92,21 +101,21 @@ struct AreaView: View {
     /// unlike the browse measurements this one is never a high-water mark,
     /// because the dashboard must be allowed to get shorter again when the
     /// panel's GPS capsule goes away.
-    @State private var recordingHeight: CGFloat = 170
+    @State var recordingHeight: CGFloat = 170
     /// The idle context's toolbar block above the trail list — camera controls
     /// plus the Start/Collection action row — measured live like every other
     /// block the smallest stop must show whole.
-    @State private var idleToolbarHeight: CGFloat = 108
+    @State var idleToolbarHeight: CGFloat = 108
     // Seeds err TALL on purpose. Every measured value here is used until its
     // real one lands, and the two failure directions are not equal: too tall is
     // one slightly roomy frame nobody notices, too short CLIPS — which is what
     // this screen has been reported for over and over.
     /// An ordinary, unexpanded trail row.
-    @State private var collapsedRowHeight: CGFloat = 62
+    @State var collapsedRowHeight: CGFloat = 62
     /// The selected row with its chart and parking line expanded into it.
     /// Seeded for a LONG name that wraps to two lines plus a parking line, not
     /// for the average row — see the note on the seeds above.
-    @State private var selectedRowHeight: CGFloat = 240
+    @State var selectedRowHeight: CGFloat = 240
     /// The sheet's REAL top edge, in points up from the physical screen bottom,
     /// reported by the sheet's own content rather than derived from what a
     /// detent is believed to mean.
@@ -117,30 +126,30 @@ struct AreaView: View {
     /// different place, and the floating controls sat at a different distance
     /// from the sheet at each stop because each stop used a different guess.
     /// A measurement has no stops to get individually wrong.
-    @State private var measuredSheetTop: CGFloat? = nil
+    @State var measuredSheetTop: CGFloat? = nil
     /// Window height, tracked so a runtime window resize (iPhone Duo fold /
     /// resize) re-evaluates the detent math, which reads `WindowMetrics`.
-    @State private var windowHeight: CGFloat = 0
+    @State var windowHeight: CGFloat = 0
     /// Measured window width (usable width plus side safe areas) and the
     /// usable width inside the safe area. Drive the compact/wide gate; 0 until
     /// the first layout, when `WindowMetrics` stands in.
-    @State private var measuredWindowWidth: CGFloat = 0
-    @State private var measuredUsableWidth: CGFloat = 0
-    @State private var measuredTrailingInset: CGFloat = 0
+    @State var measuredWindowWidth: CGFloat = 0
+    @State var measuredUsableWidth: CGFloat = 0
+    @State var measuredTrailingInset: CGFloat = 0
     /// Persisted share of the usable width the wide side panel takes. 0 = unset.
-    @AppStorage(StorageKeys.areaPanelFraction) private var storedPanelFraction: Double = 0
+    @AppStorage(StorageKeys.areaPanelFraction) var storedPanelFraction: Double = 0
     /// Live panel width while the divider is being dragged; committed on release.
-    @State private var panelDragWidth: CGFloat? = nil
+    @State var panelDragWidth: CGFloat? = nil
     /// Bottom edge of the top map-control cluster in global screen points.
     /// This is measured from rendered controls rather than inferred from a
     /// device model so selected-route framing remains valid at every safe area.
-    @State private var measuredMapControlsBottom: CGFloat = 72
+    @State var measuredMapControlsBottom: CGFloat = 72
 
-    private var mapControlSize: CGFloat {
+    var mapControlSize: CGFloat {
         dynamicTypeSize.isAccessibilitySize ? 48 : 44
     }
 
-    private var mapControlIconFont: Font {
+    var mapControlIconFont: Font {
         dynamicTypeSize.isAccessibilitySize
             ? .system(size: 20, weight: .semibold)
             : .body.weight(.semibold)
@@ -149,7 +158,7 @@ struct AreaView: View {
     /// Selected markers need their whole glyph outside both control bands, not
     /// merely their anchor coordinate. The fixed clearance is generic visual
     /// chrome; no route, parking, or area data enters this value.
-    private var selectedMapViewportInsets: MapViewportInsets {
+    var selectedMapViewportInsets: MapViewportInsets {
         MapViewportInsets(
             top: measuredMapControlsBottom + 40,
             leading: 20,
@@ -163,7 +172,7 @@ struct AreaView: View {
     /// screen edges, and the settled native sheet. A fully visible edge marker
     /// therefore never causes a camera move merely for crossing a 20-point
     /// design inset.
-    private var selectedMapVisibleInsets: MapViewportInsets {
+    var selectedMapVisibleInsets: MapViewportInsets {
         MapViewportInsets(
             top: measuredMapControlsBottom,
             bottom: effectiveBottomInset
@@ -209,7 +218,7 @@ struct AreaView: View {
     ///
     /// Opens at the fit stop: the map is the star of this screen, and the
     /// sheet's opening job is context, not takeover.
-    @State private var sheetDetent: PresentationDetent = .height(AreaView.seedMinHeight)
+    @State var sheetDetent: PresentationDetent = .height(AreaView.seedMinHeight)
     /// Is the user parked on the smallest stop?
     ///
     /// **Not** `sheetDetent == minDetent`, and that distinction is the entire
@@ -233,39 +242,39 @@ struct AreaView: View {
     /// damp — this is a fix, not another deadband.
     /// Seeded TRUE because the sheet opens at the fit stop — a false seed let
     /// the browse-only chrome flash for the first frame of every area open.
-    @State private var atMinStop = true
+    @State var atMinStop = true
     /// Is the sheet lowered to the peek (grab handle plus the header)? Tracked
     /// like `atMinStop`: written only when the selection changes, and the peek
     /// height is a per-device constant, so no measurement can flip it.
-    @State private var atPeek = false
+    @State var atPeek = false
     /// The sheet is dismissed and a floating "Show list" button is on the map.
     /// Remembered while the area is open; every open starts at the fit stop.
-    @State private var sheetHidden = false
+    @State var sheetHidden = false
     /// See `minSheetHeight`. Seeded at the shared constant so the first frame
     /// is sane before anything has been measured.
-    @State private var committedMinHeight: CGFloat = AreaView.seedMinHeight
-    @State private var minHeightCommit: Task<Void, Never>? = nil
+    @State var committedMinHeight: CGFloat = AreaView.seedMinHeight
+    @State var minHeightCommit: Task<Void, Never>? = nil
     /// Collection is a deliberate secondary destination, not a hidden page.
-    @State private var showCollection = false
+    @State var showCollection = false
     /// "Plan a Hike" sheet, its controller (inputs survive the sheet closing),
     /// and the start/end a map tap is currently choosing.
-    @State private var showPlanHike = false
-    @State private var planHike = PlanHikeController()
-    @State private var planPickTarget: PlanPinTarget? = nil
-    @State private var planDetent: PresentationDetent = .medium
+    @State var showPlanHike = false
+    @State var planHike = PlanHikeController()
+    @State var planPickTarget: PlanPinTarget? = nil
+    @State var planDetent: PresentationDetent = .medium
     /// Bumped by the toolbar search button before expanding to Browse. The
     /// list persists the request until its conditionally mounted field appears,
     /// so focus does not depend on a guessed animation delay.
-    @State private var searchFocusTick = 0
+    @State var searchFocusTick = 0
     /// Set when selecting a trail from the browse stop dropped the sheet to
     /// fit so the map could show the trail. Deselecting then returns the sheet
     /// to browse — unless the user has dragged it themselves since, which
     /// clears this and leaves the sheet where they put it.
-    @State private var collapsedForSelection = false
+    @State var collapsedForSelection = false
     /// Bumped after the sheet settles with a trail selected, so the map
     /// re-frames that trail in whatever area the sheet now leaves visible.
-    @State private var fitSelectedTrailTick = 0
-    @State private var selectedTrailRefit: Task<Void, Never>? = nil
+    @State var fitSelectedTrailTick = 0
+    @State var selectedTrailRefit: Task<Void, Never>? = nil
     /// Bumped on any deselect that does NOT raise the sheet to browse, so the
     /// list snaps away from the stale half-row offset a shrunken card leaves
     /// behind. Not bumped when the deselect returns the sheet to browse — there
@@ -273,19 +282,19 @@ struct AreaView: View {
     /// owns this decision outright so no cross-view observer ordering is
     /// involved: one tick, one observer, and "keep the offset" is simply the
     /// absence of a tick.
-    @State private var scrollListToTopTick = 0
-    @State private var selectedTrailId: String? = nil
+    @State var scrollListToTopTick = 0
+    @State var selectedTrailId: String? = nil
     /// Trail being reported via the overflow menu — drives the report sheet.
-    @State private var reportingTrail: Trail? = nil
-    @State private var finishedRecording: FinishedRecording? = nil
-    @State private var showSummary = false
-    @State private var showAreaComplete = false
+    @State var reportingTrail: Trail? = nil
+    @State var finishedRecording: FinishedRecording? = nil
+    @State var showSummary = false
+    @State var showAreaComplete = false
     /// Past hikes in this area, with timestamps so TrailMapView can
     /// filter "walked since last completion" for the orange overlay.
     /// Previously this was just `pastPaths: [[GpsPoint]]`; the
     /// halo render only needs paths but the overlay needs dates.
-    @State private var pastHikes: [PastHike] = []
-    @State private var recenterTick: Int = 0
+    @State var pastHikes: [PastHike] = []
+    @State var recenterTick: Int = 0
     /// Bumped when the user taps Switch on the retarget or
     /// suggestion banner. Tells `TrailMapView` to re-fit the camera
     /// around the new active trail PLUS the user's current
@@ -294,57 +303,57 @@ struct AreaView: View {
     /// already tapped a different trail — i.e. `selectedTrailId`
     /// is ALREADY pointing at the new trail by the time Switch is
     /// tapped, so SwiftUI's `.onChange(of:)` would not fire.
-    @State private var centerOnSwitchedTrailTick: Int = 0
+    @State var centerOnSwitchedTrailTick: Int = 0
     /// Owns the camera tracking cycle for the map. The rotation button
     /// in `controlBar` cycles this; TrailMapView observes via Binding
     /// and swaps `MapCameraPosition` accordingly. Tapping the recenter
     /// button forces this back to `.free` so a one-shot recenter isn't
     /// immediately undone by re-engaged tracking.
-    @State private var trackingMode: MapTrackingMode = .free
+    @State var trackingMode: MapTrackingMode = .free
     /// Ephemeral hint that pops above the controlBar when the user
     /// taps the rotation cycle button. Set to the new mode's
     /// `toastLabel`; auto-clears after ~2 s. Self-documents the
     /// otherwise-cryptic three-state cycle.
-    @State private var trackingModeToast: String? = nil
-    @State private var trackingModeToastTask: Task<Void, Never>? = nil
+    @State var trackingModeToast: String? = nil
+    @State var trackingModeToastTask: Task<Void, Never>? = nil
 
     // Pre-flight checks before kicking off a recording.
-    @State private var showConflictAlert = false
-    @State private var showRecordingRecoveryAlert = false
-    @State private var conflictAreaName: String = ""
+    @State var showConflictAlert = false
+    @State var showRecordingRecoveryAlert = false
+    @State var conflictAreaName: String = ""
     /// Captured by tryStartRecording when a confirmation dialog interrupts
     /// the start. The dialog's "proceed" button reads this so a trail-mode
     /// request survives the round-trip — without it, "Start Anyway" /
     /// "Stop & Start Here" silently downgraded to .roam mode and the
     /// recording-trail highlight never engaged.
-    @State private var pendingRecordTrailId: String? = nil
-    @State private var recordingSaveFailureMessage: String? = nil
+    @State var pendingRecordTrailId: String? = nil
+    @State var recordingSaveFailureMessage: String? = nil
     /// Name of the trail to celebrate over the map. Auto-clears after a
     /// short delay so the overlay doesn't sit forever.
-    @State private var celebrationTrailName: String? = nil
+    @State var celebrationTrailName: String? = nil
     /// Half-sheet that presents the area-wide multi-track GPX
     /// share. Wraps URL because URL itself isn't Identifiable.
-    @State private var areaGpxShareURL: IdentifiedURL? = nil
+    @State var areaGpxShareURL: IdentifiedURL? = nil
     /// Set when a GPX export throws, so the tap gets an answer instead of
     /// nothing at all. See `exportFailureAlert`.
-    @State private var exportFailure: String? = nil
+    @State var exportFailure: String? = nil
 
     // Trail-list filters live up here so the map and the list share the
     // same source of truth — flipping a filter hides the corresponding
     // polylines from the map too, not just the list rows.
-    @State private var statusFilter: TrailStatusFilter = .all
-    @State private var difficultyFilter: TrailDifficultyFilter = .all
-    @State private var lengthFilter: TrailLengthFilter = .all
-    @State private var routeFilter: TrailRouteFilter = .all
-    @State private var trailSort: TrailSort = .standard
+    @State var statusFilter: TrailStatusFilter = .all
+    @State var difficultyFilter: TrailDifficultyFilter = .all
+    @State var lengthFilter: TrailLengthFilter = .all
+    @State var routeFilter: TrailRouteFilter = .all
+    @State var trailSort: TrailSort = .standard
     /// Free-text search over trail names. Lives alongside the
     /// existing filter state so the filtered-trails computed
     /// property can fold it into a single pass.
-    @State private var trailSearchQuery: String = ""
+    @State var trailSearchQuery: String = ""
     /// Measured height of the live guide bar, for framing the leg below it.
-    @State private var planGuideBarHeight: CGFloat = 100
+    @State var planGuideBarHeight: CGFloat = 100
 
-    private var isRecording: Bool {
+    var isRecording: Bool {
         // Walks are excluded even when their primary area is this one:
         // AreaView's RecordingPanel stops through the single-area path,
         // which would save the walk as a plain hike and throw away its
@@ -356,7 +365,7 @@ struct AreaView: View {
     /// Trail set after applying the user's filters. Single source of
     /// truth shared between TrailListView (which renders the rows) and
     /// TrailMapView (which renders the polylines).
-    private func computeFilteredTrails(_ area: Area) -> [Trail] {
+    func computeFilteredTrails(_ area: Area) -> [Trail] {
         Self.sorted(filterTrails(area), by: trailSort,
                     from: location.userLocation,
                     coverage: coverage.coverage(for: areaId))
@@ -365,7 +374,7 @@ struct AreaView: View {
     /// Order the filtered set. Each comparator's key is computed ONCE per trail
     /// (decorate-sort-undecorate) rather than inside the comparator — the
     /// nearest sort would otherwise run its distance math O(n log n) times.
-    private static func sorted(_ trails: [Trail],
+    static func sorted(_ trails: [Trail],
                                by sort: TrailSort,
                                from userLocation: CLLocationCoordinate2D?,
                                coverage: [String: Double]) -> [Trail] {
@@ -401,7 +410,7 @@ struct AreaView: View {
         }
     }
 
-    private func filterTrails(_ area: Area) -> [Trail] {
+    func filterTrails(_ area: Area) -> [Trail] {
         area.trails.filter { trail in
             // Only ask about completion when the status filter actually needs
             // it. This used to run for `.all` too and throw the answer away —
@@ -433,8 +442,8 @@ struct AreaView: View {
     /// Set drives a `lastVisibleTrailIds != visibleTrailIds` check
     /// inside MapKitMapView.updateUIView, so a fresh instance each
     /// frame triggered repeated Set comparisons on the map side too.
-    @State private var filtered: [Trail] = []
-    @State private var visibleTrailIds: Set<String>? = nil
+    @State var filtered: [Trail] = []
+    @State var visibleTrailIds: Set<String>? = nil
 
     /// Cached `Set` of valid trail IDs for the loaded area. Used by
     /// `filteredCompletedCount`, which previously allocated this Set
@@ -442,14 +451,14 @@ struct AreaView: View {
     /// SwiftUI evaluates on every body pass, so it allocated 60-120 ×/sec
     /// during the trail-list drag. Recomputed only when the area's
     /// trail set actually changes (rare — only on initial load).
-    @State private var areaTrailIds: Set<String> = []
+    @State var areaTrailIds: Set<String> = []
 
     /// Inputs that change `filtered`. Bundled into a single Equatable
     /// value so a single `.onChange` covers all of them. Per-area
     /// completion count is observed separately (it's an `Int` so the
     /// comparison stays O(1) per body eval, vs. comparing the full
     /// completions dictionary which would be O(N)).
-    private struct FilterKey: Equatable {
+    struct FilterKey: Equatable {
         let areaId: String
         let statusFilter: TrailStatusFilter
         let difficultyFilter: TrailDifficultyFilter
@@ -459,7 +468,7 @@ struct AreaView: View {
         let searchQuery: String
     }
 
-    private var filterKey: FilterKey {
+    var filterKey: FilterKey {
         FilterKey(
             areaId: area?.id ?? "",
             statusFilter: statusFilter,
@@ -471,11 +480,11 @@ struct AreaView: View {
         )
     }
 
-    private var areaCompletionsCount: Int {
+    var areaCompletionsCount: Int {
         progress.completions[areaId]?.count ?? 0
     }
 
-    private func recomputeFiltered() {
+    func recomputeFiltered() {
         guard let area else {
             filtered = []
             visibleTrailIds = nil
@@ -494,7 +503,7 @@ struct AreaView: View {
     /// Whether any non-default filter is active. When false we pass
     /// `nil` to TrailMapView so it skips the per-trail filter check
     /// entirely, since the unfiltered render is the common case.
-    private var hasActiveFilter: Bool {
+    var hasActiveFilter: Bool {
         statusFilter != .all
             || difficultyFilter != .all
             || lengthFilter != .all
@@ -539,7 +548,7 @@ struct AreaView: View {
 
                 planPickBanner
                 planRouteChip
-                showListButton
+                if useNativeMenu { nativeShowListButton } else { showListButton }
 
                 // iOS 26 presents the native sheet as a floating card: its
                 // custom presentation background is opaque, but the host itself
@@ -553,11 +562,13 @@ struct AreaView: View {
                 // which resolved to pure black outside the presentation host).
                 // This view is outside the sheet's measured content, so it cannot
                 // change detents, scrolling, or the map's camera inset.
-                Color(.secondarySystemBackground)
-                    .frame(height: 20)
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
+                if !useNativeMenu {
+                    Color(.secondarySystemBackground)
+                        .frame(height: 20)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                }
 
                 // The camera controls used to float over the map here,
                 // anchored to the sheet's top edge and riding up and down with
@@ -803,9 +814,14 @@ struct AreaView: View {
                         !AreaSheetLowering.acceptsSwipeDismiss(atPeek: atPeek, canHide: canHideSheet))
             }
         }
+        .sheet(isPresented: nativeSheetPresented) {
+            if let area { nativeSheet(area: area) }
+        }
         .navigationBarHidden(true)
         .overlay(alignment: .top) {
-            if !isWideLayout { mapControlCluster }
+            if !isWideLayout {
+                if useNativeMenu { nativeMapControlCluster } else { mapControlCluster }
+            }
         }
         // A hidden sheet comes back when something needs it: a recording
         // started (its dashboard lives there), or a sheet that presents from it
@@ -928,7 +944,7 @@ struct AreaView: View {
     /// Close / options / favorite cluster. Compact: overlaid across the top of
     /// the screen. Wide: overlaid on the map pane only, so it never sits on the panel.
     @ViewBuilder
-    private var mapControlCluster: some View {
+    var mapControlCluster: some View {
         HStack {
             Button {
                 ActivityLogService.shared.log(
@@ -1041,7 +1057,7 @@ struct AreaView: View {
     /// visible there, so a selection leaves the sheet alone: the map strip
     /// above browse still frames the trail, and the floating retarget banner
     /// answers the tap.
-    private func handleSelectionHandoff(from old: String?, to new: String?) {
+    func handleSelectionHandoff(from old: String?, to new: String?) {
         // Wide: no sheet to collapse or restore. The map pane refits itself.
         if isWideLayout {
             collapsedForSelection = false
@@ -1072,6 +1088,12 @@ struct AreaView: View {
             revealSheet()
             return
         }
+        if useNativeMenu {
+            // Native sheet: picking a trail from the large stop drops to medium
+            // so the map shows the trail.
+            if old == nil, !isRecording, nativeDetent == .large { nativeDetent = .medium }
+            return
+        }
         guard !isRecording, old == nil, sheetDetent == browseDetent else { return }
         collapsedForSelection = true
         // Commit the selected-card fit NOW and select it in the same update,
@@ -1087,7 +1109,7 @@ struct AreaView: View {
     /// pending re-frame at a time: a selection from browse changes the detent
     /// twice within ~350 ms (the drop, then the measured card's re-point), and
     /// without the cancel the camera visibly moved in stages.
-    private func scheduleSelectedTrailRefit() {
+    func scheduleSelectedTrailRefit() {
         selectedTrailRefit?.cancel()
         selectedTrailRefit = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
@@ -1098,17 +1120,17 @@ struct AreaView: View {
 
     // MARK: - Wide layout (side panel)
 
-    private var windowWidthForLayout: CGFloat {
+    var windowWidthForLayout: CGFloat {
         measuredWindowWidth > 0 ? measuredWindowWidth : WindowMetrics.size.width
     }
 
-    private var usableWidthForLayout: CGFloat {
+    var usableWidthForLayout: CGFloat {
         measuredUsableWidth > 0 ? measuredUsableWidth : WindowMetrics.size.width
     }
 
     /// True on the unfolded Duo and any other window wide enough for a side
     /// panel. False for every iPhone and the folded Duo, which keep the sheet.
-    private var isWideLayout: Bool {
+    var isWideLayout: Bool {
         AreaPanelLayout.isWide(
             windowWidth: windowWidthForLayout,
             usableWidth: usableWidthForLayout,
@@ -1116,7 +1138,7 @@ struct AreaView: View {
         )
     }
 
-    private var panelWidth: CGFloat {
+    var panelWidth: CGFloat {
         let ax = dynamicTypeSize.isAccessibilitySize
         if let drag = panelDragWidth {
             return AreaPanelLayout.clampedWidth(drag, usableWidth: usableWidthForLayout, accessibility: ax)
@@ -1128,7 +1150,7 @@ struct AreaView: View {
         )
     }
 
-    private func commitPanelWidth(_ requested: CGFloat) {
+    func commitPanelWidth(_ requested: CGFloat) {
         let width = AreaPanelLayout.clampedWidth(
             requested,
             usableWidth: usableWidthForLayout,
@@ -1142,11 +1164,11 @@ struct AreaView: View {
     /// The silhouette stays on screen until the area has landed AND the loading
     /// floor has elapsed. The failure state is the area-less, not-loading case.
     /// Live map / sheet / wide panel mount only after the draw-in reveal.
-    private var mapMounted: Bool {
+    var mapMounted: Bool {
         AreaLoadingVisibility.mapMounted(hasArea: area != nil, revealComplete: revealComplete)
     }
 
-    private var loadingOverlayVisible: Bool {
+    var loadingOverlayVisible: Bool {
         AreaLoadingVisibility.overlayVisible(
             hasArea: area != nil,
             isLoading: isLoading,
@@ -1158,14 +1180,16 @@ struct AreaView: View {
     /// right. Same `sheetContent` as the sheet, so every identifier, nested
     /// sheet and alert comes along. No bottom inset: nothing covers the map.
     @ViewBuilder
-    private func wideContent(area: Area) -> some View {
+    func wideContent(area: Area) -> some View {
         let width = panelWidth
         let ax = dynamicTypeSize.isAccessibilitySize
         // The map pane bleeds under the Duo's right rail; controls, banner and
         // panel stay inside the safe area, and the camera insets add the bleed.
         let bleed = AreaPanelLayout.mapTrailingBleed(trailingInset: measuredTrailingInset, isWide: true)
         HStack(spacing: 0) {
-            sheetContent(area: area)
+            Group {
+                if useNativeMenu { nativeMenuRoot(area: area) } else { sheetContent(area: area) }
+            }
                 .frame(width: width)
                 .frame(maxHeight: .infinity, alignment: .top)
                 .background(Color(.systemBackground).ignoresSafeArea(edges: [.top, .bottom]))
@@ -1216,24 +1240,26 @@ struct AreaView: View {
                 planPickBanner
                 planRouteChip
             }
-            .overlay(alignment: .top) { mapControlCluster }
+            .overlay(alignment: .top) {
+                if useNativeMenu { nativeMapControlCluster } else { mapControlCluster }
+            }
         }
     }
 
     /// Search and filters show whenever there is no fit stop: always on wide.
-    private var atMinStopForChrome: Bool { atMinStop && !isWideLayout }
+    var atMinStopForChrome: Bool { atMinStop && !isWideLayout }
 
     /// Inset the map shifts by for the bottom sheet. None on wide: no sheet.
-    private var mapBottomInset: CGFloat { isWideLayout ? 0 : effectiveBottomInset }
+    var mapBottomInset: CGFloat { isWideLayout ? 0 : effectiveBottomInset }
 
     /// Binding that gates the trail-list sheet's presentation on the
     /// area being loaded. Read-only — `interactiveDismissDisabled`
     /// blocks user-initiated dismissal so the setter is a no-op.
-    private var trailSheetPresented: Binding<Bool> {
+    var trailSheetPresented: Binding<Bool> {
         Binding(
             get: {
                 self.area != nil && self.minLoadingTimeElapsed && !self.isWideLayout
-                    && !self.sheetHidden
+                    && !self.sheetHidden && !self.useNativeMenu
             },
             // Only a swipe down past the peek may dismiss, and only when hiding
             // is allowed. Any other request to close is ignored, as before.
@@ -1258,7 +1284,7 @@ struct AreaView: View {
     /// Needed because a sheet's `.fraction` detents are a fraction of the
     /// sheet's MAXIMUM height, which is the screen minus this inset — not a
     /// fraction of the whole screen.
-    private static var topSafeInset: CGFloat {
+    static var topSafeInset: CGFloat {
         (UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first?.keyWindow?.safeAreaInsets.top) ?? 47
@@ -1273,7 +1299,7 @@ struct AreaView: View {
 
     /// What UIKit would treat as the sheet's maximum height — the reference
     /// the browse stop is a fraction of. Never offered as a stop itself.
-    private var maxDetentHeight: CGFloat {
+    var maxDetentHeight: CGFloat {
         (windowHeight > 0 ? windowHeight : WindowMetrics.size.height) - Self.topSafeInset - 10
     }
 
@@ -1284,12 +1310,12 @@ struct AreaView: View {
     /// still leaves more than a quarter of the screen as map. A per-device
     /// constant, so comparing a detent against `browseDetent` is stable — unlike
     /// the fit stop, whose height is measured.
-    private var browseHeight: CGFloat {
+    var browseHeight: CGFloat {
         let fraction: CGFloat = dynamicTypeSize.isAccessibilitySize ? 0.78 : 0.66
         return ((maxDetentHeight * fraction - Self.bottomSafeInset) / 4).rounded(.down) * 4
     }
 
-    private var browseDetent: PresentationDetent { .height(browseHeight) }
+    var browseDetent: PresentationDetent { .height(browseHeight) }
 
     /// The FIT stop: precisely as tall as the current context's whole content,
     /// never taller.
@@ -1312,7 +1338,7 @@ struct AreaView: View {
     /// measure-and-chase versions of this property produced. The band
     /// subtraction pays for the home-indicator strip; `fitBottomAir` leaves a
     /// visible breath between the last row and the physical edge.
-    private var desiredMinSheetHeight: CGFloat {
+    var desiredMinSheetHeight: CGFloat {
         let h: CGFloat
         let ceiling: CGFloat
         if isRecording {
@@ -1361,46 +1387,51 @@ struct AreaView: View {
     /// every one of them clears any threshold worth having. What is wrong is
     /// asking the sheet to resize DURING an animation at all. It settles once,
     /// afterwards, which is the only moment the number means anything.
-    private var minSheetHeight: CGFloat { committedMinHeight }
+    var minSheetHeight: CGFloat { committedMinHeight }
 
-    private var minDetent: PresentationDetent { .height(minSheetHeight) }
+    var minDetent: PresentationDetent { .height(minSheetHeight) }
 
     /// Exactly two stops, always, and neither covers the map. The fit stop is
     /// capped 40pt below browse, so the two can never blur together — which is
     /// how the old middle detent sometimes vanished and made the sheet's stop
     /// count unpredictable.
-    private var sheetDetentSet: Set<PresentationDetent> {
+    var sheetDetentSet: Set<PresentationDetent> {
         [peekDetent, minDetent, browseDetent]
     }
     /// The lowest stop: grab handle, area name and summary line. A per-device
     /// constant (see `AreaSheetLowering`), so it is safe to compare against.
-    private var peekHeight: CGFloat {
+    var peekHeight: CGFloat {
         AreaSheetLowering.peekDetentHeight(
             accessibility: dynamicTypeSize.isAccessibilitySize,
             largestAccessibility: dynamicTypeSize >= .accessibility3,
             bottomSafeInset: Self.bottomSafeInset)
     }
-    private var peekDetent: PresentationDetent { .height(peekHeight) }
+    var peekDetent: PresentationDetent { .height(peekHeight) }
     /// Anything presented from inside the trail sheet (they all hang off
     /// `sheetContent`), so the sheet cannot be removed while one is active.
-    private var nestedPresentationActive: Bool {
+    var nestedPresentationActive: Bool {
         showPlanHike || planHike.preview.isShowing || planPickTarget != nil
             || showCollection || showSummary || showAreaComplete
             || areaGpxShareURL != nil || reportingTrail != nil
             || showRecordingRecoveryAlert || showConflictAlert
     }
-    private var canHideSheet: Bool {
+    var canHideSheet: Bool {
         AreaSheetLowering.canHide(
             isWide: isWideLayout, isRecording: isRecording,
             nestedPresentationActive: nestedPresentationActive)
     }
-    private func lowerSheetToPeek() { sheetDetent = peekDetent }
-    private func hideSheet() {
+    func lowerSheetToPeek() { sheetDetent = peekDetent }
+    func hideSheet() {
         guard canHideSheet else { return }
         sheetHidden = true
     }
     /// Brings the sheet back at the fit stop, the same stop every open starts at.
-    private func revealSheet() {
+    func revealSheet() {
+        if useNativeMenu {
+            nativeDetent = .medium
+            sheetHidden = false
+            return
+        }
         minHeightCommit?.cancel()
         committedMinHeight = desiredMinSheetHeight
         sheetDetent = .height(committedMinHeight)
@@ -1419,7 +1450,7 @@ struct AreaView: View {
     ///
     /// The computed values stay as the seed for the first frame, before the
     /// sheet has laid out and had a chance to say.
-    private var effectiveBottomInset: CGFloat {
+    var effectiveBottomInset: CGFloat {
         if sheetHidden { return 0 }
         if let measured = measuredSheetTop { return measured }
         if sheetDetent == browseDetent { return browseHeight + Self.bottomSafeInset }
@@ -1431,7 +1462,7 @@ struct AreaView: View {
     /// completes, the trails wave gently in place until real area data
     /// lands. Plain spinner fallback only when no silhouette is bundled.
     @ViewBuilder
-    private var loadingState: some View {
+    var loadingState: some View {
         ZStack {
             Color(.secondarySystemBackground)
                 .ignoresSafeArea()
@@ -1454,7 +1485,7 @@ struct AreaView: View {
 
     /// Show the trail-completion celebration overlay for `name` and auto-
     /// dismiss after 3.5s. Tapping the overlay dismisses it sooner.
-    private func showCelebration(name: String) {
+    func showCelebration(name: String) {
         log.notice("trailCompletion areaId=\(self.areaId, privacy: .public) trail=\(name, privacy: .public)")
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) {
@@ -1470,7 +1501,7 @@ struct AreaView: View {
         }
     }
 
-    private func trailCompletionOverlay(name: String) -> some View {
+    func trailCompletionOverlay(name: String) -> some View {
         ZStack {
             Color.black.opacity(0.35).ignoresSafeArea()
             VStack(spacing: 14) {
@@ -1499,14 +1530,14 @@ struct AreaView: View {
     /// Completion count restricted to the current area's trail IDs so orphan
     /// completions (from before the trail-id determinism fix) don't inflate
     /// the celebration trigger or any header counters that reference it.
-    private var filteredCompletedCount: Int {
+    var filteredCompletedCount: Int {
         guard area != nil else { return 0 }
         // areaTrailIds is the cached Set from `recomputeFiltered()`;
         // see `@State areaTrailIds` for why this isn't built inline.
         return progress.completionCount(in: areaId, trails: area?.trails ?? [])
     }
 
-    private func loadPastPaths() async {
+    func loadPastPaths() async {
         let history = await recording.loadHistory()
         pastHikes = makePastHikes(from: history)
     }
@@ -1515,7 +1546,7 @@ struct AreaView: View {
     /// scoped to this area. Shared by `loadPastPaths` (halo-only
     /// refresh after a recording finishes) and
     /// `loadHistoryDerivedState` (full coverage replay on area open).
-    private func makePastHikes(from history: [SavedRecording]) -> [PastHike] {
+    func makePastHikes(from history: [SavedRecording]) -> [PastHike] {
         // touchedAreaIds: a walk that credited trails here renders its
         // GPS track as a cyan halo just like a hike recorded in-area.
         // areaAndTwins: a hike recorded under a now-hidden duplicate twin
@@ -1540,7 +1571,7 @@ struct AreaView: View {
     /// handles the roam→trail conversion path; this used to be
     /// gated on `mode == .trail` here, which was the build-12
     /// device-test bug.
-    private func retargetCandidate(area: Area) -> Trail? {
+    func retargetCandidate(area: Area) -> Trail? {
         guard let activeRec = recording.activeRecording,
               let selectedId = selectedTrailId,
               selectedId != activeRec.trailId
@@ -1558,7 +1589,7 @@ struct AreaView: View {
     ///     the right coverage and re-marks completion under the new id.
     /// Manual toggles via the trail-row checkbox still live in ProgressService
     /// and union with history-derived completions.
-    private func loadHistoryDerivedState() async {
+    func loadHistoryDerivedState() async {
         let history = await recording.loadHistory()
         // touchedAreaIds + the walk-aware accessor: walks credited in
         // this area count exactly like local hikes.
@@ -1585,7 +1616,7 @@ struct AreaView: View {
     /// the file produces one course per trail — useful for
     /// planning a multi-trail visit. No-op when the area hasn't
     /// finished loading.
-    private func exportAreaGpx() {
+    func exportAreaGpx() {
         guard let area else { return }
         ActivityLogService.shared.log(
             category: "trail",
@@ -1604,7 +1635,7 @@ struct AreaView: View {
     /// Single-trail GPX (the selected trail) — small, one clean track, the
     /// common "load this hike onto my watch" case. Shares the same share-sheet
     /// state as the area export.
-    private func exportTrailGpx(_ trail: Trail) {
+    func exportTrailGpx(_ trail: Trail) {
         ActivityLogService.shared.log(
             category: "trail",
             action: "exportTrailGpx",
@@ -1621,7 +1652,7 @@ struct AreaView: View {
 
     /// purple stroke). The trailId is preserved through the conflict /
     /// far-warning dialogs via `pendingRecordTrailId`.
-    private func tryStartRecording(trailId: String? = nil) {
+    func tryStartRecording(trailId: String? = nil) {
         guard let area else { return }
         if !location.isAuthorized {
             location.requestPermission()
@@ -1689,7 +1720,7 @@ struct AreaView: View {
     /// Actually start the recording. Used both directly from
     /// `tryStartRecording` (no preflight conflicts) and from the dialog
     /// "proceed" buttons after preflight resolves.
-    private func startRecordingNow(trailId: String?) {
+    func startRecordingNow(trailId: String?) {
         let mode: RecordingMode = trailId == nil ? .roam : .trail
         let result = recording.startRecording(areaId: areaId, mode: mode, trailId: trailId)
         switch result {
@@ -1714,7 +1745,7 @@ struct AreaView: View {
         }
     }
 
-    private func stopOtherRecordingThenStart(trailId: String?) async {
+    func stopOtherRecordingThenStart(trailId: String?) async {
         guard let active = recording.activeRecording, !recording.isStopping else { return }
         do {
             // A walk stops through the multi-area path so every nearby area
@@ -1781,7 +1812,7 @@ struct AreaView: View {
     /// trail-list sheet itself.
     /// One-line area summary for the sheet header: trails · total
     /// distance (honors the units toggle via UnitFormatter) · completion.
-    private func areaSummaryLine(area: Area, completed: Int, short: Bool = false) -> String {
+    func areaSummaryLine(area: Area, completed: Int, short: Bool = false) -> String {
         var parts = [
             "\(area.resolvedTrailCount) trails",
             UnitFormatter.distance(miles: area.resolvedTotalMi, units: units),
@@ -1804,7 +1835,7 @@ struct AreaView: View {
     /// list region instead of clipping while the 140 ms commit catches up —
     /// which is what let the old ScrollView + scroll-reset machinery retire.
     @ViewBuilder
-    private func recordingDashboard(area: Area) -> some View {
+    func recordingDashboard(area: Area) -> some View {
         VStack(spacing: 0) {
             // Camera controls stay reachable mid-hike: the map is the thing you
             // are looking at while the dashboard runs.
@@ -1842,7 +1873,7 @@ struct AreaView: View {
     }
 
     /// The transient tracking-mode pill, shared by both contexts.
-    private func trackingToastPill(_ label: String) -> some View {
+    func trackingToastPill(_ label: String) -> some View {
         Text(label)
             .font(.caption.weight(.medium))
             .foregroundStyle(.white)
@@ -1859,7 +1890,7 @@ struct AreaView: View {
     /// own scroll offset does not (the context branches give it fresh
     /// structural identity), and its on-appear scroll-to-selection covers that.
     @ViewBuilder
-    private func trailList(area: Area) -> some View {
+    func trailList(area: Area) -> some View {
         TrailListView(
             area: area,
             selectedTrailId: $selectedTrailId,
@@ -1890,7 +1921,7 @@ struct AreaView: View {
     /// and open the Collection. At accessibility sizes they become full-width
     /// rows so their labels never compete for horizontal space.
     @ViewBuilder
-    private func areaActionRow(area: Area) -> some View {
+    func areaActionRow(area: Area) -> some View {
         let selected = selectedTrailId.flatMap { id in area.trails.first { $0.id == id } }
         Group {
             if dynamicTypeSize.isAccessibilitySize {
@@ -1917,7 +1948,7 @@ struct AreaView: View {
         .accessibilityIdentifier("area-action-group")
     }
 
-    private func areaRecordButton(selected: Trail?) -> some View {
+    func areaRecordButton(selected: Trail?) -> some View {
         Button {
             tryStartRecording(trailId: selected?.id)
         } label: {
@@ -1945,7 +1976,7 @@ struct AreaView: View {
         .accessibilityLabel(selected.map { "Record \($0.name)" } ?? "Start a hike")
     }
 
-    private var areaSearchButton: some View {
+    var areaSearchButton: some View {
         Button {
             // Persist the request before Browse chrome mounts. TrailListView
             // consumes it only after the TextField appears, so both a clean
@@ -1976,7 +2007,7 @@ struct AreaView: View {
                             : "Search trails")
     }
 
-    private var areaPlanButton: some View {
+    var areaPlanButton: some View {
         Button {
             showPlanHike = true
         } label: {
@@ -2003,7 +2034,7 @@ struct AreaView: View {
         .accessibilityLabel("Plan a hike")
         .accessibilityHint("Finds a hike that fits your time.")
     }
-    private var areaCollectionButton: some View {
+    var areaCollectionButton: some View {
         Button {
             showCollection = true
         } label: {
@@ -2030,7 +2061,7 @@ struct AreaView: View {
         .accessibilityLabel("Collection — badges earned in this area")
     }
 
-    private func areaHeader(area: Area) -> some View {
+    func areaHeader(area: Area) -> some View {
         let completed = progress.completionCount(in: area.id, trails: area.trails)
         let areaComplete = area.resolvedTrailCount > 0 && completed >= area.resolvedTrailCount
 
@@ -2067,7 +2098,7 @@ struct AreaView: View {
         }
     }
 
-    private func areaHeaderContent(
+    func areaHeaderContent(
         area: Area,
         completed: Int,
         areaComplete: Bool
@@ -2137,7 +2168,7 @@ struct AreaView: View {
 
     /// The peek's second line while recording: elapsed time and distance, so
     /// the hike stays visible when the dashboard is lowered.
-    private var peekRecordingLine: some View {
+    var peekRecordingLine: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let rec = recording.activeRecording
             let elapsed = rec.map { max(0, Int(context.date.timeIntervalSince($0.startedAt))) } ?? 0
@@ -2161,7 +2192,7 @@ struct AreaView: View {
     /// live in the sheet or need it, and a hidden sheet is never allowed with
     /// them active).
     @ViewBuilder
-    private var showListButton: some View {
+    var showListButton: some View {
         if sheetHidden, !isWideLayout {
             Button { revealSheet() } label: {
                 HStack(spacing: 8) {
@@ -2183,7 +2214,7 @@ struct AreaView: View {
             .transition(.opacity)
         }
     }
-    private func areaHeaderMetric(
+    func areaHeaderMetric(
         label: String,
         value: String,
         valueColor: Color = .secondary
@@ -2203,7 +2234,7 @@ struct AreaView: View {
     }
 
     @ViewBuilder
-    private func sheetContent(area: Area) -> some View {
+    func sheetContent(area: Area) -> some View {
         VStack(spacing: 0) {
             // The header keeps its full height at every stop. Below the fit
             // stop (the peek) the content under it is clipped instead of the
@@ -2408,17 +2439,17 @@ struct AreaView: View {
 
     /// Resting stop for the route card: half the screen, so the summary, the
     /// trails list and the button bar fit. `planRouteFitInsets` uses the same half.
-    private var planCardDetent: PresentationDetent { .medium }
+    var planCardDetent: PresentationDetent { .medium }
 
     /// The slim bar a swipe down leaves while a route is drawn: the summary
     /// line and Start hike. Taller at accessibility text sizes.
-    private var planCollapsedDetent: PresentationDetent {
+    var planCollapsedDetent: PresentationDetent {
         .height(dynamicTypeSize.isAccessibilitySize ? 260 : 150)
     }
 
     /// Where the planned route should sit on screen: above the Plan card on a
     /// phone, clear of the side panel on wide layouts (from the card's measured frame).
-    private var planRouteFitInsets: MapViewportInsets {
+    var planRouteFitInsets: MapViewportInsets {
         if planHike.hikeStarted, !showPlanHike {
             // During the hike Start hike began the Plan sheet is closed: frame
             // the leg (or, after Exit, the route) between the guide bar or the
@@ -2437,14 +2468,14 @@ struct AreaView: View {
     }
 
     /// The live guide bar is on screen (a guided hike in this area).
-    private var isPlanGuideBarShowing: Bool {
+    var isPlanGuideBarShowing: Bool {
         let guide = TurnCueCoordinator.shared
         return isRecording && guide.planGuide != nil && guide.planGuideSteps != nil && !showPlanHike
     }
     /// Start hike: a normal roam recording through the usual guards. The
     /// route stays on the map until that recording ends, and its steps go to
     /// the guide (saved, so a relaunch resumes it).
-    private func startPlannedHike() {
+    func startPlannedHike() {
         guard PlanStartGate.evaluate(
             hasActiveRecording: recording.activeRecording != nil,
             hasRecoveryIssue: recording.recoveryIssue != nil).isAllowed else { return }
@@ -2463,7 +2494,7 @@ struct AreaView: View {
     /// is closed (that is, during the recording it started).
     /// Keeps the drawn route on the guide's step. Only for this area's
     /// recording: a relaunch redraws the route from the guide's saved steps.
-    private func syncPlanGuide(step: Int?) {
+    func syncPlanGuide(step: Int?) {
         if step != nil, isRecording, let steps = TurnCueCoordinator.shared.planGuideSteps {
             planHike.restoreGuidedRoute(steps: steps)
         }
@@ -2472,7 +2503,7 @@ struct AreaView: View {
 
     /// While the hike is guided, the live guide bar takes the chip's place.
     @ViewBuilder
-    private var planRouteChip: some View {
+    var planRouteChip: some View {
         let guide = TurnCueCoordinator.shared
         if isPlanGuideBarShowing, let status = guide.planGuide, let steps = guide.planGuideSteps {
             VStack {
@@ -2518,7 +2549,7 @@ struct AreaView: View {
 
     /// Tap handler handed to the map only while a Plan a Hike start/end is
     /// being picked; nil otherwise, so normal map taps are untouched.
-    private var planPickHandler: ((CLLocationCoordinate2D) -> Void)? {
+    var planPickHandler: ((CLLocationCoordinate2D) -> Void)? {
         guard let target = planPickTarget else { return nil }
         return { coordinate in
             planHike.setPin(target, lat: coordinate.latitude, lon: coordinate.longitude)
@@ -2528,13 +2559,15 @@ struct AreaView: View {
     }
     /// Closes the Plan sheet and waits for one map tap. The area sheet drops to
     /// its fit stop first so there is map to tap.
-    private func beginPlanPick(_ target: PlanPinTarget) {
+    func beginPlanPick(_ target: PlanPinTarget) {
         showPlanHike = false
         planPickTarget = target
-        if !isWideLayout, !isRecording { sheetDetent = .height(committedMinHeight) }
+        if useNativeMenu {
+            if !isWideLayout, nativeDetent == .large { nativeDetent = .medium }
+        } else if !isWideLayout, !isRecording { sheetDetent = .height(committedMinHeight) }
     }
     @ViewBuilder
-    private var planPickBanner: some View {
+    var planPickBanner: some View {
         if let target = planPickTarget {
             VStack {
                 HStack(spacing: 12) {
@@ -2578,7 +2611,7 @@ struct AreaView: View {
     /// because you TAPPED a different trail, so it is answering a question you
     /// just asked rather than starting a conversation.
     @ViewBuilder
-    private func floatingRetargetBanner(area: Area) -> some View {
+    func floatingRetargetBanner(area: Area) -> some View {
         if isRecording, let retargetTrail = retargetCandidate(area: area) {
             RetargetTrailBanner(
                 selectedTrail: retargetTrail,
@@ -2610,23 +2643,23 @@ struct AreaView: View {
     /// means without us cluttering the UI with permanent labels.
     /// Cancels any in-flight dismiss timer so rapid cycle-taps don't
     /// fight each other.
-    private func showTrackingModeToast(_ label: String) {
+    func showTrackingModeToast(_ label: String) {
         trackingModeToastTask?.cancel()
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
+        withAnimation(useNativeMenu ? .default : .spring(response: 0.3, dampingFraction: 0.75)) {
             trackingModeToast = label
         }
         trackingModeToastTask = Task {
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
             await MainActor.run {
-                withAnimation(.easeOut(duration: 0.3)) {
+                withAnimation(useNativeMenu ? .default : .easeOut(duration: 0.3)) {
                     trackingModeToast = nil
                 }
             }
         }
     }
 
-    private func controlBar(area: Area) -> some View {
+    func controlBar(area: Area) -> some View {
         HStack(spacing: 14) {
             // Camera tracking cycle — Apple Maps style. Cycles
             // free → follow → follow-with-heading → free. Icon

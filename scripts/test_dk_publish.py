@@ -621,6 +621,7 @@ def test_batch_l_route_cluster_ships_and_holds():
     # the spor.dk landowner walks stay held (second-review exercise rule), as does Klim (bare English names)
     assert "spor.dk" in by_id["borum-dk"]["notes"] and "spor.dk" in by_id["store-dannesbo-dk"]["notes"]
     assert "triangle" in by_id["klim-dk"]["notes"] and "klim-bjerg-dk" in by_id["klim-dk"]["notes"]
+
 # 2026-12-02 area removals (open-rulings-vet R1, R2): Klokkerholm duplicate pair; Gredstedbro, Ribe and Halsnæs fail the class-A bar.
 DEC_2026_REMOVED = ["klokkerholm-dk", "gredstedbro-energistier-dk", "ribe-energistier-dk", "halsnaes-sundhedskorridor-dk"]
 def test_hold_counts_match_the_discovery_candidates():
@@ -651,10 +652,10 @@ def test_hold_counts_match_the_discovery_candidates():
 def test_blessed_table_is_exactly_mols_plus_the_four_blessed_parks_plus_batch2():
     table = dk.load_expected(EXPECTED)
     # BATCH-3: the four park rows and the Sandkule/Klintenborg rows are gone (areas superseded), 26 rows are new
-    assert set(table) == ({MOLS, *PARKS, *BATCH2, *FLAGSHIPS, *BATCH_A_SHIP,
+    assert set(table) == (({MOLS, *PARKS, *BATCH2, *FLAGSHIPS, *BATCH_A_SHIP,
                            *WAYBACK_BLESSED, *BATCH_B_BLESSED, *BATCH_C_BLESSED, *BATCH_D_BLESSED, *BATCH_E_BLESSED,
                            *BATCH_F_BLESSED, *BATCH_H_BLESSED, *BATCH_I_BLESSED, *BATCH_K_BLESSED, *BATCH_L_SHIP}
-                          - set(BATCH_3_REMOVED)) | set(BATCH_3_SHIP) | set(BATCH_S1_SHIP) | set(BATCH_S2_SHIP) | set(BATCH_S3_SHIP) | set(SCALE5_SHIP) | set(SCALE6_SHIP) | set(ISLAND_SHIP) | set(R13A_SHIP) | set(R14B1_SHIP) | set(DKSHIP_SHIP) | set(R14E1_SHIP) | set(R14E2_SHIP) | set(CLASSA_A_SHIP) | set(CLASSA_C_UNHELD) | set(AUDIT16_B_NEW) | set(AUDIT17_C_UNHELD)
+                          - set(BATCH_3_REMOVED)) | set(BATCH_3_SHIP) | set(BATCH_S1_SHIP) | set(BATCH_S2_SHIP) | set(BATCH_S3_SHIP) | set(SCALE5_SHIP) | set(SCALE6_SHIP) | set(ISLAND_SHIP) | set(R13A_SHIP) | set(R14B1_SHIP) | set(DKSHIP_SHIP) | set(R14E1_SHIP) | set(R14E2_SHIP) | set(CLASSA_A_SHIP) | set(CLASSA_C_UNHELD) | set(AUDIT16_B_NEW) | set(AUDIT17_C_UNHELD)) - set(DEC_2026_REMOVED)
     assert {k: (v["trail_count"], v["total_mi"]) for k, v in table.items()} == {
         MOLS: (12, 34.7),
         "klosterhede-plantage-dk": (10, 34.9), "almindingen-dk": (8, 21.5),
@@ -698,13 +699,13 @@ def test_blessed_table_is_exactly_mols_plus_the_four_blessed_parks_plus_batch2()
         "odense-adal-dk": (2, 4.5), "molleaadalen-dk": (3, 12.4), "maribosoerne-dk": (2, 15.1), "stevns-klint-dk": (3, 29.7),
         "lonstrup-rubjerg-dk": (4, 15.9), "hindsholm-dk": (2, 15.8), "grejsdalen-dk": (3, 15.5),
         # reconcile 14 batch 1 (local qualify on denmark-261121; the Actions qualify run re-confirms)
-        "klokkerholm-dk": (2, 2.9), "esbjerg-energistier-dk": (7, 13.8), "arreskov-so-dk": (2, 5.7), "rudolph-tegner-esrum-dk": (2, 5.5),
+        "esbjerg-energistier-dk": (7, 13.8), "arreskov-so-dk": (2, 5.7), "rudolph-tegner-esrum-dk": (2, 5.5),
         "vojens-dk": (2, 4.0), "gulstav-klint-dk": (2, 3.6), "lykkesholm-slot-dk": (2, 3.9),
         "legind-bjerge-dk": (2, 4.6), "markmandsstien-dk": (2, 7.7), "oster-nykirke-dk": (2, 3.9),
         # dk-ship (2026-11-23): three unheld + three new areas
         "endelave-dk": (1, 12.2), "laeso-klitplantage-dk": (2, 4.1), "fano-dk": (2, 3.3), "bulbjerg-dk": (2, 11.1), "moesgard-holme-bjerge-dk": (2, 10.5), "lisbjerg-skov-dk": (2, 8.7),
         # reconcile 14 round-2 batch e1 (local qualify on denmark-261121; the Actions qualify run re-confirms; Hørtoft is 6 / 18.8 with update mode)
-        "bylderup-dk": (3, 20.6), "niels-ebbesens-eg-dk": (2, 4.7), "ribe-energistier-dk": (2, 5.4), "gredstedbro-energistier-dk": (2, 3.5), "godstrup-dk": (3, 5.6), "bording-dk": (2, 9.4), "sandmosen-dk": (2, 4.7), "halsnaes-sundhedskorridor-dk": (2, 8.0), "ebeltoft-dk": (2, 3.4), "allerup-bakker-dk": (2, 3.6), "fiskerup-skov-dk": (2, 6.2), "thise-dk": (2, 14.2), "vellev-dk": (2, 9.4),
+        "bylderup-dk": (3, 20.6), "niels-ebbesens-eg-dk": (2, 4.7), "godstrup-dk": (3, 5.6), "bording-dk": (2, 9.4), "sandmosen-dk": (2, 4.7), "ebeltoft-dk": (2, 3.4), "allerup-bakker-dk": (2, 3.6), "fiskerup-skov-dk": (2, 6.2), "thise-dk": (2, 14.2), "vellev-dk": (2, 9.4),
         # reconcile 14 round-2 batch e2 (local qualify on denmark-261121; the Actions qualify run re-confirms)
         "rorbaek-so-dk": (2, 9.9), "lerkenfeld-adal-dk": (2, 7.5), "monsted-kalkgruber-dk": (2, 8.3), "toftlundstier-dk": (3, 12.0),
         # class-A ruling batch A (Actions qualify 45406534475)
@@ -3172,7 +3173,7 @@ def test_committed_danish_geoms_share_no_route_between_areas():
     for path in sorted((ROOT / "public/areas/geom").glob("*-dk.json")):
         geom = json.loads(path.read_text(encoding="utf-8"))
         ids.append((geom["id"], [dk.trail_identity(t) for t in geom["trails"]]))
-    assert len(ids) >= 80 and not any(i in {x[0] for x in ids} for i in BATCH_3_REMOVED)
+    assert len(ids) >= 80 and not any(i in {x[0] for x in ids} for i in (*BATCH_3_REMOVED, *DEC_2026_REMOVED))
     seen: dict[str, tuple[str, str]] = {}
     for aid, idents in ids:
         for ident in idents:

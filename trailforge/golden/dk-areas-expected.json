@@ -2687,17 +2687,6 @@
       "required_names": [],
       "forbidden_names": []
     },
-    "klokkerholm-dk": {
-      "trail_count": 2,
-      "total_mi": 2.9,
-      "total_mi_tolerance": 0.05,
-      "required_names": [],
-      "forbidden_names": [
-        "Den danske Pilgrimsrute- Nordjylland Øst",
-        "Gravhøjsporet - Gul rute",
-        "Hærvejen"
-      ]
-    },
     "esbjerg-energistier-dk": {
       "trail_count": 7,
       "total_mi": 13.8,
@@ -2922,26 +2911,6 @@
         "Hanghedevej"
       ]
     },
-    "ribe-energistier-dk": {
-      "trail_count": 2,
-      "total_mi": 5.4,
-      "total_mi_tolerance": 0.05,
-      "required_names": [],
-      "forbidden_names": [
-        "Obbekjærstien",
-        "Stubs Allé"
-      ]
-    },
-    "gredstedbro-energistier-dk": {
-      "trail_count": 2,
-      "total_mi": 3.5,
-      "total_mi_tolerance": 0.05,
-      "required_names": [],
-      "forbidden_names": [
-        "Blomstergangen",
-        "Kongeåstien"
-      ]
-    },
     "godstrup-dk": {
       "trail_count": 3,
       "total_mi": 5.6,
@@ -2969,15 +2938,6 @@
       "required_names": [],
       "forbidden_names": [
         "Sandmosen Sti 2"
-      ]
-    },
-    "halsnaes-sundhedskorridor-dk": {
-      "trail_count": 2,
-      "total_mi": 8.0,
-      "total_mi_tolerance": 0.05,
-      "required_names": [],
-      "forbidden_names": [
-        "Fjordstien Vandresti"
       ]
     },
     "ebeltoft-dk": {

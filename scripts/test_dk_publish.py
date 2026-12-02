@@ -621,18 +621,20 @@ def test_batch_l_route_cluster_ships_and_holds():
     # the spor.dk landowner walks stay held (second-review exercise rule), as does Klim (bare English names)
     assert "spor.dk" in by_id["borum-dk"]["notes"] and "spor.dk" in by_id["store-dannesbo-dk"]["notes"]
     assert "triangle" in by_id["klim-dk"]["notes"] and "klim-bjerg-dk" in by_id["klim-dk"]["notes"]
+# 2026-12-02 area removals (open-rulings-vet R1, R2): Klokkerholm duplicate pair; Gredstedbro, Ribe and Halsnæs fail the class-A bar.
+DEC_2026_REMOVED = ["klokkerholm-dk", "gredstedbro-energistier-dk", "ribe-energistier-dk", "halsnaes-sundhedskorridor-dk"]
 def test_hold_counts_match_the_discovery_candidates():
     areas = _reg()["areas"]
     holds = {}
     for a in areas:
         holds.setdefault(a["hold"], []).append(a["id"])
     assert {k: len(v) for k, v in holds.items()} == {
-        None: 188, "name-collision": 2, "np-nested": 9, "island": 4, "duplicate-of-live": 1,
+        None: 184, "name-collision": 2, "np-nested": 9, "island": 4, "duplicate-of-live": 1,
         "needs-rescope": 3, "merge-pending": 5, "merge-into-klosterhede": 1, "mtb-centre": 1,
-        "curated-do-not-ship": 54, "superseded": 6}
+        "curated-do-not-ship": 54, "superseded": 10}
     # BATCH-3: the four park umbrellas and the two merged areas are superseded; Gribskov, Tisvilde, Rømø, Fur, Fosdalen,
     # Ulvshale, Rude Skov, Lille Vildmose and Pedersker ship; Store Dyrehave and Fanø are held with their evidence
-    assert sorted(holds["superseded"]) == sorted(BATCH_3_REMOVED)
+    assert sorted(holds["superseded"]) == sorted((*BATCH_3_REMOVED, *DEC_2026_REMOVED))
     assert holds["duplicate-of-live"] == ["nordskoven-8166504-dk"]
     assert sorted(holds["needs-rescope"]) == ["amager-dk", "bornholm-dk", "mors-dk"]
     assert sorted(holds["merge-pending"]) == [

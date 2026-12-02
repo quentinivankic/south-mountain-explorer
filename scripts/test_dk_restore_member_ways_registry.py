@@ -25,6 +25,7 @@ EXPECTED = {
     "grastenskovene-dk": ["r1853406"],
     "grenen-dk": ["r12554769", "r12554700"],
     "gribskov-dk": ["r12559901"],
+    "naturnationalpark-fussingo-dk": ["r12412139"],
     "hald-so-dk": ["r19703948", "r10868051", "r10876676", "r7023828"],
     "hammeren-dk": ["r14573576"],
     "harte-skov-dk": ["r961913", "r12598019"],
@@ -166,6 +167,8 @@ def test_every_cap_is_a_reviewed_number_above_the_measured_need():
         "r12164917": 150, "r6393509": 450, "r9750241": 1300, "r14122881": 1200, "r19229227": 500,
         "r10361706": 100, "r8352118": 350,
         # audit 16 reconcile batch A: measured restored length plus margin
+        # ruling R4 (2026-12-02): measured about 885 m restored (0.55 mi, 10.7% of the route)
+        "r12412139": 1000,
         "r19937068": 100,
         "r11375374": 150,
         "r9601474": 100,

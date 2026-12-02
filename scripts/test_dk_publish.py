@@ -699,7 +699,7 @@ def test_blessed_table_is_exactly_mols_plus_the_four_blessed_parks_plus_batch2()
         "odense-adal-dk": (2, 4.5), "molleaadalen-dk": (3, 12.4), "maribosoerne-dk": (2, 15.1), "stevns-klint-dk": (3, 29.7),
         "lonstrup-rubjerg-dk": (4, 15.9), "hindsholm-dk": (2, 15.8), "grejsdalen-dk": (3, 15.5),
         # reconcile 14 batch 1 (local qualify on denmark-261121; the Actions qualify run re-confirms)
-        "esbjerg-energistier-dk": (7, 13.8), "arreskov-so-dk": (2, 5.7), "rudolph-tegner-esrum-dk": (2, 5.5),
+        "esbjerg-energistier-dk": (5, 8.5), "arreskov-so-dk": (2, 5.7), "rudolph-tegner-esrum-dk": (2, 5.5),
         "vojens-dk": (2, 4.0), "gulstav-klint-dk": (2, 3.6), "lykkesholm-slot-dk": (2, 3.9),
         "legind-bjerge-dk": (2, 4.6), "markmandsstien-dk": (2, 7.7), "oster-nykirke-dk": (2, 3.9),
         # dk-ship (2026-11-23): three unheld + three new areas

@@ -6698,13 +6698,13 @@
       "state": "Denmark",
       "relation_id": 13090291,
       "bbox": [8.34, 55.43, 8.52, 55.58],
-      "center": [55.506, 8.429],
+      "center": [55.491, 8.445],
       "rules": "dk-v3",
       "tier": 2,
       "hold": null,
-      "est_trails": 6,
-      "est_mi": 12.6,
-      "notes": "Reconcile 14 batch 1 (wf_957abe6026df33cc, 2026-11-22), reconcile-audit-14 rows D109. Esbjerg Kommune Energistier, signed colour loops (lwn) around Esbjerg. Lysstien Hjertesti (class A), Sædding Blå (road-heavy relation) and Guldager Rød (2 pieces) stay out. Hjerting - Blå Energisti r13091381 stays out: with it the route cluster is 0.124 deg wide, over the 0.12 cap. Bless only from the Actions qualify run. Class-A ruling batch B (wf_a11dcfff0d7617fc, 2026-11-24), final/classA-ruling-dispositions.md, update mode adds r2648608 Lysstien Hjertesti (1.24 mi, Hjerteforeningen); earlier note that Lysstien stays out is superseded by the ruling. Bless only from the Actions qualify run.",
+      "est_trails": 5,
+      "est_mi": 8.5,
+      "notes": "Reconcile 14 batch 1 (wf_957abe6026df33cc, 2026-11-22), reconcile-audit-14 rows D109. Esbjerg Kommune Energistier, signed colour loops (lwn) around Esbjerg. Lysstien Hjertesti (class A), Sædding Blå (road-heavy relation) and Guldager Rød (2 pieces) stay out. Hjerting - Blå Energisti r13091381 stays out: with it the route cluster is 0.124 deg wide, over the 0.12 cap. Bless only from the Actions qualify run. Class-A ruling batch B (wf_a11dcfff0d7617fc, 2026-11-24), final/classA-ruling-dispositions.md, update mode adds r2648608 Lysstien Hjertesti (1.24 mi, Hjerteforeningen); earlier note that Lysstien stays out is superseded by the ruling. Bless only from the Actions qualify run. Update 2026-12-02 (open-rulings-vet R1, class-A bar applied to Energistier): include r13091227 Sønderris - Grøn Energisti (3.91 mi, 59% path) and r13091352 Guldager - Grøn Energisti (1.45 mi, 69%/67% path) removed (below the 70% path bar, outside a named forest); 7 to 5 trails, 13.8 to 8.5 mi; centre re-pinned inside the smaller boundary. Bless only from the Actions qualify run.",
       "include_trails": [
         {
           "id": "r13090291",
@@ -6724,16 +6724,6 @@
         {
           "id": "r13090193",
           "name": "Kjersing - Grøn Energisti",
-          "reason": "signed named walk, whole route"
-        },
-        {
-          "id": "r13091227",
-          "name": "Sønderris - Grøn Energisti",
-          "reason": "signed named walk, whole route"
-        },
-        {
-          "id": "r13091352",
-          "name": "Guldager - Grøn Energisti",
           "reason": "signed named walk, whole route"
         },
         {

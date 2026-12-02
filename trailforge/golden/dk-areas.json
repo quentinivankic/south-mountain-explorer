@@ -6675,7 +6675,7 @@
       "hold": "superseded",
       "est_trails": 2,
       "est_mi": 2.9,
-      "notes": "Reconcile 14 batch 1 (wf_957abe6026df33cc, 2026-11-22), reconcile-audit-14 rows D096. Klokkerholm (Brønderslev): Klokkerholm Møllesø 1.4 mi and Planetstien 1.5 mi, both named for the village. Klokkerholm Hjertesti (class A) and Gravhøjsporet (relation gap) stay out. Bless only from the Actions qualify run. SUPERSEDED removed 2026-12-02 (open-rulings-vet R2): a real duplicate pair (91% and 94% shared ground, about 1.6 mi distinct, educational planet path), not a local-expert pick.",
+      "notes": "Reconcile 14 batch 1 (wf_957abe6026df33cc, 2026-11-22), reconcile-audit-14 rows D096. Klokkerholm (Brønderslev): Klokkerholm Møllesø 1.4 mi and Planetstien 1.5 mi, both named for the village. Klokkerholm Hjertesti (class A) and Gravhøjsporet (relation gap) stay out. Bless only from the Actions qualify run. SUPERSEDED removed 2026-12-02 (open-rulings-vet R2): a real duplicate pair (91% and 94% shared ground, about 1.6 mi distinct, educational planet path), not a local-expert pick. Removed in PR #911 (owner-delegated conductor ruling R2): real duplicate pair (91%/94% overlap, distinct ground about 1.6 mi, educational planet path); hold=superseded, apply-remove run 46945072686.",
       "include_trails": [
         {
           "id": "r16116195",
@@ -6704,7 +6704,7 @@
       "hold": null,
       "est_trails": 5,
       "est_mi": 8.5,
-      "notes": "Reconcile 14 batch 1 (wf_957abe6026df33cc, 2026-11-22), reconcile-audit-14 rows D109. Esbjerg Kommune Energistier, signed colour loops (lwn) around Esbjerg. Lysstien Hjertesti (class A), Sædding Blå (road-heavy relation) and Guldager Rød (2 pieces) stay out. Hjerting - Blå Energisti r13091381 stays out: with it the route cluster is 0.124 deg wide, over the 0.12 cap. Bless only from the Actions qualify run. Class-A ruling batch B (wf_a11dcfff0d7617fc, 2026-11-24), final/classA-ruling-dispositions.md, update mode adds r2648608 Lysstien Hjertesti (1.24 mi, Hjerteforeningen); earlier note that Lysstien stays out is superseded by the ruling. Bless only from the Actions qualify run. Update 2026-12-02 (open-rulings-vet R1, class-A bar applied to Energistier): include r13091227 Sønderris - Grøn Energisti (3.91 mi, 59% path) and r13091352 Guldager - Grøn Energisti (1.45 mi, 69%/67% path) removed (below the 70% path bar, outside a named forest); 7 to 5 trails, 13.8 to 8.5 mi; centre re-pinned inside the smaller boundary. Bless only from the Actions qualify run.",
+      "notes": "Reconcile 14 batch 1 (wf_957abe6026df33cc, 2026-11-22), reconcile-audit-14 rows D109. Esbjerg Kommune Energistier, signed colour loops (lwn) around Esbjerg. Lysstien Hjertesti (class A), Sædding Blå (road-heavy relation) and Guldager Rød (2 pieces) stay out. Hjerting - Blå Energisti r13091381 stays out: with it the route cluster is 0.124 deg wide, over the 0.12 cap. Bless only from the Actions qualify run. Class-A ruling batch B (wf_a11dcfff0d7617fc, 2026-11-24), final/classA-ruling-dispositions.md, update mode adds r2648608 Lysstien Hjertesti (1.24 mi, Hjerteforeningen); earlier note that Lysstien stays out is superseded by the ruling. Bless only from the Actions qualify run. Update 2026-12-02 (open-rulings-vet R1, class-A bar applied to Energistier): include r13091227 Sønderris - Grøn Energisti (3.91 mi, 59% path) and r13091352 Guldager - Grøn Energisti (1.45 mi, 69%/67% path) removed (below the 70% path bar, outside a named forest); 7 to 5 trails, 13.8 to 8.5 mi; centre re-pinned inside the smaller boundary. Bless only from the Actions qualify run. Trail-level update in PR #912 (conductor ruling R1): Soenderris and Guldager Energistier dropped (below the 70% path / named-forest bar); 7 -> 5 trails, 13.8 -> 8.5 mi; apply-update run 46958645773.",
       "include_trails": [
         {
           "id": "r13090291",
@@ -7176,7 +7176,7 @@
       "hold": "superseded",
       "est_trails": 2,
       "est_mi": 5.4,
-      "notes": "Reconcile 14 round-2 batch e1 (wf_957abe6026df33cc, 2026-11-23), reconcile-audit-14 rows D112. Ribe (Esbjerg Kommune): Grøn Energisti 1.7 mi and Blå Energisti 3.7 mi, signed lwn loops like the Esbjerg Energistier. Ribe Vildtreservat polygon is 2.1 km and carries no route of its own, so the container derives from the routes. ENGINE-2 restores the short crossings. Bless only from the Actions qualify run. SUPERSEDED removed 2026-12-02 (open-rulings-vet R1): Energistier fitness loops fail the class-A bar; Blaa passes the 70% path bar but cannot stand alone under the 2-trail floor.",
+      "notes": "Reconcile 14 round-2 batch e1 (wf_957abe6026df33cc, 2026-11-23), reconcile-audit-14 rows D112. Ribe (Esbjerg Kommune): Grøn Energisti 1.7 mi and Blå Energisti 3.7 mi, signed lwn loops like the Esbjerg Energistier. Ribe Vildtreservat polygon is 2.1 km and carries no route of its own, so the container derives from the routes. ENGINE-2 restores the short crossings. Bless only from the Actions qualify run. SUPERSEDED removed 2026-12-02 (open-rulings-vet R1): Energistier fitness loops fail the class-A bar; Blaa passes the 70% path bar but cannot stand alone under the 2-trail floor. Removed in PR #911 (conductor ruling R1): Energistier treated as class-A-like (town fitness loops); hold=superseded, apply-remove run 46945072686.",
       "include_trails": [
         {
           "id": "r13091509",
@@ -7212,7 +7212,7 @@
       "hold": "superseded",
       "est_trails": 2,
       "est_mi": 3.5,
-      "notes": "Reconcile 14 round-2 batch e1 (wf_957abe6026df33cc, 2026-11-23), reconcile-audit-14 rows D113. Gredstedbro (Esbjerg Kommune): Rød Energisti 1.3 mi and Grøn Energisti 2.2 mi (lwn). Kongeåstien Alternativ 1 r13268047 (0.3 mi) stays out as a short spur. ENGINE-2 restores the short crossings. Bless only from the Actions qualify run. SUPERSEDED removed 2026-12-02 (open-rulings-vet R1): Energistier fitness loops fail the class-A bar for running, fitness and health routes.",
+      "notes": "Reconcile 14 round-2 batch e1 (wf_957abe6026df33cc, 2026-11-23), reconcile-audit-14 rows D113. Gredstedbro (Esbjerg Kommune): Rød Energisti 1.3 mi and Grøn Energisti 2.2 mi (lwn). Kongeåstien Alternativ 1 r13268047 (0.3 mi) stays out as a short spur. ENGINE-2 restores the short crossings. Bless only from the Actions qualify run. SUPERSEDED removed 2026-12-02 (open-rulings-vet R1): Energistier fitness loops fail the class-A bar for running, fitness and health routes. Removed in PR #911 (conductor ruling R1): Energistier treated as class-A-like (town fitness loops); hold=superseded, apply-remove run 46945072686.",
       "include_trails": [
         {
           "id": "r13091421",
@@ -7362,7 +7362,7 @@
       "hold": "superseded",
       "est_trails": 2,
       "est_mi": 8.0,
-      "notes": "Reconcile 14 round-2 batch e1 (wf_957abe6026df33cc, 2026-11-23), reconcile-audit-14 rows D230. Ullerup Skov and Halsnæs (Halsnæs Kommune; several OSM polygons are named Ullerup Skov, so the area is named for the corridor): Sundhedsspor Ullerup Skov 1.3 mi (red-green triangle, Naturstyrelsen source) and Halsnæs Sundhedskorridor 6.7 mi (lwn). Ullerup Skov Hjertesti (class A) stays out. ENGINE-2 restores the short crossings. Bless only from the Actions qualify run. SUPERSEDED removed 2026-12-02 (open-rulings-vet R1): Sundhedskorridor fails the class-A bar; Sundhedsspor Ullerup Skov passes the path bar but cannot stand alone under the 2-trail floor.",
+      "notes": "Reconcile 14 round-2 batch e1 (wf_957abe6026df33cc, 2026-11-23), reconcile-audit-14 rows D230. Ullerup Skov and Halsnæs (Halsnæs Kommune; several OSM polygons are named Ullerup Skov, so the area is named for the corridor): Sundhedsspor Ullerup Skov 1.3 mi (red-green triangle, Naturstyrelsen source) and Halsnæs Sundhedskorridor 6.7 mi (lwn). Ullerup Skov Hjertesti (class A) stays out. ENGINE-2 restores the short crossings. Bless only from the Actions qualify run. SUPERSEDED removed 2026-12-02 (open-rulings-vet R1): Sundhedskorridor fails the class-A bar; Sundhedsspor Ullerup Skov passes the path bar but cannot stand alone under the 2-trail floor. Removed in PR #911 (conductor ruling R1): Sundhedskorridor/sundhedsspor is class A and fails the written bar; hold=superseded, apply-remove run 46945072686.",
       "include_trails": [
         {
           "id": "r13648858",

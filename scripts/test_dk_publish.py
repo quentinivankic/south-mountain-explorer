@@ -659,7 +659,7 @@ def test_blessed_table_is_exactly_mols_plus_the_four_blessed_parks_plus_batch2()
     assert set(table) == (({MOLS, *PARKS, *BATCH2, *FLAGSHIPS, *BATCH_A_SHIP,
                            *WAYBACK_BLESSED, *BATCH_B_BLESSED, *BATCH_C_BLESSED, *BATCH_D_BLESSED, *BATCH_E_BLESSED,
                            *BATCH_F_BLESSED, *BATCH_H_BLESSED, *BATCH_I_BLESSED, *BATCH_K_BLESSED, *BATCH_L_SHIP}
-                          - set(BATCH_3_REMOVED)) | set(BATCH_3_SHIP) | set(BATCH_S1_SHIP) | set(BATCH_S2_SHIP) | set(BATCH_S3_SHIP) | set(SCALE5_SHIP) | set(SCALE6_SHIP) | set(ISLAND_SHIP) | set(R13A_SHIP) | set(R14B1_SHIP) | set(DKSHIP_SHIP) | set(R14E1_SHIP) | set(R14E2_SHIP) | set(CLASSA_A_SHIP) | set(CLASSA_C_UNHELD) | set(AUDIT16_B_NEW) | set(AUDIT17_C_UNHELD)) - set(DEC_2026_REMOVED)
+                          - set(BATCH_3_REMOVED)) | set(BATCH_3_SHIP) | set(BATCH_S1_SHIP) | set(BATCH_S2_SHIP) | set(BATCH_S3_SHIP) | set(SCALE5_SHIP) | set(SCALE6_SHIP) | set(ISLAND_SHIP) | set(R13A_SHIP) | set(R14B1_SHIP) | set(DKSHIP_SHIP) | set(R14E1_SHIP) | set(R14E2_SHIP) | set(CLASSA_A_SHIP) | set(CLASSA_C_UNHELD) | set(AUDIT16_B_NEW) | set(AUDIT17_C_UNHELD) | set(R4_NEW) | set(R4_UNHELD)) - set(DEC_2026_REMOVED)
     assert {k: (v["trail_count"], v["total_mi"]) for k, v in table.items()} == {
         MOLS: (12, 34.7),
         "klosterhede-plantage-dk": (10, 34.9), "almindingen-dk": (8, 21.5),
@@ -719,7 +719,10 @@ def test_blessed_table_is_exactly_mols_plus_the_four_blessed_parks_plus_batch2()
         # audit 16 batch B (local replay on denmark-20261124; the Actions qualify run re-confirms)
         "riis-skov-dk": (3, 7.4),
         # audit 17 batch C (local replay on denmark-20261124; the Actions qualify run re-confirms)
-        "grene-sande-dk": (2, 8.1), "faarup-so-dk": (3, 7.8)}
+        "grene-sande-dk": (2, 8.1), "faarup-so-dk": (3, 7.8),
+        # ruling R4 one-trail areas (Actions qualify 46988726831)
+        "dronninglund-storskov-dk": (1, 9.3), "ho-klitplantage-dk": (1, 4.5), "naturnationalpark-fussingo-dk": (1, 6.0),
+        "tarup-davinde-naturomrade-dk": (1, 7.1), "blykobbe-plantage-dk": (1, 3.7)}
     # Hjertesti rule: the four Hjertestier are required, never forbidden
     for aid, name in (("kollund-skov-dk", "Hjertestien, Kollund Skov"),
                       ("sogard-skov-dk", "Hjertestien, Søgård Sø")):

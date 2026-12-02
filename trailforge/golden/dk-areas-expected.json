@@ -3206,6 +3206,66 @@
         "Hærvejen",
         "Ollerupvej"
       ]
+    },
+    "dronninglund-storskov-dk": {
+      "trail_count": 1,
+      "total_mi": 9.3,
+      "total_mi_tolerance": 0.05,
+      "required_names": [],
+      "forbidden_names": [
+        "Bjergvej",
+        "Dronen",
+        "Jyske Ås Vandrerute",
+        "Kamelryggen",
+        "Knaghøjvejen",
+        "Kobberdalen",
+        "Lilleskovvej",
+        "Pindbakvej",
+        "Savværksvej",
+        "Skydebanevej",
+        "Smedemarens Dal",
+        "Stenhulsvej",
+        "Storskovvej"
+      ]
+    },
+    "ho-klitplantage-dk": {
+      "trail_count": 1,
+      "total_mi": 4.5,
+      "total_mi_tolerance": 0.05,
+      "required_names": [],
+      "forbidden_names": [
+        "Sønderballevej"
+      ]
+    },
+    "naturnationalpark-fussingo-dk": {
+      "trail_count": 1,
+      "total_mi": 6.0,
+      "total_mi_tolerance": 0.05,
+      "required_names": [],
+      "forbidden_names": [
+        "Blødevej"
+      ]
+    },
+    "tarup-davinde-naturomrade-dk": {
+      "trail_count": 1,
+      "total_mi": 7.1,
+      "total_mi_tolerance": 0.05,
+      "required_names": [],
+      "forbidden_names": [
+        "Davinde Søvej",
+        "Den danske Pilgrimsrute Øst- og Vestfyn",
+        "Møllevej",
+        "Åsmarken"
+      ]
+    },
+    "blykobbe-plantage-dk": {
+      "trail_count": 1,
+      "total_mi": 3.7,
+      "total_mi_tolerance": 0.05,
+      "required_names": [],
+      "forbidden_names": [
+        "Kyststien"
+      ]
     }
   }
 }

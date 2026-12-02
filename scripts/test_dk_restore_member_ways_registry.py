@@ -25,6 +25,7 @@ EXPECTED = {
     "grastenskovene-dk": ["r1853406"],
     "grenen-dk": ["r12554769", "r12554700"],
     "gribskov-dk": ["r12559901"],
+    "naturnationalpark-fussingo-dk": ["r12412139"],
     "hald-so-dk": ["r19703948", "r10868051", "r10876676", "r7023828"],
     "hammeren-dk": ["r14573576"],
     "harte-skov-dk": ["r961913", "r12598019"],
@@ -132,7 +133,7 @@ def test_live_registry_carries_exactly_the_reviewed_opt_ins():
     found = {a["id"]: [e["relation"] for e in a["restore_member_ways"]]
              for a in doc["areas"] if "restore_member_ways" in a}
     assert found == EXPECTED
-    assert sum(len(v) for v in EXPECTED.values()) == 73
+    assert sum(len(v) for v in EXPECTED.values()) == 74
     for area in doc["areas"]:
         for entry in area.get("restore_member_ways", []):
             assert set(entry) == {"relation", "max_restored_m", "reason"}
@@ -166,6 +167,8 @@ def test_every_cap_is_a_reviewed_number_above_the_measured_need():
         "r12164917": 150, "r6393509": 450, "r9750241": 1300, "r14122881": 1200, "r19229227": 500,
         "r10361706": 100, "r8352118": 350,
         # audit 16 reconcile batch A: measured restored length plus margin
+        # ruling R4 (2026-12-02): Actions qualify 46988726831 measured 146.1 m restored (1.5% of the route)
+        "r12412139": 200,
         "r19937068": 100,
         "r11375374": 150,
         "r9601474": 100,

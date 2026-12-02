@@ -195,7 +195,9 @@ def test_the_opt_in_does_not_change_any_holds():
     # route is assembled, never whether an area ships.
     doc = json.loads(REGISTRY.read_text(encoding="utf-8"))
     holds = {a["id"]: a.get("hold") for a in doc["areas"] if a["id"] in EXPECTED}
-    assert holds == {area_id: None for area_id in EXPECTED}
+    # the three class-A Energistier/Sundhedskorridor areas were superseded 2026-12-02 (open-rulings-vet R1)
+    removed = {"gredstedbro-energistier-dk", "ribe-energistier-dk", "halsnaes-sundhedskorridor-dk"}
+    assert holds == {area_id: ("superseded" if area_id in removed else None) for area_id in EXPECTED}
 def test_withdrawn_accept_gaps_are_gone_and_the_others_stay():
     doc = json.loads(REGISTRY.read_text(encoding="utf-8"))
     by_id = {a["id"]: a for a in doc["areas"]}

@@ -33,11 +33,15 @@ struct NativeMapControls: View {
     @Binding var mapStyle: MapStylePreference
     @Binding var showAllParking: Bool
     let isFavorite: Bool
+    let trackingMode: MapTrackingMode
+    let onCycleTracking: () -> Void
+    let onRecenter: () -> Void
     let onClose: () -> Void
     let onToggleFavorite: () -> Void
     let onExportTrail: (Trail) -> Void
     let onExportArea: () -> Void
     let onReport: (Trail) -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack {
@@ -88,6 +92,26 @@ struct NativeMapControls: View {
             }
             .accessibilityLabel(isFavorite ? "Remove from Saved Areas" : "Save Area")
             .accessibilityIdentifier("area-map-favorite-button")
+        }
+        // Locate and recenter float in a column under the top row, on the map,
+        // so the sheet below runs the full width. Overlay: it does not change
+        // the height the area screen measures for this cluster.
+        .overlay(alignment: .topTrailing) {
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 8))
+            layout {
+                Button(action: onCycleTracking) {
+                    Image(systemName: trackingMode.symbol)
+                }
+                .accessibilityLabel(trackingMode.accessibilityLabel)
+                .accessibilityIdentifier("area-tracking-button")
+                Button(action: onRecenter) {
+                    Image(systemName: "location.fill.viewfinder")
+                }
+                .accessibilityLabel("Recenter on my location")
+                .accessibilityIdentifier("area-recenter-button")
+            }
+            .offset(y: dynamicTypeSize.isAccessibilitySize ? 96 : 56)
         }
         .modifier(NativeFloatingButtonStyle())
         .buttonBorderShape(.circle)

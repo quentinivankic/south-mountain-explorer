@@ -33,7 +33,7 @@ extension AreaView {
             } action: { top in
                 if abs((measuredSheetTop ?? -1) - top) >= 1 { measuredSheetTop = top }
             }
-            .presentationDetents([peekDetent, .medium, .large], selection: $nativeDetent)
+            .presentationDetents([peekDetent, NativeAreaMenuRules.defaultDetent, .large], selection: $nativeDetent)
             .presentationDragIndicator(.visible)
             .presentationBackgroundInteraction(.enabled)
             .presentationContentInteraction(.scrolls)
@@ -68,7 +68,6 @@ extension AreaView {
                     summaryLine: areaSummaryLine(area: area, completed: completed),
                     filtered: filtered,
                     hasActiveFilter: hasActiveFilter,
-                    trackingMode: trackingMode,
                     trackingToast: trackingModeToast,
                     trailingInset: NativeAreaMenuRules.interactiveTrailingInset(
                         safeAreaTrailing: measuredTrailingInset),
@@ -83,19 +82,6 @@ extension AreaView {
                     onStartHike: { tryStartRecording(trailId: selectedTrailId) },
                     onPlanHike: { showPlanHike = true },
                     onCollection: { showCollection = true },
-                    onSearch: {
-                        if !isWideLayout { nativeDetent = .large }
-                        nativeSearchActive = true
-                    },
-                    onCycleTracking: {
-                        if !location.isAuthorized { location.requestPermission(); return }
-                        trackingMode = trackingMode.next
-                        showTrackingModeToast(trackingMode.toastLabel)
-                    },
-                    onRecenter: {
-                        if !location.isAuthorized { location.requestPermission(); return }
-                        recenterTick &+= 1
-                    },
                     onRecordTrail: { trail in tryStartRecording(trailId: trail.id) },
                     onRecordingFinished: { finished in
                         finishedRecording = finished
@@ -118,6 +104,16 @@ extension AreaView {
             mapStyle: $mapStyle,
             showAllParking: $showAllParking,
             isFavorite: favorites.isFavorite(areaId),
+            trackingMode: trackingMode,
+            onCycleTracking: {
+                if !location.isAuthorized { location.requestPermission(); return }
+                trackingMode = trackingMode.next
+                showTrackingModeToast(trackingMode.toastLabel)
+            },
+            onRecenter: {
+                if !location.isAuthorized { location.requestPermission(); return }
+                recenterTick &+= 1
+            },
             onClose: {
                 ActivityLogService.shared.log(
                     category: "area", action: "closed", context: ["areaId": areaId])

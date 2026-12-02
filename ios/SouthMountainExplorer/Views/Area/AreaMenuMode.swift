@@ -24,6 +24,9 @@ enum NativeAreaMenuRules {
     /// The three stops of the native sheet: the peek, then medium and large.
     /// Medium and large are the stock detents.
     static let stopCount = 3
+    /// The default stop: a little taller than medium so at least three trail
+    /// rows show under the search field and the action row.
+    static let defaultDetent: PresentationDetent = .fraction(0.62)
 
     /// Trailing inset for controls a finger can press. On the folded Duo the
     /// list draws under the right-hand status column, but nothing tappable may

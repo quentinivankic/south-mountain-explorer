@@ -51,7 +51,7 @@ struct AreaView: View {
     /// the menu mid-hike.
     let useNativeMenu = AreaMenuMode.current() == .native
     /// Native menu only: the sheet's selected stop (peek, medium or large).
-    @State var nativeDetent: PresentationDetent = .medium
+    @State var nativeDetent: PresentationDetent = NativeAreaMenuRules.defaultDetent
     /// Native menu only: whether the stock search field is active.
     @State var nativeSearchActive = false
 
@@ -1091,7 +1091,7 @@ struct AreaView: View {
         if useNativeMenu {
             // Native sheet: picking a trail from the large stop drops to medium
             // so the map shows the trail.
-            if old == nil, !isRecording, nativeDetent == .large { nativeDetent = .medium }
+            if old == nil, !isRecording, nativeDetent == .large { nativeDetent = NativeAreaMenuRules.defaultDetent }
             return
         }
         guard !isRecording, old == nil, sheetDetent == browseDetent else { return }
@@ -1428,7 +1428,7 @@ struct AreaView: View {
     /// Brings the sheet back at the fit stop, the same stop every open starts at.
     func revealSheet() {
         if useNativeMenu {
-            nativeDetent = .medium
+            nativeDetent = NativeAreaMenuRules.defaultDetent
             sheetHidden = false
             return
         }
@@ -2563,7 +2563,7 @@ struct AreaView: View {
         showPlanHike = false
         planPickTarget = target
         if useNativeMenu {
-            if !isWideLayout, nativeDetent == .large { nativeDetent = .medium }
+            if !isWideLayout, nativeDetent == .large { nativeDetent = NativeAreaMenuRules.defaultDetent }
         } else if !isWideLayout, !isRecording { sheetDetent = .height(committedMinHeight) }
     }
     @ViewBuilder

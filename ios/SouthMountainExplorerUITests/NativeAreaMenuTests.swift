@@ -45,7 +45,7 @@ final class NativeAreaMenuTests: XCTestCase {
 
     /// The sheet's navigation bar, found by its toolbar buttons.
     private func sheetBar(_ app: XCUIApplication) -> XCUIElement {
-        app.navigationBars.containing(.button, identifier: "area-recenter-button").firstMatch
+        app.navigationBars.firstMatch
     }
 
     /// Swipes the sheet by its navigation bar until `done` holds (at most 4 tries).
@@ -129,6 +129,28 @@ final class NativeAreaMenuTests: XCTestCase {
         _ = shot("native-7-restored")
     }
 
+    /// Fully visible trail rows (select buttons inside the window).
+    private func visibleTrailRows(_ app: XCUIApplication) -> Int {
+        let win = app.windows.firstMatch.frame
+        return app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'trail-select-'"))
+            .allElementsBoundByIndex
+            .filter { $0.exists && $0.frame.height > 0 && $0.frame.minY >= 0 && $0.frame.maxY <= win.maxY }
+            .count
+    }
+
+    /// At the default stop at least 3 trail rows show without scrolling.
+    @MainActor
+    func testDefaultStopShowsAtLeastThreeTrailRows() throws {
+        let app = launchNative()
+        _ = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'trail-select-'"))
+            .firstMatch.waitForExistence(timeout: 30)
+        let rows = visibleTrailRows(app)
+        let list = app.descendants(matching: .any)["trail-list-scroll"].firstMatch
+        print("NATIVEMENU defaultRows=\(rows) listWidth=\(list.frame.width)")
+        XCTAssertGreaterThanOrEqual(rows, 3, "Fewer than 3 trail rows at the default stop")
+        _ = shot("native-default-rows")
+    }
+
     /// Start a Hike begins a recording and the recording panel appears.
     @MainActor
     func testStartHikeOpensRecording() throws {
@@ -169,9 +191,11 @@ final class NativeAreaMenuTests: XCTestCase {
         let app = launchNative()
         let rows = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Select Trail,"))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 30), "No trail rows")
-        tap(app.buttons["area-search-button"].firstMatch)
+        XCTAssertEqual(app.buttons.matching(identifier: "area-search-button").count, 0,
+                       "The duplicate Search Trails button is back")
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 30), "Search field did not appear")
+        tap(field)
         field.typeText("zzzzqq")
         let none = NSPredicate(format: "count == 0")
         expectation(for: none, evaluatedWith: rows)
@@ -328,4 +352,113 @@ final class NativeAreaMenuTests: XCTestCase {
         ctx.draw(crop, in: CGRect(x: 0, y: 0, width: w, height: h))
         return buf
     }
+}
+
+/// Screenshot and number capture for the space pass. Runs only when the
+/// `SHOTS_DIR` environment variable is set (pass it as `TEST_RUNNER_SHOTS_DIR`).
+extension NativeAreaMenuTests {
+    @MainActor
+    func testCaptureSpaceShots() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let dir = env["SHOTS_DIR"], let prefix = env["SHOTS_PREFIX"] else {
+            throw XCTSkip("SHOTS_DIR not set")
+        }
+        let ax = env["SHOTS_AX"] == "1"
+        continueAfterFailure = true
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-seed", "-summit:native-area-menu", "YES"]
+            + (ax ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] : [])
+        app.launch()
+        openSouthMountain(app)
+        if !ax { discardRecordingIfActive(app) }
+        func save(_ name: String) {
+            Thread.sleep(forTimeInterval: 2)
+            let data = XCUIScreen.main.screenshot().pngRepresentation
+            try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+            try? data.write(to: URL(fileURLWithPath: "\(dir)/\(prefix)-\(name).png"))
+        }
+        let rowPredicate = NSPredicate(format: "identifier BEGINSWITH 'trail-select-'")
+        let list = app.descendants(matching: .any)["trail-list-scroll"].firstMatch
+        if ax {
+            save("ax-default")
+            print("NUMBERS \(prefix) ax rows=\(captureRows(app)) width=\(list.frame.width)")
+            let startAX = app.buttons["area-record-button"].firstMatch
+            for _ in 0..<3 where startAX.exists && !startAX.isHittable { list.swipeUp() }
+            if startAX.exists {
+                tap(startAX)
+                if app.buttons["recording-stop-button"].firstMatch.waitForExistence(timeout: 20) {
+                    save("ax-recording")
+                    discardRecordingIfActive(app)
+                }
+            }
+            return
+        }
+        _ = app.buttons.matching(rowPredicate).firstMatch.waitForExistence(timeout: 30)
+        save("default")
+        print("NUMBERS \(prefix) default rows=\(captureRows(app)) width=\(list.frame.width) window=\(app.windows.firstMatch.frame.width)")
+        // Lowered, then hidden.
+        let winH = app.windows.firstMatch.frame.height
+        _ = swipeSheet(app, dy: 200, until: {
+            let g = app.buttons["Sheet Grabber"].firstMatch
+            return !g.exists || g.frame.minY > winH * 0.6
+        })
+        save("lowered")
+        let show = app.buttons["area-show-list-button"].firstMatch
+        for _ in 0..<4 where !show.exists {
+            let g = app.buttons["Sheet Grabber"].firstMatch
+            guard g.exists else { break }
+            let from = g.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 60)),
+                       withVelocity: 1500, thenHoldForDuration: 0.1)
+            _ = show.waitForExistence(timeout: 3)
+        }
+        save("hidden")
+        if show.exists { show.tap(); _ = app.buttons["area-record-button"].firstMatch.waitForExistence(timeout: 20) }
+        // Selected trail (scroll first when the rows start below the fold).
+        if captureRows(app) == 0 { list.swipeUp(); sleep(1) }
+        if let row = app.buttons.matching(rowPredicate).allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) {
+            row.tap(); save("trail"); row.tap()
+        }
+        // Recording.
+        app.launchArguments = app.launchArguments
+        let start = app.buttons["area-record-button"].firstMatch
+        if start.exists && start.isHittable {
+            start.tap()
+            if app.buttons["recording-stop-button"].firstMatch.waitForExistence(timeout: 20) {
+                save("recording")
+                discardRecordingIfActive(app)
+            }
+        }
+        // Plan a Hike: form, result, collapsed.
+        let plan = app.buttons["area-plan-button"].firstMatch
+        if plan.waitForExistence(timeout: 10) {
+            plan.tap()
+            let run = app.descendants(matching: .any)["plan-run-button"].firstMatch
+            if run.waitForExistence(timeout: 30) {
+                save("plan-sheet")
+                run.tap()
+                sleep(25)
+                save("plan-result")
+                let grab = app.buttons["Sheet Grabber"].firstMatch
+                if grab.exists {
+                    let from = grab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                    from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 500)),
+                               withVelocity: 800, thenHoldForDuration: 0.2)
+                    save("plan-collapsed")
+                }
+            }
+        }
+        _ = app.buttons["area-record-button"].firstMatch.waitForExistence(timeout: 20)
+        // Search.
+        let search = app.searchFields.firstMatch
+        if search.exists {
+            search.tap(); save("search")
+            let cancel = app.buttons["Cancel"].firstMatch
+            if cancel.waitForExistence(timeout: 3) { cancel.tap() }
+            sleep(2)
+        }
+    }
+
+    @MainActor
+    private func captureRows(_ app: XCUIApplication) -> Int { visibleTrailRows(app) }
 }

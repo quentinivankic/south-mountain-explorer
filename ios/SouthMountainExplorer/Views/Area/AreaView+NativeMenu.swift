@@ -24,10 +24,10 @@ extension AreaView {
         )
     }
 
-    /// With a trailing rail (the folded Duo) a peek bar would sit over the rail
-    /// and the Apple Maps mark, so lowering goes straight to hidden. While
+    /// A peek bar would sit over the tab bar on phones and over the rail and the
+    /// Apple Maps mark on the folded Duo, so lowering goes straight to hidden. While
     /// recording the sheet cannot hide, so the peek stays (known overlap).
-    var nativeSkipsPeek: Bool { measuredTrailingInset > 0 && !isRecording }
+    var nativeSkipsPeek: Bool { !isRecording }
     var nativeDetentSet: [PresentationDetent] {
         nativeSkipsPeek ? [NativeAreaMenuRules.defaultDetent, .large]
             : [peekDetent, NativeAreaMenuRules.defaultDetent, .large]

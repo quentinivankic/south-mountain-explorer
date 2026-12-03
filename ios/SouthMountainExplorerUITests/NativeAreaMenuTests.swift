@@ -91,8 +91,8 @@ final class NativeAreaMenuTests: XCTestCase {
         XCTAssertTrue(swipeSheet(app, dy: 300, until: { record.frame.minY > mediumTop - 40 }),
                       "Swiping down did not return the sheet to the medium stop")
 
-        // Lower. A phone without a rail stops at the peek; the folded Duo (trailing
-        // rail) skips the peek and goes straight to hidden.
+        // Lower. Every device skips the peek and goes straight to hidden (it would
+        // cover the tab bar on phones and the rail on the folded Duo).
         let show = app.buttons["area-show-list-button"].firstMatch
         XCTAssertTrue(swipeSheet(app, dy: 300, until: { waitForGone(record, timeout: 3) || show.exists }),
                       "Swiping the sheet down did not lower it")
@@ -369,6 +369,7 @@ extension NativeAreaMenuTests {
         continueAfterFailure = true
         let app = XCUIApplication()
         app.launchArguments = ["--uitest-seed", "-summit:native-area-menu", "YES"]
+            + (env["SHOTS_REC"] == "1" ? ["--uitest-recording"] : [])
             + (ax ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] : [])
         app.launch()
         openSouthMountain(app)
@@ -382,6 +383,11 @@ extension NativeAreaMenuTests {
         let rowPredicate = NSPredicate(format: "identifier BEGINSWITH 'trail-select-'")
         let list = app.descendants(matching: .any)["trail-list-scroll"].firstMatch
         if ax {
+            if env["SHOTS_REC"] == "1" {
+                _ = app.buttons["recording-stop-button"].firstMatch.waitForExistence(timeout: 20)
+                save("ax-recording")
+                return
+            }
             save("ax-default")
             print("NUMBERS \(prefix) ax rows=\(captureRows(app)) width=\(list.frame.width)")
             let startAX = app.buttons["area-record-button"].firstMatch

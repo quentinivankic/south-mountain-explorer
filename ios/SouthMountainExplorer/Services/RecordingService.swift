@@ -1192,6 +1192,9 @@ final class RecordingService {
         )
         let priorComplete = Set(ProgressService.shared.completedTrails(in: areaId).keys)
         ProgressService.shared.bulkMarkComplete(areaId: areaId, trailIds: Set(stage1.nowComplete))
+        // The completed set this run's results correspond to. A manual toggle
+        // after this point must not be absorbed into the recorded fingerprint.
+        let usedCompletedIds = preFingerprint.completedTrailIds.union(stage1.nowComplete)
         for tid in stage1.nowComplete where !priorComplete.contains(tid) {
             let frac = stage1.aggregate[tid] ?? 0
             let d = stage1.endpointDistances[tid] ?? [-1, -1]
@@ -1221,9 +1224,10 @@ final class RecordingService {
         let postFingerprint = CoverageRebuildFingerprint.make(
             areaHistory: areaHistory,
             trails: trails,
-            completedTrailIds: Set(ProgressService.shared.completedTrails(in: areaId).keys)
+            completedTrailIds: usedCompletedIds
         )
-        coverageRebuildGate.complete(areaId: areaId, generation: generation, fingerprint: postFingerprint)
+        coverageRebuildGate.complete(areaId: areaId, generation: generation, fingerprint: postFingerprint,
+                                     liveCompletedIds: Set(ProgressService.shared.completedTrails(in: areaId).keys))
         if creditedByHikeId.isEmpty, revisitCreditByHikeId.isEmpty,
            suppressByHikeId.isEmpty, !anyOverlap { return }
 

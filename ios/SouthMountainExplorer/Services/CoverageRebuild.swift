@@ -92,8 +92,12 @@ struct CoverageRebuildGate {
     }
 
     /// Records a completed run. Ignored when the run went stale.
-    mutating func complete(areaId: String, generation: Int, fingerprint: CoverageRebuildFingerprint) {
-        guard isCurrent(areaId: areaId, generation: generation) else { return }
+    /// Also ignored when the live completed set no longer equals the set the run
+    /// used (a manual toggle mid-run): the next open must recompute.
+    mutating func complete(areaId: String, generation: Int, fingerprint: CoverageRebuildFingerprint,
+                           liveCompletedIds: Set<String>) {
+        guard isCurrent(areaId: areaId, generation: generation),
+              liveCompletedIds == fingerprint.completedTrailIds else { return }
         completed[areaId] = fingerprint
     }
 }

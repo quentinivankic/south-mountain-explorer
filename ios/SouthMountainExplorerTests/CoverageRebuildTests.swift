@@ -555,7 +555,7 @@ struct CoverageRebuildTests {
         let fp = CoverageRebuildFingerprint.make(areaHistory: history, trails: trails, completedTrailIds: done)
         let g1 = gate.begin(areaId: "area")
         #expect(!gate.canSkip(areaId: "area", fingerprint: fp))   // first run does work
-        gate.complete(areaId: "area", generation: g1, fingerprint: fp)
+        gate.complete(areaId: "area", generation: g1, fingerprint: fp, liveCompletedIds: done)
         _ = gate.begin(areaId: "area")
         #expect(gate.canSkip(areaId: "area", fingerprint: fp))    // unchanged: skip
         // Changed hike count
@@ -586,9 +586,24 @@ struct CoverageRebuildTests {
         let second = gate.begin(areaId: "area")      // area reopened
         #expect(!gate.isCurrent(areaId: "area", generation: first))
         #expect(gate.isCurrent(areaId: "area", generation: second))
-        gate.complete(areaId: "area", generation: first, fingerprint: fp)   // stale completion
+        gate.complete(areaId: "area", generation: first, fingerprint: fp, liveCompletedIds: [])   // stale completion
         #expect(!gate.canSkip(areaId: "area", fingerprint: fp))             // must not poison the cache
-        gate.complete(areaId: "area", generation: second, fingerprint: fp)
+        gate.complete(areaId: "area", generation: second, fingerprint: fp, liveCompletedIds: [])
+        #expect(gate.canSkip(areaId: "area", fingerprint: fp))
+    }
+    @Test func midRunCompletedSetToggleIsNotRecorded() {
+        let trails = syntheticTrails()
+        let history = syntheticHistory(trails: trails)
+        let used: Set<String> = ["t0", "t2"]
+        let fp = CoverageRebuildFingerprint.make(areaHistory: history, trails: trails, completedTrailIds: used)
+        var gate = CoverageRebuildGate()
+        let g = gate.begin(areaId: "area")
+        // User toggled t2 off while the run was computing.
+        gate.complete(areaId: "area", generation: g, fingerprint: fp, liveCompletedIds: ["t0"])
+        #expect(!gate.canSkip(areaId: "area", fingerprint: fp))
+        let live = CoverageRebuildFingerprint.make(areaHistory: history, trails: trails, completedTrailIds: ["t0"])
+        #expect(!gate.canSkip(areaId: "area", fingerprint: live))
+        gate.complete(areaId: "area", generation: g, fingerprint: fp, liveCompletedIds: used)
         #expect(gate.canSkip(areaId: "area", fingerprint: fp))
     }
 

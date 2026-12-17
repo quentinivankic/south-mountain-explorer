@@ -154,6 +154,12 @@ final class RecordingService {
     private(set) var historyErrorMessage: String? = nil
     private(set) var recoveryIssue: RecordingRecoveryIssue? = nil
     private(set) var isStopping = false
+    /// Areas whose history-derived coverage is being rebuilt in the background.
+    /// AreaView shows a small progress indicator while its area is in here.
+    private(set) var coverageRebuildingAreaIds: Set<String> = []
+    /// Number of rebuild runs that did real work (fingerprint skips excluded).
+    @ObservationIgnored private(set) var coverageRebuildRunCount = 0
+    @ObservationIgnored private var coverageRebuildGate = CoverageRebuildGate()
     /// Mid-hike Remaining/Back estimator state. Read through `estimates`
     /// (see RecordingService+Estimates.swift); internal so that file can write it.
     var estimateState = HikeEstimateState()
@@ -1103,497 +1109,121 @@ final class RecordingService {
     /// re-toggle needed. Suppresses the "newly complete" haptic by going
     /// straight through CoverageService + ProgressService.bulkMarkComplete.
     func rebuildCoverageFromHistory(areaId: String, trails: [Trail]) async {
+        // The expensive replay runs off the main actor in two pure stages
+        // (`computeCoverageStage1/2`); this method only snapshots inputs and
+        // applies results. A generation token per area drops the results of a
+        // superseded or cancelled run, and an in-memory fingerprint skips the
+        // whole run when nothing it reads has changed since the last completed one.
+        //
         // touchedAreaIds: walks saved under another primary area still
         // contribute their GPS paths + credits to THIS area's rebuild.
-        // Walks enter as in-memory PROJECTIONS — flat per-area views via
-        // the walk-aware accessors — so every classification/anchor/
-        // retro pass below reads the correct per-area credits without
-        // knowing about walks. Projections are never persisted: the
-        // patch loop at the bottom skips walk records entirely (their
-        // stop-time classification is already correct, and rewriting
-        // them from a projection would corrupt the multi-area dicts).
+        // Walks enter as in-memory PROJECTIONS (see `loadAreaHistorySnapshot`)
+        // and are never persisted: the patch loop at the bottom skips walk
+        // records entirely.
         // areaAndTwins: hikes recorded under a now-hidden duplicate twin
-        // (docs/adr/0002) rebuild THIS canonical area's coverage too — their
-        // GPS paths snap onto the identical trail geometry.
+        // (docs/adr/0002) rebuild THIS canonical area's coverage too.
         let areas = AreaDataService.shared.areaAndTwins(areaId)
-        let fullHistory: [SavedRecording]
+        let generation = coverageRebuildGate.begin(areaId: areaId)
+        coverageRebuildingAreaIds.insert(areaId)
+        defer {
+            if coverageRebuildGate.isCurrent(areaId: areaId, generation: generation) {
+                coverageRebuildingAreaIds.remove(areaId)
+            }
+        }
+        let store = historyStore
+        let areaHistory: [SavedRecording]
         do {
-            fullHistory = try loadHistorySync()
+            areaHistory = try await Task.detached(priority: .utility) {
+                try Self.loadAreaHistorySnapshot(store: store, areaId: areaId, areas: areas)
+            }.value
         } catch {
             recordHistoryFailure(error, context: "coverage rebuild read")
             return
         }
-        let areaHistory = fullHistory
-            .filter { !$0.touchedAreaIds.isDisjoint(with: areas) }
-            .map { hike -> SavedRecording in
-                guard hike.isWalk else { return hike }
-                return SavedRecording(
-                    id: hike.id,
-                    areaId: areaId,
-                    startedAt: hike.startedAt,
-                    endedAt: hike.endedAt,
-                    distanceMi: hike.distanceMi,
-                    durationSeconds: hike.durationSeconds,
-                    completedTrailIds: hike.completedTrailIds(in: areaId),
-                    path: hike.path,
-                    trailId: nil,
-                    revisitedTrailIds: hike.revisitedTrailIds(in: areaId)
-                )
-            }
-            .sorted { $0.startedAt < $1.startedAt }   // oldest first, for the credit pass below
         guard !areaHistory.isEmpty, !trails.isEmpty else { return }
-
-        // Combine every hike's GPS path into one big path and measure
-        // coverage once. This is the union-of-visits computation —
-        // any trail node within bufferMeters of ANY historical GPS
-        // sample counts. Replaces the previous per-hike-then-max
-        // approach which lost progress when two hikes covered
-        // disjoint halves of the same trail (each hike read ~0.5,
-        // max(0.5, 0.5) = 0.5, never crossing the completion gate).
-        var combined: [GpsPoint] = []
-        for hike in areaHistory { combined.append(contentsOf: hike.path) }
-        let cov = measureCoverage(path: combined, trails: trails, bufferMeters: bufferMeters)
-        guard !cov.isEmpty else { return }
-
-        var aggregate: [String: Double] = [:]
-        var endpointsHit: [String: Bool] = [:]   // diagnostics only
-        var completesByTid: [String: Bool] = [:]
-        for (tid, score) in cov {
-            aggregate[tid] = score.fraction
-            if score.endpointsVisited { endpointsHit[tid] = true }
-            if score.completesTrail { completesByTid[tid] = true }
-        }
-
-        await CoverageService.shared.mergeCoverage(areaId: areaId, delta: aggregate)
-
-        // mergeCoverage above max-merges `aggregate` into BOTH the
-        // lifetime `state` AND `sinceCompletion` buckets, which
-        // would clobber the sinceCompletion-for-completed-trails
-        // semantic — a trail completed yesterday would re-inherit
-        // its lifetime ~0.94 coverage and appear "6% remaining"
-        // even when the user has walked nothing since the
-        // completion event.
-        //
-        // Recompute sinceCompletion per-trail using LENGTH-based
-        // coverage at the tight 10m buffer (`measureCoverageByLength`)
-        // so the bar's "% remaining" literally describes the length
-        // of orange drawn by the post-completion overlay — same
-        // run-of-2+-covered-nodes rule, summed as polyline distance.
-        // The node-count `aggregate` above still drives the
-        // completion gate (looser 30m so completion stays
-        // reachable through GPS scatter); this pass is display-only.
-        //
-        // Two cases:
-        //
-        //   • Never completed → measure the area's entire history
-        //     against the trail at 10m. Replaces the previous
-        //     "lifetime IS since-completion at 30m node-count"
-        //     pass, which over-credited dense junctions (Pima
-        //     Canyon Loop showed 25% from incidental crossings of
-        //     parallel trails at the trailhead).
-        //
-        //   • Completed → measure only hikes with
-        //     `startedAt > completionDate`. `startedAt` (not
-        //     `endedAt`) so the completing hike — which has
-        //     startedAt before and endedAt after the completion
-        //     stamp — is excluded.
-        let lifetimeLengthCov = measureCoverageByLength(
-            path: combined,
+        guard coverageRebuildGate.isCurrent(areaId: areaId, generation: generation),
+              !Task.isCancelled else { return }
+        let preFingerprint = CoverageRebuildFingerprint.make(
+            areaHistory: areaHistory,
             trails: trails,
-            bufferMeters: sinceCompletionBufferMeters
+            completedTrailIds: Set(ProgressService.shared.completedTrails(in: areaId).keys)
         )
-        var sinceCompletionAuthoritative: [String: Double] = [:]
-        for trail in trails {
-            let tid = trail.id
-            let completionDate = ProgressService.shared.completionDate(areaId: areaId, trailId: tid)
-            guard let completionDate else {
-                let value = lifetimeLengthCov[tid] ?? 0
-                sinceCompletionAuthoritative[tid] = value
-                log.notice("sinceCompletionComputed tid=\(tid, privacy: .public) completionDate=nil postCompletionHikes=\(areaHistory.count) value=\(value)")
-                continue
-            }
-            let postCompletionHikes = areaHistory.filter { $0.startedAt > completionDate }
-            if postCompletionHikes.isEmpty {
-                sinceCompletionAuthoritative[tid] = 0
-                log.notice("sinceCompletionComputed tid=\(tid, privacy: .public) completionDate=\(completionDate.timeIntervalSince1970) postCompletionHikes=0 value=0")
-                continue
-            }
-            let postPath = postCompletionHikes.flatMap(\.path)
-            let perTrailCov = measureCoverageByLength(
-                path: postPath,
-                trails: [trail],
-                bufferMeters: sinceCompletionBufferMeters
-            )
-            let value = perTrailCov[tid] ?? 0
-            sinceCompletionAuthoritative[tid] = value
-            log.notice("sinceCompletionComputed tid=\(tid, privacy: .public) completionDate=\(completionDate.timeIntervalSince1970) postCompletionHikes=\(postCompletionHikes.count) value=\(value)")
+        if coverageRebuildGate.canSkip(areaId: areaId, fingerprint: preFingerprint) {
+            log.notice("rebuildCoverageFromHistory area=\(areaId, privacy: .public) skipped=unchanged hikes=\(areaHistory.count)")
+            return
         }
+        coverageRebuildRunCount += 1
+        // Stage 1 inputs: per-trail completion dates as of now.
+        var completionDates: [String: Date] = [:]
+        for trail in trails {
+            if let d = ProgressService.shared.completionDate(areaId: areaId, trailId: trail.id) {
+                completionDates[trail.id] = d
+            }
+        }
+        let stage1Task = Task.detached(priority: .utility) {
+            Self.computeCoverageStage1(areaHistory: areaHistory, trails: trails,
+                                       completionDates: completionDates)
+        }
+        let stage1 = await withTaskCancellationHandler {
+            await stage1Task.value
+        } onCancel: {
+            stage1Task.cancel()
+        }
+        guard let stage1,
+              coverageRebuildGate.isCurrent(areaId: areaId, generation: generation),
+              !Task.isCancelled else { return }
+        // History may have changed while the stage ran (a hike stopped or
+        // deleted): applying then would overwrite newer since-completion values.
+        guard let freshHistory = try? await Task.detached(priority: .utility, operation: {
+            try Self.loadAreaHistorySnapshot(store: store, areaId: areaId, areas: areas)
+        }).value,
+              CoverageRebuildFingerprint.make(areaHistory: freshHistory, trails: trails,
+                                              completedTrailIds: preFingerprint.completedTrailIds)
+                  .sameHistory(as: preFingerprint),
+              coverageRebuildGate.isCurrent(areaId: areaId, generation: generation),
+              !Task.isCancelled else { return }
+        await CoverageService.shared.mergeCoverage(areaId: areaId, delta: stage1.aggregate)
+        // mergeCoverage max-merges into BOTH the lifetime and sinceCompletion
+        // buckets; setSinceCompletion then replaces the latter with the
+        // length-based, post-completion values computed in stage 1.
         await CoverageService.shared.setSinceCompletion(
             areaId: areaId,
-            values: sinceCompletionAuthoritative
+            values: stage1.sinceCompletion
         )
-
-        let nowComplete = aggregate.compactMap { (tid, v) in
-            v >= completeThreshold && (completesByTid[tid] ?? false) ? tid : nil
-        }
-        // Diagnostic log for trails this rebuild is marking complete
-        // that weren't already in ProgressService. Captures the same
-        // shape as the live `trailComplete` log so we can tell
-        // "trail X was credited by the union of every hike in this
-        // area, with fraction F and endpoints at distances D1/D2"
-        // — separates legitimate multi-day completions from dense-
-        // network over-crediting in the diag bundle. Only fires for
-        // trails newly added by this rebuild to avoid spamming the
-        // log every cold launch with already-complete trails.
         let priorComplete = Set(ProgressService.shared.completedTrails(in: areaId).keys)
-        ProgressService.shared.bulkMarkComplete(areaId: areaId, trailIds: Set(nowComplete))
-        for tid in nowComplete where !priorComplete.contains(tid) {
-            let frac = aggregate[tid] ?? 0
-            let (startDist, endDist) = trailEndpointDistances(trailId: tid, trails: trails, path: combined)
-            log.notice("trailRetroComplete tid=\(tid, privacy: .public) fraction=\(frac) startDist=\(startDist)m endDist=\(endDist)m unionPathPoints=\(combined.count)")
+        ProgressService.shared.bulkMarkComplete(areaId: areaId, trailIds: Set(stage1.nowComplete))
+        for tid in stage1.nowComplete where !priorComplete.contains(tid) {
+            let frac = stage1.aggregate[tid] ?? 0
+            let d = stage1.endpointDistances[tid] ?? [-1, -1]
+            log.notice("trailRetroComplete tid=\(tid, privacy: .public) fraction=\(frac) startDist=\(d[0])m endDist=\(d[1])m unionPathPoints=\(stage1.combined.count)")
         }
-
-        // Retro-credit the historical hike that tipped each
-        // multi-hike completion. Without this, the History tab's
-        // "newly completed" badge stays at zero for the hike that
-        // actually closed the loop — the trail shows complete on the
-        // map but no past hike claims responsibility.
-        //
-        // Only attempt the newly-completed credit pass for trails
-        // that aren't already in some hike's `completedTrailIds`.
-        // Common case: single-hike completion stored correctly at
-        // stopRecording time, or PR #85's tipping-hike pass already
-        // ran and credited everything that could be.
-        let alreadyCredited = Set(areaHistory.flatMap { $0.completedTrailIds })
-        var pending = Set(nowComplete).subtracting(alreadyCredited)
-
-        var creditedByHikeId: [String: [String]] = [:]
-        if !pending.isEmpty {
-            var running: [GpsPoint] = []
-            for hike in areaHistory {
-                if pending.isEmpty { break }
-                running.append(contentsOf: hike.path)
-                let snapshot = measureCoverage(path: running, trails: trails, bufferMeters: bufferMeters)
-                var toCredit: [String] = []
-                for tid in pending {
-                    if let s = snapshot[tid], s.completesTrail {
-                        toCredit.append(tid)
-                    }
-                }
-                if toCredit.isEmpty { continue }
-                creditedByHikeId[hike.id, default: []].append(contentsOf: toCredit)
-                for t in toCredit { pending.remove(t) }
-            }
+        guard coverageRebuildGate.isCurrent(areaId: areaId, generation: generation),
+              !Task.isCancelled else { return }
+        let stampedCompletions = ProgressService.shared.completedTrails(in: areaId)
+        let stage2Task = Task.detached(priority: .utility) {
+            Self.computeCoverageStage2(areaId: areaId, areaHistory: areaHistory, trails: trails,
+                                       stage1: stage1, completionDates: stampedCompletions)
         }
-
-        // Retro-credit revisits: walk history chronologically per
-        // already-completed trail, maintaining an anchor + post-
-        // anchor union path. Every time the post-anchor union
-        // crosses the completion gate, that hike fired a revisit
-        // event. If it isn't already in the hike's
-        // `revisitedTrailIds` or `completedTrailIds`, schedule a
-        // patch. Same semantics as the live revisit check at
-        // stopRecording time — this pass closes the gap for
-        // historical hikes that pre-date the symmetric-revisit
-        // logic landing.
-        let completionDates = ProgressService.shared.completedTrails(in: areaId)
-        var revisitCreditByHikeId: [String: Set<String>] = [:]
-        let iso = ISO8601DateFormatter()
-        var retroSkippedNoAnchor = 0
-        var retroConsidered = 0
-        for (tid, progressStamp) in completionDates {
-            retroConsidered += 1
-            // Anchor: the earliest hike-credit event for this trail
-            // (initial completion claimed by a saved hike), with a
-            // fallback to the ProgressService completion stamp when
-            // no hike has it credited. The fallback covers two real
-            // cases that the previous code silently skipped:
-            //   (a) The trail was completed under pre-build-13 logic
-            //       which didn't enforce the endpoint gate, so no
-            //       hike's stop credited it in `completedTrailIds`
-            //       even though it sits at fraction >= 0.95 in
-            //       CoverageService.
-            //   (b) The trail was completed via manual toggle and
-            //       no hike has it credited.
-            // In both cases, walk forward from the ProgressService
-            // stamp and look for the first hike whose post-stamp
-            // union path covers the trail to 0.95 + endpoints.
-            var initialAnchor: Date? = nil
-            for hike in areaHistory {
-                if hike.completedTrailIds.contains(tid) {
-                    if initialAnchor == nil || hike.endedAt < initialAnchor! {
-                        initialAnchor = hike.endedAt
-                    }
-                }
-            }
-            if initialAnchor == nil {
-                initialAnchor = iso.date(from: progressStamp)
-            }
-            guard var anchor = initialAnchor else {
-                retroSkippedNoAnchor += 1
-                continue
-            }
-
-            var postAnchor: [GpsPoint] = []
-            for hike in areaHistory where hike.endedAt > anchor {
-                postAnchor.append(contentsOf: hike.path)
-                guard let s = measureCoverage(
-                    path: postAnchor,
-                    trails: trails,
-                    bufferMeters: bufferMeters
-                )[tid], s.completesTrail else {
-                    continue
-                }
-                let alreadyClaimed = hike.completedTrailIds.contains(tid)
-                    || hike.revisitedTrailIds.contains(tid)
-                if !alreadyClaimed {
-                    revisitCreditByHikeId[hike.id, default: []].insert(tid)
-                }
-                anchor = hike.endedAt
-                postAnchor = []
-            }
+        let stage2 = await withTaskCancellationHandler {
+            await stage2Task.value
+        } onCancel: {
+            stage2Task.cancel()
         }
-
-        // Diagnostic summary of the retro-credit pass so the next
-        // diag bundle reveals what the rebuild actually did. Without
-        // this, debugging "why didn't my history heal" is opaque.
-        log.notice("rebuildCoverageFromHistory area=\(areaId, privacy: .public) hikes=\(areaHistory.count) completedTrails=\(retroConsidered) newRevisitCredits=\(revisitCreditByHikeId.values.map(\.count).reduce(0, +)) newCompletionCredits=\(creditedByHikeId.values.map(\.count).reduce(0, +)) skippedNoAnchor=\(retroSkippedNoAnchor)")
-
-        // Per-trail snapshot so a "previously completed going crazy"
-        // bundle reveals, for each currently-complete trail, whether
-        // the all-time union math thinks the trail is genuinely
-        // covered + which hike (or fallback) provides the revisit
-        // anchor. Lets a future investigation answer "did this trail
-        // ever actually get covered, or is the gate firing on
-        // coincidence?" without re-hiking. Bounded by the area's
-        // completed-trail count (typically < 50).
-        //
-        // Two anchors logged per trail:
-        // - `earliestAnchor` — first hike whose stop credited the
-        //   trail as completed. Used by the retro-credit forward-walk
-        //   pass above.
-        // - `latestAnchor` — most recent hike that claims the trail
-        //   in EITHER completedTrailIds OR revisitedTrailIds. Used by
-        //   the live `computeRevisits` gate at every stopRecording.
-        //   This is the one that determines whether *today's* hike
-        //   re-fires a revisit, so it's the more diagnostic of the
-        //   two when a user reports "I didn't even walk that today."
-        //
-        // Also logs the all-time union fraction at three buffer
-        // widths (30m default + 15m + 10m). If a trail reads 1.0 at
-        // 30m but drops sharply at 15m/10m, the gate is firing
-        // because the user's GPS path runs *parallel to* the trail
-        // 15-30m away (dense network coincidence), not on it. If
-        // fraction stays high at 10m, the GPS path is genuinely on
-        // top of the trail's polyline — the user walked it (perhaps
-        // not knowing the trail's name) or two OSM ways share
-        // geometry.
-        let cov15 = measureCoverage(path: combined, trails: trails, bufferMeters: 15.0)
-        let cov10 = measureCoverage(path: combined, trails: trails, bufferMeters: 10.0)
-        // Coverage measured against the LATEST hike's path alone (not
-        // the all-time union). Lets us tell whether the most recent
-        // hike's GPS path *by itself* covered each trail — vs the
-        // union math crediting it via cumulative post-anchor history.
-        // If `latestFrac10` for a trail is high → the latest hike
-        // physically traversed the trail. If low → the latest hike
-        // didn't, but cumulative history did, which is how older-
-        // anchor / multi-hike-cumulative revisit credits surface.
-        // `mostRecentHike` = chronologically newest hike in this area
-        // (by startedAt), which differs from `latestAnchor` below: the
-        // anchor only counts hikes that *claim* the trail, while this
-        // is just "the last hike you logged here." For the user's
-        // open question — "did today's hike's path alone cover that
-        // trail?" — this is the path we want.
-        let mostRecentHike = areaHistory.max(by: { $0.startedAt < $1.startedAt })
-        let mostRecentHikePath = mostRecentHike?.path ?? []
-        let mostRecentHikeId = mostRecentHike?.id ?? "none"
-        let latestCov30 = measureCoverage(path: mostRecentHikePath, trails: trails, bufferMeters: 30.0)
-        let latestCov15 = measureCoverage(path: mostRecentHikePath, trails: trails, bufferMeters: 15.0)
-        let latestCov10 = measureCoverage(path: mostRecentHikePath, trails: trails, bufferMeters: 10.0)
-        // Per-hike 10m coverage precomputed once per past hike so the
-        // trailHikeContribution log below is O(hikes × completedTrails)
-        // lookups, not O(hikes × completedTrails) measureCoverage calls.
-        let sortedHikes = areaHistory.sorted { $0.startedAt < $1.startedAt }
-        let perHikeCov10: [(SavedRecording, [String: CoverageScore])] = sortedHikes.map {
-            ($0, measureCoverage(path: $0.path, trails: trails, bufferMeters: 10.0))
-        }
-        for (tid, progressStamp) in completionDates {
-            let score = cov[tid]
-            let frac30 = score?.fraction ?? -1
-            let frac15 = cov15[tid]?.fraction ?? -1
-            let frac10 = cov10[tid]?.fraction ?? -1
-            let latestFrac30 = latestCov30[tid]?.fraction ?? -1
-            let latestFrac15 = latestCov15[tid]?.fraction ?? -1
-            let latestFrac10 = latestCov10[tid]?.fraction ?? -1
-            let endpointsHit = score?.endpointsVisited ?? false
-            let (startDist, endDist) = trailEndpointDistances(trailId: tid, trails: trails, path: combined)
-
-            // Earliest anchor — first hike to credit the trail
-            // complete. Matches the retro-credit pass's anchor
-            // selection.
-            var earliestHikeId = "none"
-            var earliestAt: TimeInterval = -1
-            for hike in areaHistory where hike.completedTrailIds.contains(tid) {
-                if earliestAt < 0 || hike.endedAt.timeIntervalSince1970 < earliestAt {
-                    earliestHikeId = hike.id
-                    earliestAt = hike.endedAt.timeIntervalSince1970
-                }
-            }
-            let earliestSource: String
-            if earliestAt < 0 {
-                earliestSource = "progressFallback"
-                earliestAt = iso.date(from: progressStamp)?.timeIntervalSince1970 ?? -1
-            } else {
-                earliestSource = "hike"
-            }
-
-            // Latest anchor — same logic as `latestCompletionAnchor`
-            // (the static helper used by computeRevisits). Picks the
-            // MOST RECENT hike whose completedTrailIds OR
-            // revisitedTrailIds contains the trail.
-            var latestHikeId = "none"
-            var latestAt: TimeInterval = -1
-            for hike in areaHistory where hike.completedTrailIds.contains(tid)
-                || hike.revisitedTrailIds.contains(tid)
-            {
-                if latestAt < 0 || hike.endedAt.timeIntervalSince1970 > latestAt {
-                    latestHikeId = hike.id
-                    latestAt = hike.endedAt.timeIntervalSince1970
-                }
-            }
-            let latestSource: String
-            if latestAt < 0 {
-                latestSource = "progressFallback"
-                latestAt = iso.date(from: progressStamp)?.timeIntervalSince1970 ?? -1
-            } else {
-                latestSource = "hike"
-            }
-
-            log.notice("trailCompletionState tid=\(tid, privacy: .public) frac30=\(frac30) frac15=\(frac15) frac10=\(frac10) latestHikeFrac30=\(latestFrac30) latestHikeFrac15=\(latestFrac15) latestHikeFrac10=\(latestFrac10) startDist=\(startDist)m endDist=\(endDist)m endpointsHit=\(endpointsHit) mostRecentHikeId=\(mostRecentHikeId, privacy: .public) earliestAnchor=\(earliestSource, privacy: .public)/\(earliestHikeId, privacy: .public)@\(earliestAt) latestAnchor=\(latestSource, privacy: .public)/\(latestHikeId, privacy: .public)@\(latestAt)")
-
-            // Per-hike contribution at the 10m buffer. Lets us tell
-            // whether the all-time union coverage came from one or
-            // two hikes that genuinely walked the trail, or from
-            // many hikes each accidentally contributing a few percent
-            // via parallel walking / OSM polyline overlap. One log
-            // line per (trail, hike) pair, ordered chronologically.
-            for (hike, hikeCov) in perHikeCov10 {
-                let perHikeFrac = hikeCov[tid]?.fraction ?? -1
-                log.notice("trailHikeContribution tid=\(tid, privacy: .public) hikeId=\(hike.id, privacy: .public) startedAt=\(hike.startedAt.timeIntervalSince1970) frac10=\(perHikeFrac)")
-            }
-        }
-
-        // Retro-suppress wrongly-credited revisits. Walks history
-        // chronologically and applies the same tipping check used by
-        // the live computeRevisits gate (PR #104): for each hike's
-        // revisitedTrailIds, suppress trails whose cumulative
-        // post-anchor union WITHOUT this hike was already past the
-        // gate. Cleans up false revisit credits accumulated under
-        // pre-tipping logic — the "today's hike got credit for trails
-        // I didn't walk today" symptom. Forward propagation: each
-        // hike's anchor is computed against the cleaned simulated
-        // history, so suppressing hike B's wrong credit correctly
-        // moves the anchor back for hike C's evaluation. Idempotent.
-        var suppressByHikeId: [String: Set<String>] = [:]
-        var simulated: [SavedRecording] = []
-        // uniquingKeysWith, NOT uniqueKeysWithValues — the latter traps on a
-        // duplicate key. Trail ids are canonicalized on load (a trailing
-        // "-<digits>" is stripped), so two distinct ids can collapse to the same
-        // canonical id, and areas without published geom build ids from slugged
-        // OSM names on device. A trap here would fire every time the user
-        // reopened that area, with no way out but deleting the app. The
-        // publisher already guards this data-side; this is the app-side half.
-        let trailsById = Dictionary(trails.map { ($0.id, $0) },
-                                    uniquingKeysWith: { first, _ in first })
-        for hike in areaHistory.sorted(by: { $0.startedAt < $1.startedAt }) {
-            // Fold in any credits this rebuild just added so the
-            // simulated history reflects the post-rebuild state, not
-            // the pre-rebuild one.
-            var hikeCompleted = Set(hike.completedTrailIds)
-            if let extras = creditedByHikeId[hike.id] { hikeCompleted.formUnion(extras) }
-            var hikeRevisited = Set(hike.revisitedTrailIds)
-            if let extras = revisitCreditByHikeId[hike.id] { hikeRevisited.formUnion(extras) }
-
-            var keptRevisited: Set<String> = []
-            var suppressedHere: Set<String> = []
-            for tid in hikeRevisited {
-                guard let trail = trailsById[tid] else {
-                    keptRevisited.insert(tid)
-                    continue
-                }
-                var anchorDate: Date = .distantPast
-                for prior in simulated where prior.completedTrailIds.contains(tid)
-                    || prior.revisitedTrailIds.contains(tid)
-                {
-                    if prior.endedAt > anchorDate { anchorDate = prior.endedAt }
-                }
-                var postAnchorWithoutH: [GpsPoint] = []
-                for prior in simulated where prior.startedAt > anchorDate {
-                    postAnchorWithoutH.append(contentsOf: prior.path)
-                }
-                let withoutScore = measureCoverage(
-                    path: postAnchorWithoutH,
-                    trails: [trail],
-                    bufferMeters: bufferMeters
-                )[tid]
-                let alreadyEligible: Bool = withoutScore.map { $0.completesTrail } ?? false
-                // Symmetric check: does post-anchor WITH this hike's
-                // path actually cross the gate? If not, this hike
-                // didn't earn the credit under tipping semantics —
-                // the only reason it has the credit at all is because
-                // yesterday's pre-PR-#104 stopRecording used a looser
-                // anchor (anchor walked all the way back to an
-                // earlier hike that hadn't itself credited the trail,
-                // making post-anchor huge). Cleanup needs to apply
-                // the FULL tipping check, not just "was it already
-                // eligible." Otherwise hikes whose contribution
-                // doesn't push cumulative past the gate keep wrong
-                // credits.
-                var postAnchorWithH = postAnchorWithoutH
-                postAnchorWithH.append(contentsOf: hike.path)
-                let withScore = measureCoverage(
-                    path: postAnchorWithH,
-                    trails: [trail],
-                    bufferMeters: bufferMeters
-                )[tid]
-                let crossesWithH: Bool = withScore.map { $0.completesTrail } ?? false
-                if alreadyEligible || !crossesWithH {
-                    suppressedHere.insert(tid)
-                    let reason = alreadyEligible ? "alreadyTippedBeforeHike" : "doesNotTipWithHike"
-                    let withoutFrac = withoutScore?.fraction ?? -1
-                    let withFrac = withScore?.fraction ?? -1
-                    log.notice("revisitSuppressed hikeId=\(hike.id, privacy: .public) tid=\(tid, privacy: .public) reason=\(reason, privacy: .public) fracWithoutHike=\(withoutFrac) fracWithHike=\(withFrac)")
-                } else {
-                    keptRevisited.insert(tid)
-                }
-            }
-            if !suppressedHere.isEmpty {
-                suppressByHikeId[hike.id] = suppressedHere
-            }
-            simulated.append(SavedRecording(
-                id: hike.id,
-                areaId: hike.areaId,
-                startedAt: hike.startedAt,
-                endedAt: hike.endedAt,
-                distanceMi: hike.distanceMi,
-                durationSeconds: hike.durationSeconds,
-                completedTrailIds: Array(hikeCompleted),
-                path: hike.path,
-                trailId: hike.trailId,
-                revisitedTrailIds: Array(keptRevisited)
-            ))
-        }
-        let totalSuppressed = suppressByHikeId.values.map(\.count).reduce(0, +)
-        if totalSuppressed > 0 {
-            log.notice("revisitCleanup area=\(areaId, privacy: .public) suppressed=\(totalSuppressed) hikesAffected=\(suppressByHikeId.count)")
-        }
-
-        // Also run when any of this area's records has an overlap between its
-        // completed and revisited arrays — a trail can't be both, and such a
-        // record needs healing even if this pass produced no new credits.
-        let anyOverlap = areaHistory.contains {
-            !Set($0.revisitedTrailIds).isDisjoint(with: $0.completedTrailIds)
-        }
+        guard let stage2,
+              coverageRebuildGate.isCurrent(areaId: areaId, generation: generation),
+              !Task.isCancelled else { return }
+        let creditedByHikeId = stage2.creditedByHikeId
+        let revisitCreditByHikeId = stage2.revisitCreditByHikeId
+        let suppressByHikeId = stage2.suppressByHikeId
+        let anyOverlap = stage2.anyOverlap
+        // The run is complete from the fingerprint's point of view whichever
+        // way the persist step below exits.
+        let postFingerprint = CoverageRebuildFingerprint.make(
+            areaHistory: areaHistory,
+            trails: trails,
+            completedTrailIds: Set(ProgressService.shared.completedTrails(in: areaId).keys)
+        )
+        coverageRebuildGate.complete(areaId: areaId, generation: generation, fingerprint: postFingerprint)
         if creditedByHikeId.isEmpty, revisitCreditByHikeId.isEmpty,
            suppressByHikeId.isEmpty, !anyOverlap { return }
 
@@ -2220,5 +1850,469 @@ final class RecordingService {
         guard let rec = activeRecording,
               let data = try? JSONEncoder().encode(rec) else { return }
         userDefaults.set(data, forKey: persistKey)
+    }
+}
+
+
+// MARK: - Coverage rebuild (off-main computation)
+
+extension RecordingService {
+    /// Loads the history and projects it to one area (walks become per-area records, sorted oldest first).
+    nonisolated static func loadAreaHistorySnapshot(store: RecordingHistoryStore, areaId: String, areas: Set<String>) throws -> [SavedRecording] {
+        projectAreaHistory(try store.load(), areaId: areaId, areas: areas)
+    }
+
+    nonisolated static func projectAreaHistory(_ fullHistory: [SavedRecording], areaId: String, areas: Set<String>) -> [SavedRecording] {
+        fullHistory
+            .filter { !$0.touchedAreaIds.isDisjoint(with: areas) }
+            .map { hike -> SavedRecording in
+                guard hike.isWalk else { return hike }
+                return SavedRecording(
+                    id: hike.id,
+                    areaId: areaId,
+                    startedAt: hike.startedAt,
+                    endedAt: hike.endedAt,
+                    distanceMi: hike.distanceMi,
+                    durationSeconds: hike.durationSeconds,
+                    completedTrailIds: hike.completedTrailIds(in: areaId),
+                    path: hike.path,
+                    trailId: nil,
+                    revisitedTrailIds: hike.revisitedTrailIds(in: areaId)
+                )
+            }
+            .sorted { $0.startedAt < $1.startedAt }   // oldest first, for the credit pass
+    }
+
+    /// Pure, main-actor-free first half of the coverage rebuild: union coverage,
+    /// the length-based since-completion values, and the newly complete trails.
+    /// Returns nil when the union covers nothing or the task was cancelled.
+    nonisolated static func computeCoverageStage1(
+        areaHistory: [SavedRecording],
+        trails: [Trail],
+        completionDates: [String: Date]
+    ) -> CoverageRebuildStage1? {
+        var combined: [GpsPoint] = []
+        for hike in areaHistory { combined.append(contentsOf: hike.path) }
+        let cov = measureCoverage(path: combined, trails: trails, bufferMeters: bufferMeters)
+        if Task.isCancelled { return nil }
+        guard !cov.isEmpty else { return nil }
+        var aggregate: [String: Double] = [:]
+        var completesByTid: [String: Bool] = [:]
+        for (tid, score) in cov {
+            aggregate[tid] = score.fraction
+            if score.completesTrail { completesByTid[tid] = true }
+        }
+        let lifetimeLengthCov = measureCoverageByLength(
+            path: combined,
+            trails: trails,
+            bufferMeters: sinceCompletionBufferMeters
+        )
+        if Task.isCancelled { return nil }
+        var sinceCompletionAuthoritative: [String: Double] = [:]
+        for trail in trails {
+            if Task.isCancelled { return nil }
+            let tid = trail.id
+            let completionDate = completionDates[tid]
+            guard let completionDate else {
+                let value = lifetimeLengthCov[tid] ?? 0
+                sinceCompletionAuthoritative[tid] = value
+                log.notice("sinceCompletionComputed tid=\(tid, privacy: .public) completionDate=nil postCompletionHikes=\(areaHistory.count) value=\(value)")
+                continue
+            }
+            let postCompletionHikes = areaHistory.filter { $0.startedAt > completionDate }
+            if postCompletionHikes.isEmpty {
+                sinceCompletionAuthoritative[tid] = 0
+                log.notice("sinceCompletionComputed tid=\(tid, privacy: .public) completionDate=\(completionDate.timeIntervalSince1970) postCompletionHikes=0 value=0")
+                continue
+            }
+            let postPath = postCompletionHikes.flatMap(\.path)
+            let perTrailCov = measureCoverageByLength(
+                path: postPath,
+                trails: [trail],
+                bufferMeters: sinceCompletionBufferMeters
+            )
+            let value = perTrailCov[tid] ?? 0
+            sinceCompletionAuthoritative[tid] = value
+            log.notice("sinceCompletionComputed tid=\(tid, privacy: .public) completionDate=\(completionDate.timeIntervalSince1970) postCompletionHikes=\(postCompletionHikes.count) value=\(value)")
+        }
+        let nowComplete = aggregate.compactMap { (tid, v) in
+            v >= completeThreshold && (completesByTid[tid] ?? false) ? tid : nil
+        }
+        var endpointDistances: [String: [Double]] = [:]
+        for tid in nowComplete {
+            let (startDist, endDist) = trailEndpointDistances(trailId: tid, trails: trails, path: combined)
+            endpointDistances[tid] = [startDist, endDist]
+        }
+        if Task.isCancelled { return nil }
+        return CoverageRebuildStage1(
+            cov: cov,
+            aggregate: aggregate,
+            sinceCompletion: sinceCompletionAuthoritative,
+            nowComplete: nowComplete,
+            combined: combined,
+            endpointDistances: endpointDistances
+        )
+    }
+
+    /// Pure second half: retro completion credits, retro revisit credits,
+    /// diagnostics and revisit suppression. `completionDates` is the
+    /// ProgressService stamp map AFTER the newly complete trails were marked.
+    /// Returns nil when cancelled.
+    nonisolated static func computeCoverageStage2(
+        areaId: String,
+        areaHistory: [SavedRecording],
+        trails: [Trail],
+        stage1: CoverageRebuildStage1,
+        completionDates: [String: String]
+    ) -> CoverageRebuildStage2? {
+        let cov = stage1.cov
+        let combined = stage1.combined
+        let nowComplete = stage1.nowComplete
+        let alreadyCredited = Set(areaHistory.flatMap { $0.completedTrailIds })
+        var pending = Set(nowComplete).subtracting(alreadyCredited)
+
+        var creditedByHikeId: [String: [String]] = [:]
+        if !pending.isEmpty {
+            var running: [GpsPoint] = []
+            for hike in areaHistory {
+                if pending.isEmpty { break }
+                running.append(contentsOf: hike.path)
+                let snapshot = measureCoverage(path: running, trails: trails, bufferMeters: bufferMeters)
+                var toCredit: [String] = []
+                for tid in pending {
+                    if let s = snapshot[tid], s.completesTrail {
+                        toCredit.append(tid)
+                    }
+                }
+                if toCredit.isEmpty { continue }
+                creditedByHikeId[hike.id, default: []].append(contentsOf: toCredit)
+                for t in toCredit { pending.remove(t) }
+            }
+        }
+
+        // Retro-credit revisits: walk history chronologically per
+        // already-completed trail, maintaining an anchor + post-
+        // anchor union path. Every time the post-anchor union
+        // crosses the completion gate, that hike fired a revisit
+        // event. If it isn't already in the hike's
+        // `revisitedTrailIds` or `completedTrailIds`, schedule a
+        // patch. Same semantics as the live revisit check at
+        // stopRecording time — this pass closes the gap for
+        // historical hikes that pre-date the symmetric-revisit
+        // logic landing.
+        var revisitCreditByHikeId: [String: Set<String>] = [:]
+        let iso = ISO8601DateFormatter()
+        var retroSkippedNoAnchor = 0
+        var retroConsidered = 0
+        for (tid, progressStamp) in completionDates {
+            if Task.isCancelled { return nil }
+            retroConsidered += 1
+            // Anchor: the earliest hike-credit event for this trail
+            // (initial completion claimed by a saved hike), with a
+            // fallback to the ProgressService completion stamp when
+            // no hike has it credited. The fallback covers two real
+            // cases that the previous code silently skipped:
+            //   (a) The trail was completed under pre-build-13 logic
+            //       which didn't enforce the endpoint gate, so no
+            //       hike's stop credited it in `completedTrailIds`
+            //       even though it sits at fraction >= 0.95 in
+            //       CoverageService.
+            //   (b) The trail was completed via manual toggle and
+            //       no hike has it credited.
+            // In both cases, walk forward from the ProgressService
+            // stamp and look for the first hike whose post-stamp
+            // union path covers the trail to 0.95 + endpoints.
+            var initialAnchor: Date? = nil
+            for hike in areaHistory {
+                if hike.completedTrailIds.contains(tid) {
+                    if initialAnchor == nil || hike.endedAt < initialAnchor! {
+                        initialAnchor = hike.endedAt
+                    }
+                }
+            }
+            if initialAnchor == nil {
+                initialAnchor = iso.date(from: progressStamp)
+            }
+            guard var anchor = initialAnchor else {
+                retroSkippedNoAnchor += 1
+                continue
+            }
+
+            // One grid per anchor window, extended hike by hike, and only this
+            // trail measured (coverage is per trail; for duplicate ids the last
+            // trail wins, as in a whole-set measurement). Same result as
+            // re-measuring the whole growing path against every trail.
+            guard let revisitTrail = trails.last(where: { $0.id == tid }) else { continue }
+            var postAnchorGrid = SpatialGrid()
+            var postAnchorCount = 0
+            for hike in areaHistory where hike.endedAt > anchor {
+                for p in hike.path { postAnchorGrid.insert(p) }
+                postAnchorCount += hike.path.count
+                guard postAnchorCount >= 3, let s = measureCoverage(
+                    grid: postAnchorGrid,
+                    trails: [revisitTrail],
+                    bufferMeters: bufferMeters
+                )[tid], s.completesTrail else {
+                    continue
+                }
+                let alreadyClaimed = hike.completedTrailIds.contains(tid)
+                    || hike.revisitedTrailIds.contains(tid)
+                if !alreadyClaimed {
+                    revisitCreditByHikeId[hike.id, default: []].insert(tid)
+                }
+                anchor = hike.endedAt
+                postAnchorGrid = SpatialGrid()
+                postAnchorCount = 0
+            }
+        }
+
+        // Diagnostic summary of the retro-credit pass so the next
+        // diag bundle reveals what the rebuild actually did. Without
+        // this, debugging "why didn't my history heal" is opaque.
+        log.notice("rebuildCoverageFromHistory area=\(areaId, privacy: .public) hikes=\(areaHistory.count) completedTrails=\(retroConsidered) newRevisitCredits=\(revisitCreditByHikeId.values.map(\.count).reduce(0, +)) newCompletionCredits=\(creditedByHikeId.values.map(\.count).reduce(0, +)) skippedNoAnchor=\(retroSkippedNoAnchor)")
+
+        // Per-trail snapshot so a "previously completed going crazy"
+        // bundle reveals, for each currently-complete trail, whether
+        // the all-time union math thinks the trail is genuinely
+        // covered + which hike (or fallback) provides the revisit
+        // anchor. Lets a future investigation answer "did this trail
+        // ever actually get covered, or is the gate firing on
+        // coincidence?" without re-hiking. Bounded by the area's
+        // completed-trail count (typically < 50).
+        //
+        // Two anchors logged per trail:
+        // - `earliestAnchor` — first hike whose stop credited the
+        //   trail as completed. Used by the retro-credit forward-walk
+        //   pass above.
+        // - `latestAnchor` — most recent hike that claims the trail
+        //   in EITHER completedTrailIds OR revisitedTrailIds. Used by
+        //   the live `computeRevisits` gate at every stopRecording.
+        //   This is the one that determines whether *today's* hike
+        //   re-fires a revisit, so it's the more diagnostic of the
+        //   two when a user reports "I didn't even walk that today."
+        //
+        // Also logs the all-time union fraction at three buffer
+        // widths (30m default + 15m + 10m). If a trail reads 1.0 at
+        // 30m but drops sharply at 15m/10m, the gate is firing
+        // because the user's GPS path runs *parallel to* the trail
+        // 15-30m away (dense network coincidence), not on it. If
+        // fraction stays high at 10m, the GPS path is genuinely on
+        // top of the trail's polyline — the user walked it (perhaps
+        // not knowing the trail's name) or two OSM ways share
+        // geometry.
+        let cov15 = measureCoverage(path: combined, trails: trails, bufferMeters: 15.0)
+        let cov10 = measureCoverage(path: combined, trails: trails, bufferMeters: 10.0)
+        // Coverage measured against the LATEST hike's path alone (not
+        // the all-time union). Lets us tell whether the most recent
+        // hike's GPS path *by itself* covered each trail — vs the
+        // union math crediting it via cumulative post-anchor history.
+        // If `latestFrac10` for a trail is high → the latest hike
+        // physically traversed the trail. If low → the latest hike
+        // didn't, but cumulative history did, which is how older-
+        // anchor / multi-hike-cumulative revisit credits surface.
+        // `mostRecentHike` = chronologically newest hike in this area
+        // (by startedAt), which differs from `latestAnchor` below: the
+        // anchor only counts hikes that *claim* the trail, while this
+        // is just "the last hike you logged here." For the user's
+        // open question — "did today's hike's path alone cover that
+        // trail?" — this is the path we want.
+        let mostRecentHike = areaHistory.max(by: { $0.startedAt < $1.startedAt })
+        let mostRecentHikePath = mostRecentHike?.path ?? []
+        let mostRecentHikeId = mostRecentHike?.id ?? "none"
+        let latestCov30 = measureCoverage(path: mostRecentHikePath, trails: trails, bufferMeters: 30.0)
+        let latestCov15 = measureCoverage(path: mostRecentHikePath, trails: trails, bufferMeters: 15.0)
+        let latestCov10 = measureCoverage(path: mostRecentHikePath, trails: trails, bufferMeters: 10.0)
+        // Per-hike 10m coverage precomputed once per past hike so the
+        // trailHikeContribution log below is O(hikes × completedTrails)
+        // lookups, not O(hikes × completedTrails) measureCoverage calls.
+        let sortedHikes = areaHistory.sorted { $0.startedAt < $1.startedAt }
+        let perHikeCov10: [(SavedRecording, [String: CoverageScore])] = sortedHikes.map {
+            ($0, measureCoverage(path: $0.path, trails: trails, bufferMeters: 10.0))
+        }
+        for (tid, progressStamp) in completionDates {
+            if Task.isCancelled { return nil }
+            let score = cov[tid]
+            let frac30 = score?.fraction ?? -1
+            let frac15 = cov15[tid]?.fraction ?? -1
+            let frac10 = cov10[tid]?.fraction ?? -1
+            let latestFrac30 = latestCov30[tid]?.fraction ?? -1
+            let latestFrac15 = latestCov15[tid]?.fraction ?? -1
+            let latestFrac10 = latestCov10[tid]?.fraction ?? -1
+            let endpointsHit = score?.endpointsVisited ?? false
+            let (startDist, endDist) = trailEndpointDistances(trailId: tid, trails: trails, path: combined)
+
+            // Earliest anchor — first hike to credit the trail
+            // complete. Matches the retro-credit pass's anchor
+            // selection.
+            var earliestHikeId = "none"
+            var earliestAt: TimeInterval = -1
+            for hike in areaHistory where hike.completedTrailIds.contains(tid) {
+                if earliestAt < 0 || hike.endedAt.timeIntervalSince1970 < earliestAt {
+                    earliestHikeId = hike.id
+                    earliestAt = hike.endedAt.timeIntervalSince1970
+                }
+            }
+            let earliestSource: String
+            if earliestAt < 0 {
+                earliestSource = "progressFallback"
+                earliestAt = iso.date(from: progressStamp)?.timeIntervalSince1970 ?? -1
+            } else {
+                earliestSource = "hike"
+            }
+
+            // Latest anchor — same logic as `latestCompletionAnchor`
+            // (the static helper used by computeRevisits). Picks the
+            // MOST RECENT hike whose completedTrailIds OR
+            // revisitedTrailIds contains the trail.
+            var latestHikeId = "none"
+            var latestAt: TimeInterval = -1
+            for hike in areaHistory where hike.completedTrailIds.contains(tid)
+                || hike.revisitedTrailIds.contains(tid)
+            {
+                if latestAt < 0 || hike.endedAt.timeIntervalSince1970 > latestAt {
+                    latestHikeId = hike.id
+                    latestAt = hike.endedAt.timeIntervalSince1970
+                }
+            }
+            let latestSource: String
+            if latestAt < 0 {
+                latestSource = "progressFallback"
+                latestAt = iso.date(from: progressStamp)?.timeIntervalSince1970 ?? -1
+            } else {
+                latestSource = "hike"
+            }
+
+            log.notice("trailCompletionState tid=\(tid, privacy: .public) frac30=\(frac30) frac15=\(frac15) frac10=\(frac10) latestHikeFrac30=\(latestFrac30) latestHikeFrac15=\(latestFrac15) latestHikeFrac10=\(latestFrac10) startDist=\(startDist)m endDist=\(endDist)m endpointsHit=\(endpointsHit) mostRecentHikeId=\(mostRecentHikeId, privacy: .public) earliestAnchor=\(earliestSource, privacy: .public)/\(earliestHikeId, privacy: .public)@\(earliestAt) latestAnchor=\(latestSource, privacy: .public)/\(latestHikeId, privacy: .public)@\(latestAt)")
+
+            // Per-hike contribution at the 10m buffer. Lets us tell
+            // whether the all-time union coverage came from one or
+            // two hikes that genuinely walked the trail, or from
+            // many hikes each accidentally contributing a few percent
+            // via parallel walking / OSM polyline overlap. One log
+            // line per (trail, hike) pair, ordered chronologically.
+            for (hike, hikeCov) in perHikeCov10 {
+                let perHikeFrac = hikeCov[tid]?.fraction ?? -1
+                log.notice("trailHikeContribution tid=\(tid, privacy: .public) hikeId=\(hike.id, privacy: .public) startedAt=\(hike.startedAt.timeIntervalSince1970) frac10=\(perHikeFrac)")
+            }
+        }
+
+        // Retro-suppress wrongly-credited revisits. Walks history
+        // chronologically and applies the same tipping check used by
+        // the live computeRevisits gate (PR #104): for each hike's
+        // revisitedTrailIds, suppress trails whose cumulative
+        // post-anchor union WITHOUT this hike was already past the
+        // gate. Cleans up false revisit credits accumulated under
+        // pre-tipping logic — the "today's hike got credit for trails
+        // I didn't walk today" symptom. Forward propagation: each
+        // hike's anchor is computed against the cleaned simulated
+        // history, so suppressing hike B's wrong credit correctly
+        // moves the anchor back for hike C's evaluation. Idempotent.
+        var suppressByHikeId: [String: Set<String>] = [:]
+        var simulated: [SavedRecording] = []
+        // uniquingKeysWith, NOT uniqueKeysWithValues — the latter traps on a
+        // duplicate key. Trail ids are canonicalized on load (a trailing
+        // "-<digits>" is stripped), so two distinct ids can collapse to the same
+        // canonical id, and areas without published geom build ids from slugged
+        // OSM names on device. A trap here would fire every time the user
+        // reopened that area, with no way out but deleting the app. The
+        // publisher already guards this data-side; this is the app-side half.
+        let trailsById = Dictionary(trails.map { ($0.id, $0) },
+                                    uniquingKeysWith: { first, _ in first })
+        for hike in areaHistory.sorted(by: { $0.startedAt < $1.startedAt }) {
+            if Task.isCancelled { return nil }
+            // Fold in any credits this rebuild just added so the
+            // simulated history reflects the post-rebuild state, not
+            // the pre-rebuild one.
+            var hikeCompleted = Set(hike.completedTrailIds)
+            if let extras = creditedByHikeId[hike.id] { hikeCompleted.formUnion(extras) }
+            var hikeRevisited = Set(hike.revisitedTrailIds)
+            if let extras = revisitCreditByHikeId[hike.id] { hikeRevisited.formUnion(extras) }
+
+            var keptRevisited: Set<String> = []
+            var suppressedHere: Set<String> = []
+            for tid in hikeRevisited {
+                guard let trail = trailsById[tid] else {
+                    keptRevisited.insert(tid)
+                    continue
+                }
+                var anchorDate: Date = .distantPast
+                for prior in simulated where prior.completedTrailIds.contains(tid)
+                    || prior.revisitedTrailIds.contains(tid)
+                {
+                    if prior.endedAt > anchorDate { anchorDate = prior.endedAt }
+                }
+                var postAnchorWithoutH: [GpsPoint] = []
+                for prior in simulated where prior.startedAt > anchorDate {
+                    postAnchorWithoutH.append(contentsOf: prior.path)
+                }
+                let withoutScore = measureCoverage(
+                    path: postAnchorWithoutH,
+                    trails: [trail],
+                    bufferMeters: bufferMeters
+                )[tid]
+                let alreadyEligible: Bool = withoutScore.map { $0.completesTrail } ?? false
+                // Symmetric check: does post-anchor WITH this hike's
+                // path actually cross the gate? If not, this hike
+                // didn't earn the credit under tipping semantics —
+                // the only reason it has the credit at all is because
+                // yesterday's pre-PR-#104 stopRecording used a looser
+                // anchor (anchor walked all the way back to an
+                // earlier hike that hadn't itself credited the trail,
+                // making post-anchor huge). Cleanup needs to apply
+                // the FULL tipping check, not just "was it already
+                // eligible." Otherwise hikes whose contribution
+                // doesn't push cumulative past the gate keep wrong
+                // credits.
+                var postAnchorWithH = postAnchorWithoutH
+                postAnchorWithH.append(contentsOf: hike.path)
+                let withScore = measureCoverage(
+                    path: postAnchorWithH,
+                    trails: [trail],
+                    bufferMeters: bufferMeters
+                )[tid]
+                let crossesWithH: Bool = withScore.map { $0.completesTrail } ?? false
+                if alreadyEligible || !crossesWithH {
+                    suppressedHere.insert(tid)
+                    let reason = alreadyEligible ? "alreadyTippedBeforeHike" : "doesNotTipWithHike"
+                    let withoutFrac = withoutScore?.fraction ?? -1
+                    let withFrac = withScore?.fraction ?? -1
+                    log.notice("revisitSuppressed hikeId=\(hike.id, privacy: .public) tid=\(tid, privacy: .public) reason=\(reason, privacy: .public) fracWithoutHike=\(withoutFrac) fracWithHike=\(withFrac)")
+                } else {
+                    keptRevisited.insert(tid)
+                }
+            }
+            if !suppressedHere.isEmpty {
+                suppressByHikeId[hike.id] = suppressedHere
+            }
+            simulated.append(SavedRecording(
+                id: hike.id,
+                areaId: hike.areaId,
+                startedAt: hike.startedAt,
+                endedAt: hike.endedAt,
+                distanceMi: hike.distanceMi,
+                durationSeconds: hike.durationSeconds,
+                completedTrailIds: Array(hikeCompleted),
+                path: hike.path,
+                trailId: hike.trailId,
+                revisitedTrailIds: Array(keptRevisited)
+            ))
+        }
+        let totalSuppressed = suppressByHikeId.values.map(\.count).reduce(0, +)
+        if totalSuppressed > 0 {
+            log.notice("revisitCleanup area=\(areaId, privacy: .public) suppressed=\(totalSuppressed) hikesAffected=\(suppressByHikeId.count)")
+        }
+
+        // Also run when any of this area's records has an overlap between its
+        // completed and revisited arrays — a trail can't be both, and such a
+        // record needs healing even if this pass produced no new credits.
+        let anyOverlap = areaHistory.contains {
+            !Set($0.revisitedTrailIds).isDisjoint(with: $0.completedTrailIds)
+        }
+        return CoverageRebuildStage2(
+            creditedByHikeId: creditedByHikeId,
+            revisitCreditByHikeId: revisitCreditByHikeId,
+            suppressByHikeId: suppressByHikeId,
+            anyOverlap: anyOverlap
+        )
     }
 }

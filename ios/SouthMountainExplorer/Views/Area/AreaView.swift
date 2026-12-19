@@ -51,6 +51,7 @@ struct AreaView: View {
     @State private var loadError: String? = nil
     /// Bumped by the failure screen's Try Again button to re-run the load task.
     @State private var loadAttempt = 0
+    @State private var coverageRebuildTask: Task<Void, Never>?
 
     /// Whether the load failed for lack of a connection, so the failure screen
     /// can say so plainly instead of echoing a system string.
@@ -1570,8 +1571,17 @@ struct AreaView: View {
         let stillValid = Set(area?.trails.map(\.id) ?? [])
         let completed = Set(local.flatMap { $0.completedTrailIds(in: areaId) }).intersection(stillValid)
         progress.bulkMarkComplete(areaId: areaId, trailIds: completed)
+        // The replay is heavy for large histories (seconds), so it runs in the
+        // background and never gates the celebration / deep-link steps that
+        // follow. Progress fills in when it lands; the header shows a spinner
+        // meanwhile. A new load cancels the previous run; leaving the area lets it
+        // finish, since its results are keyed by area id and idempotent.
         if let trails = area?.trails {
-            await recording.rebuildCoverageFromHistory(areaId: areaId, trails: trails)
+            coverageRebuildTask?.cancel()
+            let id = areaId
+            coverageRebuildTask = Task {
+                await recording.rebuildCoverageFromHistory(areaId: id, trails: trails)
+            }
         }
     }
 
@@ -2117,13 +2127,23 @@ struct AreaView: View {
             } else {
                 // Full line if it fits, else the line without the completion
                 // count, so a number is never cut mid-way with an ellipsis.
-                ViewThatFits(in: .horizontal) {
-                    ForEach([false, true], id: \.self) { short in
-                        Text(areaSummaryLine(area: area, completed: completed, short: short))
-                            .font(.subheadline)
-                            .foregroundStyle(areaComplete ? .green : .secondary)
-                            .lineLimit(1)
-                            .fixedSize(horizontal: true, vertical: false)
+                // The spinner is fixed size, so the text picks its short form
+                // from the width left beside it.
+                HStack(spacing: 6) {
+                    ViewThatFits(in: .horizontal) {
+                        ForEach([false, true], id: \.self) { short in
+                            Text(areaSummaryLine(area: area, completed: completed, short: short))
+                                .font(.subheadline)
+                                .foregroundStyle(areaComplete ? .green : .secondary)
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+                    }
+                    if recording.coverageRebuildingAreaIds.contains(area.id) {
+                        ProgressView()
+                            .controlSize(.mini)
+                            .accessibilityLabel("Updating progress")
+                            .accessibilityIdentifier("area-progress-updating")
                     }
                 }
             }

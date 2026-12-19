@@ -90,10 +90,23 @@ func measureCoverage(
     minVisibleFraction: Double = 0.02
 ) -> [String: CoverageScore] {
     guard path.count >= 3 else { return [:] }
-
     var grid = SpatialGrid()
     for p in path { grid.insert(p) }
+    return measureCoverage(
+        grid: grid, trails: trails, bufferMeters: bufferMeters,
+        endpointBufferMeters: endpointBufferMeters, minVisibleFraction: minVisibleFraction
+    )
+}
 
+/// Same as `measureCoverage(path:...)` for a grid the caller already built
+/// (and extends incrementally). The caller owns the `path.count >= 3` guard.
+func measureCoverage(
+    grid: SpatialGrid,
+    trails: [Trail],
+    bufferMeters: Double = 30.0,
+    endpointBufferMeters: Double = 10.0,
+    minVisibleFraction: Double = 0.02
+) -> [String: CoverageScore] {
     func nodeVisited(_ node: [Double], withinMeters: Double) -> Bool {
         guard node.count >= 2 else { return false }
         return grid.hasNeighbor(lat: node[0], lon: node[1], withinMeters: withinMeters)

@@ -4711,6 +4711,17 @@
       "forbidden_names": [
         "Wetland Trail / Floodplain Trail"
       ]
+    },
+    "irving-nature-park-ca-nb": {
+      "trail_count": 4,
+      "total_mi": 5.0,
+      "total_mi_tolerance": 0.05,
+      "required_names": [],
+      "forbidden_names": [
+        "Chickadee Trail",
+        "Deer Trail",
+        "Frog Trail"
+      ]
     }
   }
 }

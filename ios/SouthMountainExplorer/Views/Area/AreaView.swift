@@ -51,6 +51,7 @@ struct AreaView: View {
     @State private var loadError: String? = nil
     /// Bumped by the failure screen's Try Again button to re-run the load task.
     @State private var loadAttempt = 0
+    @State private var coverageRebuildTask: Task<Void, Never>?
 
     /// Whether the load failed for lack of a connection, so the failure screen
     /// can say so plainly instead of echoing a system string.
@@ -234,6 +235,13 @@ struct AreaView: View {
     /// Seeded TRUE because the sheet opens at the fit stop — a false seed let
     /// the browse-only chrome flash for the first frame of every area open.
     @State private var atMinStop = true
+    /// Is the sheet lowered to the peek (grab handle plus the header)? Tracked
+    /// like `atMinStop`: written only when the selection changes, and the peek
+    /// height is a per-device constant, so no measurement can flip it.
+    @State private var atPeek = false
+    /// The sheet is dismissed and a floating "Show list" button is on the map.
+    /// Remembered while the area is open; every open starts at the fit stop.
+    @State private var sheetHidden = false
     /// See `minSheetHeight`. Seeded at the shared constant so the first frame
     /// is sane before anything has been measured.
     @State private var committedMinHeight: CGFloat = AreaView.seedMinHeight
@@ -532,6 +540,7 @@ struct AreaView: View {
 
                 planPickBanner
                 planRouteChip
+                showListButton
 
                 // iOS 26 presents the native sheet as a floating card: its
                 // custom presentation background is opaque, but the host itself
@@ -686,7 +695,9 @@ struct AreaView: View {
                         // selection never held, so the re-point is skipped and
                         // `sheetDetent` is left naming a stop that is no longer
                         // in `sheetDetentSet` at all. A boolean cannot miss.
-                        if atMinStop { sheetDetent = .height(new) }
+                        if AreaSheetLowering.repointsFitStop(atMinStop: atMinStop, atPeek: atPeek) {
+                            sheetDetent = .height(new)
+                        }
                     }
                     // The one place `atMinStop` is written, and it deliberately
                     // does NOT consult `minSheetHeight`.
@@ -697,6 +708,7 @@ struct AreaView: View {
                     // that the answer would then go on to change.
                     .onChange(of: sheetDetent, initial: true) { old, detent in
                         atMinStop = detent != browseDetent
+                        atPeek = detent == peekDetent
                         guard old != detent else { return }
                         // The user dragged to browse themselves: deselecting
                         // later must not move the sheet on them.
@@ -782,12 +794,27 @@ struct AreaView: View {
                     .presentationBackground {
                         Color(.systemBackground).ignoresSafeArea()
                     }
-                    .interactiveDismissDisabled()
+                    .onChange(of: peekHeight) { _, _ in
+                        if atPeek { sheetDetent = peekDetent }
+                    }
+                    // Swiping down past the peek hides the sheet; everywhere
+                    // else (and whenever something is presented from it, or a
+                    // hike is recording) the sheet stays put.
+                    .interactiveDismissDisabled(
+                        !AreaSheetLowering.acceptsSwipeDismiss(atPeek: atPeek, canHide: canHideSheet))
             }
         }
         .navigationBarHidden(true)
         .overlay(alignment: .top) {
             if !isWideLayout { mapControlCluster }
+        }
+        // A hidden sheet comes back when something needs it: a recording
+        // started (its dashboard lives there), or a sheet that presents from it
+        // was requested (share, report, collection, summary, plan).
+        .onChange(of: AreaSheetLowering.mustReveal(
+            isRecording: isRecording, nestedPresentationActive: nestedPresentationActive)
+        ) { _, needed in
+            if needed, sheetHidden { revealSheet() }
         }
         // Keyed on `loadAttempt` so the Try Again button can re-run the whole
         // load. Before this the area loaded exactly once and a failure was a
@@ -1039,6 +1066,13 @@ struct AreaView: View {
             }
             return
         }
+        // Picking a trail on the map while the sheet is peeking or hidden: bring
+        // the sheet up to the fit stop so the trail card is visible.
+        if old == nil, AreaSheetLowering.raisesForSelection(
+            atPeek: atPeek, hidden: sheetHidden, isRecording: isRecording) {
+            revealSheet()
+            return
+        }
         guard !isRecording, old == nil, sheetDetent == browseDetent else { return }
         collapsedForSelection = true
         // Commit the selected-card fit NOW and select it in the same update,
@@ -1198,8 +1232,18 @@ struct AreaView: View {
     /// blocks user-initiated dismissal so the setter is a no-op.
     private var trailSheetPresented: Binding<Bool> {
         Binding(
-            get: { self.area != nil && self.minLoadingTimeElapsed && !self.isWideLayout },
-            set: { _ in }
+            get: {
+                self.area != nil && self.minLoadingTimeElapsed && !self.isWideLayout
+                    && !self.sheetHidden
+            },
+            // Only a swipe down past the peek may dismiss, and only when hiding
+            // is allowed. Any other request to close is ignored, as before.
+            set: { newValue in
+                if !newValue, AreaSheetLowering.acceptsSwipeDismiss(
+                    atPeek: self.atPeek, canHide: self.canHideSheet) {
+                    self.sheetHidden = true
+                }
+            }
         )
     }
 
@@ -1327,7 +1371,41 @@ struct AreaView: View {
     /// how the old middle detent sometimes vanished and made the sheet's stop
     /// count unpredictable.
     private var sheetDetentSet: Set<PresentationDetent> {
-        [minDetent, browseDetent]
+        [peekDetent, minDetent, browseDetent]
+    }
+    /// The lowest stop: grab handle, area name and summary line. A per-device
+    /// constant (see `AreaSheetLowering`), so it is safe to compare against.
+    private var peekHeight: CGFloat {
+        AreaSheetLowering.peekDetentHeight(
+            accessibility: dynamicTypeSize.isAccessibilitySize,
+            largestAccessibility: dynamicTypeSize >= .accessibility3,
+            bottomSafeInset: Self.bottomSafeInset)
+    }
+    private var peekDetent: PresentationDetent { .height(peekHeight) }
+    /// Anything presented from inside the trail sheet (they all hang off
+    /// `sheetContent`), so the sheet cannot be removed while one is active.
+    private var nestedPresentationActive: Bool {
+        showPlanHike || planHike.preview.isShowing || planPickTarget != nil
+            || showCollection || showSummary || showAreaComplete
+            || areaGpxShareURL != nil || reportingTrail != nil
+            || showRecordingRecoveryAlert || showConflictAlert
+    }
+    private var canHideSheet: Bool {
+        AreaSheetLowering.canHide(
+            isWide: isWideLayout, isRecording: isRecording,
+            nestedPresentationActive: nestedPresentationActive)
+    }
+    private func lowerSheetToPeek() { sheetDetent = peekDetent }
+    private func hideSheet() {
+        guard canHideSheet else { return }
+        sheetHidden = true
+    }
+    /// Brings the sheet back at the fit stop, the same stop every open starts at.
+    private func revealSheet() {
+        minHeightCommit?.cancel()
+        committedMinHeight = desiredMinSheetHeight
+        sheetDetent = .height(committedMinHeight)
+        sheetHidden = false
     }
 
     /// Where the sheet's top edge is, in points up from the physical screen
@@ -1343,6 +1421,7 @@ struct AreaView: View {
     /// The computed values stay as the seed for the first frame, before the
     /// sheet has laid out and had a chance to say.
     private var effectiveBottomInset: CGFloat {
+        if sheetHidden { return 0 }
         if let measured = measuredSheetTop { return measured }
         if sheetDetent == browseDetent { return browseHeight + Self.bottomSafeInset }
         return minSheetHeight + Self.bottomSafeInset
@@ -1492,8 +1571,17 @@ struct AreaView: View {
         let stillValid = Set(area?.trails.map(\.id) ?? [])
         let completed = Set(local.flatMap { $0.completedTrailIds(in: areaId) }).intersection(stillValid)
         progress.bulkMarkComplete(areaId: areaId, trailIds: completed)
+        // The replay is heavy for large histories (seconds), so it runs in the
+        // background and never gates the celebration / deep-link steps that
+        // follow. Progress fills in when it lands; the header shows a spinner
+        // meanwhile. A new load cancels the previous run; leaving the area lets it
+        // finish, since its results are keyed by area id and idempotent.
         if let trails = area?.trails {
-            await recording.rebuildCoverageFromHistory(areaId: areaId, trails: trails)
+            coverageRebuildTask?.cancel()
+            let id = areaId
+            coverageRebuildTask = Task {
+                await recording.rebuildCoverageFromHistory(areaId: id, trails: trails)
+            }
         }
     }
 
@@ -1703,12 +1791,12 @@ struct AreaView: View {
     /// trail-list sheet itself.
     /// One-line area summary for the sheet header: trails · total
     /// distance (honors the units toggle via UnitFormatter) · completion.
-    private func areaSummaryLine(area: Area, completed: Int) -> String {
+    private func areaSummaryLine(area: Area, completed: Int, short: Bool = false) -> String {
         var parts = [
             "\(area.resolvedTrailCount) trails",
             UnitFormatter.distance(miles: area.resolvedTotalMi, units: units),
         ]
-        if area.resolvedTrailCount > 0 {
+        if area.resolvedTrailCount > 0, !short {
             parts.append("\(completed) of \(area.resolvedTrailCount) completed")
         }
         return parts.joined(separator: " · ")
@@ -1978,6 +2066,12 @@ struct AreaView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("area-header")
+        // No chevron button: it cost title width. Swiping the sheet is the
+        // gesture, tapping the peek raises it, and VoiceOver gets named
+        // actions with the same labels the buttons had.
+        .modifier(SheetLowerActions(
+            enabled: !isWideLayout, atPeek: atPeek, canHide: canHideSheet,
+            lower: lowerSheetToPeek, hide: hideSheet, raise: revealSheet))
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
             if abs(headerHeightFull - h) >= 2 { headerHeightFull = h }
         }
@@ -1999,15 +2093,20 @@ struct AreaView: View {
             Text(areaName)
                 .font(dynamicTypeSize.isAccessibilitySize ? .caption2.weight(.semibold) : .title3.weight(.semibold))
                 .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .center)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize && !(atPeek && !isWideLayout) ? nil : 1)
+                .minimumScaleFactor(atPeek && !isWideLayout ? 0.6 : 1)
+                .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize && !(atPeek && !isWideLayout))
                 .frame(maxWidth: .infinity,
                        alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .center)
                 .accessibilityIdentifier(
                     isRecording ? "recording-area-header-title" : "area-header-title"
                 )
 
-            if dynamicTypeSize.isAccessibilitySize {
+            if isRecording, atPeek, !isWideLayout {
+                peekRecordingLine
+                    .frame(maxWidth: .infinity,
+                           alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .center)
+            } else if dynamicTypeSize.isAccessibilitySize && !(atPeek && !isWideLayout) {
                 VStack(alignment: .leading, spacing: 6) {
                     areaHeaderMetric(
                         label: "Trails",
@@ -2026,11 +2125,27 @@ struct AreaView: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("area-header-metrics")
             } else {
-                Text(areaSummaryLine(area: area, completed: completed))
-                    .font(.subheadline)
-                    .foregroundStyle(areaComplete ? .green : .secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                // Full line if it fits, else the line without the completion
+                // count, so a number is never cut mid-way with an ellipsis.
+                // The spinner is fixed size, so the text picks its short form
+                // from the width left beside it.
+                HStack(spacing: 6) {
+                    ViewThatFits(in: .horizontal) {
+                        ForEach([false, true], id: \.self) { short in
+                            Text(areaSummaryLine(area: area, completed: completed, short: short))
+                                .font(.subheadline)
+                                .foregroundStyle(areaComplete ? .green : .secondary)
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+                    }
+                    if recording.coverageRebuildingAreaIds.contains(area.id) {
+                        ProgressView()
+                            .controlSize(.mini)
+                            .accessibilityLabel("Updating progress")
+                            .accessibilityIdentifier("area-progress-updating")
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity,
@@ -2040,6 +2155,54 @@ struct AreaView: View {
         .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 6 : 12)
     }
 
+    /// The peek's second line while recording: elapsed time and distance, so
+    /// the hike stays visible when the dashboard is lowered.
+    private var peekRecordingLine: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let rec = recording.activeRecording
+            let elapsed = rec.map { max(0, Int(context.date.timeIntervalSince($0.startedAt))) } ?? 0
+            let time = elapsed >= 3600
+                ? String(format: "%d:%02d:%02d", elapsed / 3600, (elapsed % 3600) / 60, elapsed % 60)
+                : String(format: "%02d:%02d", elapsed / 60, elapsed % 60)
+            let dist = UnitFormatter.distance(miles: rec?.distanceMi ?? 0, units: units)
+            Text("Recording · \(time) · \(dist)")
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .foregroundStyle(.red)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .accessibilityLabel("Recording, \(time) elapsed, \(dist)")
+                .accessibilityIdentifier("area-peek-recording-line")
+        }
+    }
+    /// Floating reopen button, shown only while the sheet is hidden. Centered
+    /// just above the home indicator: the top of the screen belongs to the close
+    /// and options cluster, and nothing else sits at the bottom while hidden
+    /// (the Plan a Hike bar, the recording dashboard and the map buttons all
+    /// live in the sheet or need it, and a hidden sheet is never allowed with
+    /// them active).
+    @ViewBuilder
+    private var showListButton: some View {
+        if sheetHidden, !isWideLayout {
+            Button { revealSheet() } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "list.bullet")
+                        .font(.body.weight(.semibold))
+                    Text("Show list")
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 18)
+                .frame(minHeight: max(AreaSheetLowering.minTapSize, mapControlSize))
+                .compatibleGlass(in: .capsule)
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 12)
+            .accessibilityLabel("Show trail list")
+            .accessibilityIdentifier("area-show-list-button")
+            .transition(.opacity)
+        }
+    }
     private func areaHeaderMetric(
         label: String,
         value: String,
@@ -2062,13 +2225,18 @@ struct AreaView: View {
     @ViewBuilder
     private func sheetContent(area: Area) -> some View {
         VStack(spacing: 0) {
+            // The header keeps its full height at every stop. Below the fit
+            // stop (the peek) the content under it is clipped instead of the
+            // whole stack overflowing evenly, which would push the header off.
             areaHeader(area: area)
+                .layoutPriority(1)
 
             // The line the pages scroll under. The pager's top edge clips
             // whatever is scrolled past it, and with no rule there the cut
             // floats in black and reads as a defect. Every scrolling screen in
             // iOS marks this edge; ours was the only one that did not.
             Divider()
+                .opacity(atPeek && !isWideLayout ? 0 : 1)
 
             // One trail list, always present. What sits ABOVE it is the
             // context: the live recording dashboard while a hike runs, or the
@@ -2081,7 +2249,13 @@ struct AreaView: View {
                     recordingDashboard(area: area)
                     trailList(area: area)
                 }
-                .frame(maxHeight: .infinity, alignment: .top)
+                .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+                .clipped()
+                // At the peek only the header shows; a sliver of the toolbar
+                // under it would read as a cut-off control.
+                .opacity(atPeek && !isWideLayout ? 0 : 1)
+                .allowsHitTesting(!(atPeek && !isWideLayout))
+                .accessibilityHidden(atPeek && !isWideLayout)
             } else {
                 VStack(spacing: 0) {
                     // Camera controls plus the labeled Start/Collection row.
@@ -2109,9 +2283,16 @@ struct AreaView: View {
                             }
                         }
                 }
-                .frame(maxHeight: .infinity, alignment: .top)
+                .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+                .clipped()
+                // At the peek only the header shows; a sliver of the toolbar
+                // under it would read as a cut-off control.
+                .opacity(atPeek && !isWideLayout ? 0 : 1)
+                .allowsHitTesting(!(atPeek && !isWideLayout))
+                .accessibilityHidden(atPeek && !isWideLayout)
             }
         }
+        .frame(maxHeight: .infinity, alignment: .top)
         // Nested modal sheets — must live inside the always-on trail-
         // list sheet so SwiftUI lets them present on top instead of
         // conflicting with each other.
@@ -2564,5 +2745,38 @@ struct LoadingSilhouetteCanvas: View {
     var body: some View {
         LoadingSilhouetteLayers(lines: orderedLines, bounds4: silhouette.b)
             .opacity(colorScheme == .dark ? 0.9 : 0.82)
+    }
+}
+
+/// Lower, hide and raise for the area sheet without a visible control.
+/// Swiping the sheet is the gesture; this adds VoiceOver actions and a tap on
+/// the peek that raises the sheet.
+private struct SheetLowerActions: ViewModifier {
+    let enabled: Bool
+    let atPeek: Bool
+    let canHide: Bool
+    let lower: () -> Void
+    let hide: () -> Void
+    let raise: () -> Void
+    func body(content: Content) -> some View {
+        if !enabled {
+            content
+        } else if atPeek {
+            content
+                .contentShape(Rectangle())
+                .onTapGesture(perform: raise)
+                .accessibilityAction(named: "Raise trail list", raise)
+                .modifier(HideAction(canHide: canHide, hide: hide))
+        } else {
+            content.accessibilityAction(named: "Lower trail list", lower)
+        }
+    }
+}
+
+private struct HideAction: ViewModifier {
+    let canHide: Bool
+    let hide: () -> Void
+    func body(content: Content) -> some View {
+        if canHide { content.accessibilityAction(named: "Hide trail list", hide) } else { content }
     }
 }

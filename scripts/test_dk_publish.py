@@ -382,14 +382,14 @@ AUDIT16_B_NEW = ["riis-skov-dk"]
 # audit 17 batch C (2026-11-26): two held areas unheld (Gyttegårds Plantage / Grene Sande, Fårup Sø; Hindsgavl stays held, Actions qualify 45867003563 failed closed); Mariager pair added to the live mosely-mariager-dk
 AUDIT17_C_UNHELD = ["grene-sande-dk", "faarup-so-dk"]
 # ruling R4 (2026-12-02): one-trail ordinary areas, registry data only (Dronninglund Storskov is an unheld existing row)
-R4_NEW = ["ho-klitplantage-dk", "naturnationalpark-fussingo-dk", "tarup-davinde-naturomrade-dk", "blykobbe-plantage-dk"]
+R4_NEW = ["ho-klitplantage-dk", "tarup-davinde-naturomrade-dk", "blykobbe-plantage-dk"]
 R4_UNHELD = ["dronninglund-storskov-dk"]
 R4_WAY = ["tarup-davinde-naturomrade-dk"]
 
 
 def test_full_registry_counts_ids_and_relations_are_unique():
     areas = _reg()["areas"]
-    assert len(areas) == 278
+    assert len(areas) == 277
     ids = [a["id"] for a in areas]
     rels = [a["relation_id"] for a in areas if "relation_id" in a]
     ways = [a["way_id"] for a in areas if "way_id" in a]
@@ -634,7 +634,7 @@ def test_hold_counts_match_the_discovery_candidates():
     for a in areas:
         holds.setdefault(a["hold"], []).append(a["id"])
     assert {k: len(v) for k, v in holds.items()} == {
-        None: 189, "name-collision": 2, "np-nested": 9, "island": 4, "duplicate-of-live": 1,
+        None: 188, "name-collision": 2, "np-nested": 9, "island": 4, "duplicate-of-live": 1,
         "needs-rescope": 3, "merge-pending": 5, "merge-into-klosterhede": 1, "mtb-centre": 1,
         "curated-do-not-ship": 53, "superseded": 10}
     # BATCH-3: the four park umbrellas and the two merged areas are superseded; Gribskov, Tisvilde, Rømø, Fur, Fosdalen,
@@ -720,8 +720,8 @@ def test_blessed_table_is_exactly_mols_plus_the_four_blessed_parks_plus_batch2()
         "riis-skov-dk": (3, 7.4),
         # audit 17 batch C (local replay on denmark-20261124; the Actions qualify run re-confirms)
         "grene-sande-dk": (2, 8.1), "faarup-so-dk": (3, 7.8),
-        # ruling R4 one-trail areas (Actions qualify 46988726831)
-        "dronninglund-storskov-dk": (1, 9.3), "ho-klitplantage-dk": (1, 4.5), "naturnationalpark-fussingo-dk": (1, 6.0),
+        # ruling R4 one-trail areas (Actions qualify 46988726831; Fussing Sø Rundtur dropped after review, see MANDATE R4)
+        "dronninglund-storskov-dk": (1, 9.3), "ho-klitplantage-dk": (1, 4.5),
         "tarup-davinde-naturomrade-dk": (1, 7.1), "blykobbe-plantage-dk": (1, 3.7)}
     # Hjertesti rule: the four Hjertestier are required, never forbidden
     for aid, name in (("kollund-skov-dk", "Hjertestien, Kollund Skov"),

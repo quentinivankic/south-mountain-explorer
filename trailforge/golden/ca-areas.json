@@ -2632,8 +2632,16 @@
       "state": "Canada",
       "relation_id": 19244398,
       "name": "Irving Nature Park",
-      "bbox": null,
-      "center": null,
+      "bbox": [
+        -66.19,
+        45.15,
+        -66.05,
+        45.28
+      ],
+      "center": [
+        45.2,
+        -66.1
+      ],
       "tier": 3,
       "hold": null,
       "park_boundary": {
@@ -2643,7 +2651,7 @@
         {
           "name": "Heron Trail",
           "source": "https://www.openstreetmap.org/relation/19244398",
-          "reason": "Stray remnants (N1): small separate pieces of the 1.5 mi Heron Trail lie more than 5 m from the main piece (audit 12 replay). One 11 m break (0.138 mi piece) remains and is accepted."
+          "reason": "Stray remnants (N1): two separate pieces of 0.013 and 0.006 mi lie 176 m and 157 m from the 1.35 mi main piece of the 1.51 mi Heron Trail (Actions qualify 50885760233). One 11.4 m break to the 0.138 mi piece remains and is accepted."
         }
       ],
       "notes": "NB curation 2026-11-02. leisure=park relation r19244398 (Saint John nature park, wikidata Q6074705, no operator tag). Hold municipal-deferred lifted 2026-12 (ship chat/ca-irving-nature-park): the leisure=park prefilter reason is stale since park_boundary was approved 2026-11-21, and the municipal tier is allowed by the 2026-11-09 ruling. Audit 12 replay: Sheldon Point 1.65, Heron 1.51, Seal 1.04, Squirrel 0.84 mi (4 trails / 5.0 mi, all highway=path, no motor or bike tags); Chickadee, Frog, Deer dropped as fragments. Qualify and bless pending."

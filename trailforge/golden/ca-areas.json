@@ -10123,6 +10123,14 @@
     },
     {
       "id": "thousand-islands-national-park-ca-on",
+      "whole_route": [
+        {
+          "name": "Fitzsimmons Trail",
+          "source": "https://www.openstreetmap.org/way/775845106",
+          "reason": "Whole route (M2, curated, min_share 0.5): the park polygon holds 64% of the single OSM way Fitzsimmons Trail (3.37 mi, sac_scale=mountain_hiking); the outside part lies in no other named area polygon. Same precedent as Cape Chignecto and Wedgemount. OSM only; no agency page is readable by automation.",
+          "min_share": 0.5
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "relation_id": 11664332,
@@ -10138,8 +10146,8 @@
         -76.2
       ],
       "tier": 1,
-      "hold": "few-trails",
-      "notes": "ON curation 2026-11-02. Only one whole trail: Donevan Trail (2.4 mi) at Landons Bay. Fitzsimmons Trail is 64% inside the polygon (2.2 of 3.4 mi), so it fails the whole-route rule; the other Parks Canada trails (Jones Creek loops, Mallorytown Landing Smoky Fire and Six Nations) are not in this polygon or not mapped by name. Mallorytown Landing is a separate polygon (w689808006). Needs a rescope or OSM completion. Source: https://parks.canada.ca/pn-np/on/1000/activ/randon-hike ca-new3 2026-11-02: Re-replay: 2 trails / 4.6 mi (Donevan 2.4 whole; Fitzsimmons 2.2 of about 3.4 mi, a stub); flagship Mallorytown Landing / Jones Creek trails absent; hold stands. Re-check 2026-11-10 (ON Phase A): replay 2 trails / 4.6 mi, identical (Donevan 2.41; Fitzsimmons 2.17 mi, 64% of its 3.37 mi OSM length inside). Stays held."
+      "hold": null,
+      "notes": "ON curation 2026-11-02. Hold few-trails lifted 2026-12 (ship chat/ca-thousand-islands): Fitzsimmons Trail is 64% inside the polygon, below the default 75% whole-route floor, so it ships whole under a curated M2 whole_route entry with min_share 0.5 (the outside part must be unowned by other area polygons; Cape Chignecto and Wedgemount precedents). Audit 12 replay: Donevan Trail 2.41 mi (6 pieces) and Fitzsimmons Trail 3.37 mi (w775845106), 2 trails / 5.8 mi. Mallorytown Landing trails are a separate polygon (w689808006) and are not in this area. Source: https://parks.canada.ca/pn-np/on/1000/activ/randon-hike . Qualify and bless pending."
     },
     {
       "id": "rouge-national-urban-park-ca-on",

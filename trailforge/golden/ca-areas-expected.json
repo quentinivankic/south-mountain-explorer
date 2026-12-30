@@ -1616,8 +1616,8 @@
       ]
     },
     "pacific-rim-national-park-reserve-of-canada-ca-bc": {
-      "trail_count": 8,
-      "total_mi": 55.9,
+      "trail_count": 9,
+      "total_mi": 56.4,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "West Coast Trail"
@@ -1634,7 +1634,6 @@
         "Keeha Beach Trail",
         "Keeha Trail",
         "Radar Beach",
-        "South Beach Trail",
         "West Coast Trail (Beach Option)",
         "West Cost Trail (Beach Option)",
         "Wild Pacific Trail",
@@ -1711,8 +1710,8 @@
       ]
     },
     "strathcona-provincial-park-ca-bc": {
-      "trail_count": 30,
-      "total_mi": 108.5,
+      "trail_count": 32,
+      "total_mi": 114.5,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Albert Edward Route",
@@ -1731,17 +1730,16 @@
         "Buttle Lake View Trail",
         "Century Sam Lake Trail",
         "Circlet Campsite Trail",
-        "Comox Glacier Trail",
         "Elk River Main",
         "Golden Hinde Trail",
         "Jutland Mountain Trail",
         "Kings Peak Trail",
         "Lady Falls Trail",
         "Lake Trail",
-        "Lupin Falls Nature Walk",
         "Marble Peak Route",
         "Mercs 737",
         "Mile 30 Main",
+        "Mount Becher Trail",
         "Price Creek Trail",
         "Three Ponds Loop Trail",
         "Vancouver Island Trail",

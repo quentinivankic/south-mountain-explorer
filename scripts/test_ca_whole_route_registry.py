@@ -104,7 +104,10 @@ APPROVED_MIN_SHARE = {
     ("cape-chignecto-provincial-park-ca-ns", "Eatonville Trail"): [],
     ("buntzen-lake-recreation-area-ca-bc", "Lakeview Trail"): ["r2230597"],
     ("garibaldi-provincial-park-ca-bc", "Wedgemount Lake Trail"): [],
+    ("thousand-islands-national-park-ca-on", "Fitzsimmons Trail"): [],       # M2, already in the registry
+    ("pacific-rim-national-park-reserve-of-canada-ca-bc", "South Beach Trail"): [],   # 70% floor (72.9% inside)
 }
+APPROVED_FLOOR = {("pacific-rim-national-park-reserve-of-canada-ca-bc", "South Beach Trail"): 0.7}
 def _golden_min_share():
     areas = json.loads(GOLDEN.read_text(encoding="utf-8"))["areas"]
     return {(a["id"], e["name"]): e for a in areas for e in a.get("whole_route", []) if "min_share" in e}
@@ -112,7 +115,7 @@ def test_golden_registry_lowers_the_floor_for_exactly_the_approved_entries():
     rows = _golden_min_share()
     assert set(rows) == set(APPROVED_MIN_SHARE)
     for key, rivals in APPROVED_MIN_SHARE.items():
-        assert rows[key]["min_share"] == 0.5
+        assert rows[key]["min_share"] == APPROVED_FLOOR.get(key, 0.5)
         assert [r["osm"] for r in rows[key].get("rivals", [])] == rivals
     ca.load_registry(GOLDEN)
 def test_not_approved_trails_have_no_lowered_floor_in_the_golden_registry():

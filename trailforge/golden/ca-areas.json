@@ -9166,6 +9166,11 @@
       "notes": "BC curation 2026-11-02. Whole park. Compared with the BC Parks Strathcona hiking pages (https://bcparks.ca/strathcona-park/hiking) by name: Della Falls, Flower Ridge, Crest Mountain, Elk River Trail, Marble Meadows, Bedwell Lakes, Mount Albert Edward route, Elkhorn, Mount Frink, King's Peak, Augerpoint, Karst Creek, Plateau trails present. Golden Hinde, Boston Ridge, Comox Glacier and Price Creek are boundary-clipped and excluded; the Vancouver Island Trail is long-distance and dropped by the filter. Ash River forest-road names excluded.",
       "exclude_trails": [
         {
+          "id": "n:Beach Trail",
+          "name": "Beach Trail",
+          "reason": "Unreviewed generic name that appeared in OSM after the last publish; not on the BC Parks Strathcona hiking list; held out so this update changes only the three reviewed items (drop on doubt)"
+        },
+        {
           "id": "n:Ash 110D1",
           "name": "Ash 110D1",
           "reason": "Forest-road designator (Ash River logging road), not a BC Parks hiking trail"

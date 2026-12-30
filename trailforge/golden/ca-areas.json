@@ -8778,6 +8778,12 @@
           "name": "West Coast Trail",
           "source": "https://parks.canada.ca/pn-np/bc/pacificrim/activ/randonnee-hiking",
           "reason": "Whole route (N3): the area holds >=75% of the mapped route; the rest runs a few hundred metres past the polygon edge on public trail. Parks Canada Pacific Rim hiking page lists the West Coast Trail; 45.3 of 48.0 mapped mi inside the polygon (94%); trailhead stretches lie outside."
+        },
+        {
+          "name": "South Beach Trail",
+          "source": "https://parks.canada.ca/pn-np/bc/pacificrim/activ/randonnee-hiking",
+          "min_share": 0.7,
+          "reason": "Whole route (N3, lowered floor 70%): Parks Canada Pacific Rim hiking page lists the South Beach Trail (0.54 mi); 72.9% inside the Long Beach Unit polygon, the outside remainder is unowned by any other area; one connected piece."
         }
       ],
       "province": "bc",
@@ -8839,6 +8845,11 @@
           "name": "Combers Beach Trail",
           "source": "https://parks.canada.ca/pn-np/bc/pacificrim/activ/randonnee-hiking",
           "reason": "Parks Canada Pacific Rim hiking page: Combers Beach Trail, 500 m; short official walk"
+        },
+        {
+          "name": "South Beach Trail",
+          "source": "https://parks.canada.ca/pn-np/bc/pacificrim/activ/randonnee-hiking",
+          "reason": "Parks Canada Pacific Rim hiking page: South Beach Trail; 0.54 mi, below the 0.6 mi fragment floor, short official walk to the beach"
         }
       ]
     },
@@ -9129,6 +9140,13 @@
     },
     {
       "id": "strathcona-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Comox Glacier Trail",
+          "source": "https://bcparks.ca/strathcona-park/hiking/",
+          "reason": "Whole route (N3, default 75% floor): BC Parks Strathcona hiking page lists Comox Glacier; 80% of the 5.44 mapped mi (4.3 inside) lie in the park, the rest is unowned approach trail; one connected piece."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2227855,
@@ -9188,11 +9206,6 @@
           "reason": "Boundary-clipped: 1.4 of 1.8 mi lie inside the polygon; not a whole route"
         },
         {
-          "id": "n:Comox Glacier Trail",
-          "name": "Comox Glacier Trail",
-          "reason": "Boundary-clipped: 4.3 of 5.4 mi lie inside the polygon; not a whole route"
-        },
-        {
           "id": "n:Elk River Main",
           "name": "Elk River Main",
           "reason": "Forest-road style name; the Elk River Trail is shipped"
@@ -9221,6 +9234,13 @@
           "id": "n:Price Creek Trail",
           "name": "Price Creek Trail",
           "reason": "Boundary-clipped: 5.5 of 7.2 mi lie inside the polygon; not a whole route"
+        }
+      ],
+      "keep_trails": [
+        {
+          "name": "Lupin Falls Nature Walk",
+          "source": "https://bcparks.ca/strathcona-park/hiking/",
+          "reason": "BC Parks Strathcona hiking page lists the Lupin Falls Nature Walk; one named footway of 0.37 mi, below the 0.6 mi fragment floor, short agency-listed loop"
         }
       ],
       "trail_name_fixes": [

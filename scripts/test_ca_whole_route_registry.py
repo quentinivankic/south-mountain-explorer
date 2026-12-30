@@ -106,8 +106,10 @@ APPROVED_MIN_SHARE = {
     ("garibaldi-provincial-park-ca-bc", "Wedgemount Lake Trail"): [],
     ("thousand-islands-national-park-ca-on", "Fitzsimmons Trail"): [],       # M2, already in the registry
     ("pacific-rim-national-park-reserve-of-canada-ca-bc", "South Beach Trail"): [],   # 70% floor (72.9% inside)
+    ("parc-national-du-fjord-du-saguenay-ca-qc", "Sentier de la Statue"): [],   # 65% floor (70% inside)
 }
-APPROVED_FLOOR = {("pacific-rim-national-park-reserve-of-canada-ca-bc", "South Beach Trail"): 0.7}
+APPROVED_FLOOR = {("pacific-rim-national-park-reserve-of-canada-ca-bc", "South Beach Trail"): 0.7,
+                  ("parc-national-du-fjord-du-saguenay-ca-qc", "Sentier de la Statue"): 0.65}
 def _golden_min_share():
     areas = json.loads(GOLDEN.read_text(encoding="utf-8"))["areas"]
     return {(a["id"], e["name"]): e for a in areas for e in a.get("whole_route", []) if "min_share" in e}

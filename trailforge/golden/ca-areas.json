@@ -11710,6 +11710,14 @@
     },
     {
       "id": "parc-national-du-fjord-du-saguenay-ca-qc",
+      "whole_route": [
+        {
+          "name": "Sentier de la Statue",
+          "source": "https://baliseqc.ca/3S/explorer/saguenay-lac-saint-jean/parc-national-du-fjord-du-saguenay-LR0261",
+          "reason": "Whole route (N3, lowered floor 65%): the park's iconic Baie-Éternité hike to the Cap-Trinité statue (OSM route relation r9283121, 2.02 mi). Rando Québec / Balise lists it for the park (6.8 km return) and Quebec Spirit, Canada Spirit and Arpente name it. 70% of the route lies inside the polygon; no other area polygon holds the outside part; one connected piece, 0% overlap with another trail. Replaces the boundary-clipped exclude.",
+          "min_share": 0.65
+        }
+      ],
       "province": "qc",
       "state": "Canada",
       "relation_id": 8388140,
@@ -11742,11 +11750,6 @@
           "id": "n:Sentier de la Pinède",
           "name": "Sentier de la Pinède",
           "reason": "Boundary-clipped: 0.9 of 2.5 mi lie inside the polygon; not a whole route"
-        },
-        {
-          "id": "n:Sentier de la Statue",
-          "name": "Sentier de la Statue",
-          "reason": "Boundary-clipped: 1.4 of 2.0 mi lie inside the polygon; not a whole route"
         },
         {
           "id": "n:Sentier du Fjord",

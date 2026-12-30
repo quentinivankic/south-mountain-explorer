@@ -4476,8 +4476,8 @@
       ]
     },
     "parc-national-du-fjord-du-saguenay-ca-qc": {
-      "trail_count": 6,
-      "total_mi": 52.3,
+      "trail_count": 7,
+      "total_mi": 54.3,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -4487,7 +4487,6 @@
         "Sentier de l'Anse-à-l'Eau",
         "Sentier de la Pinède",
         "Sentier de la Pointe de l'Islet",
-        "Sentier de la Statue",
         "Sentier du Fjord"
       ]
     },

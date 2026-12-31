@@ -9105,6 +9105,11 @@
           "id": "n:Robbie Reid Approach Trail",
           "name": "Robbie Reid Approach Trail",
           "reason": "variant/approach/connector segment, not a standalone named trail"
+        },
+        {
+          "id": "n:Short Cut Trail",
+          "name": "Short Cut Trail",
+          "reason": "Held out of the BC boundary-clip update: 0.94 mi trail that appeared in the 2026-12 OSM extract after the area was published (name drift); unreviewed, not part of the whole_route/remnant_drop scope. Review separately."
         }
       ]
     },

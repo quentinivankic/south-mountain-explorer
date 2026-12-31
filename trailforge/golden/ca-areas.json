@@ -8390,6 +8390,13 @@
     },
     {
       "id": "kootenay-national-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Fireweed Loops Trail",
+          "source": "https://parks.canada.ca/pn-np/bc/kootenay/activ/randonnee-hike/jour-day",
+          "reason": "Whole route (N3): the park polygon clips the OSM Fireweed Loops Trail; 0.47 of 0.61 mi (78%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Parks Canada Kootenay day-hike page lists the Fireweed Loop (Marble Canyon); OSM ways 973624765, 973624766."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "way_id": 673733022,
@@ -8574,6 +8581,13 @@
     },
     {
       "id": "glacier-national-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Copperstain Mountain Trail",
+          "source": "https://parks.canada.ca/pn-np/bc/glacier/activ/randonee-hiking/journee-day",
+          "reason": "Whole route (N3): the park polygon clips the OSM Copperstain Mountain Trail; 1.36 of 1.38 mi (99%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Parks Canada Glacier day-hike page names the Copperstain trail (Copperstain Bridge side trip); OSM way 178584745."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 3961485,
@@ -8889,7 +8903,19 @@
     },
     {
       "id": "garibaldi-provincial-park-ca-bc",
+      "remnant_drop": [
+        {
+          "name": "Mamquam Lake Trail",
+          "source": "https://en.wikipedia.org/wiki/Garibaldi_Provincial_Park",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.01 mi piece of the OSM Mamquam Lake Trail is deleted so the trail is one connected piece; the main route is untouched. Source: Wikipedia names a Garibaldi trail that gives access to Mamquam Lake; OSM ways 75773173, 122890320, 257054098, 427574248 to 427574250."
+        }
+      ],
       "whole_route": [
+        {
+          "name": "Helm Creek Trail",
+          "source": "https://bcparks.ca/garibaldi-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Helm Creek Trail; 7.88 of 8.03 mi (98%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks lists the Helm Creek access route (Cheakamus Lake, Singing Creek, Helm Creek); OSM ways 75207603, 75207611, 75207621 and 10 more."
+        },
         {
           "name": "Wedgemount Lake Trail",
           "source": "https://www.openstreetmap.org/way/130624185",
@@ -9050,6 +9076,13 @@
     },
     {
       "id": "golden-ears-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Mike Lake Trail",
+          "source": "https://vancouvertrails.com/trails/mike-lake/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Mike Lake Trail; 2.56 of 2.58 mi (99%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Vancouver Trails lists the Mike Lake trail in Golden Ears Park; OSM ways 215337660 and 5 more."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2230596,
@@ -9140,6 +9173,13 @@
     },
     {
       "id": "strathcona-provincial-park-ca-bc",
+      "remnant_drop": [
+        {
+          "name": "Centennial Loop Trail",
+          "source": "https://bcparks.ca/strathcona-park/",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.07 mi piece of the OSM Centennial Loop Trail is deleted so the trail is one connected piece; the main route is untouched. Source: BC Parks lists the Paradise Meadows Centennial Trail; OSM ways 53333578, 916532359, 919366875, 1128319527."
+        }
+      ],
       "whole_route": [
         {
           "name": "Comox Glacier Trail",
@@ -9271,6 +9311,23 @@
     },
     {
       "id": "e-c-manning-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Bonnevier Trail",
+          "source": "https://bcparks.ca/ec-manning-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Bonnevier Trail; 11.73 of 12.09 mi (97%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks lists the Bonnevier trail (17 km one way to the Heather Trail junction); OSM ways 72509074, 556347085, 635831258."
+        },
+        {
+          "name": "Heather Trail",
+          "source": "https://bcparks.ca/ec-manning-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Heather Trail; 13.45 of 13.60 mi (99%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks lists the 21 km one-way Heather Trail from the Upper Alpine parking lot; OSM hiking route relation."
+        },
+        {
+          "name": "Nicomen Lake Trail",
+          "source": "https://bcparks.ca/ec-manning-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Nicomen Lake Trail; 5.41 of 5.91 mi (92%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks lists the trail ending at Nicomen Lake; OSM way 384416203."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2230176,
@@ -9450,6 +9507,18 @@
     },
     {
       "id": "mount-assiniboine-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Citadel Peak Trail",
+          "source": "https://bcparks.ca/mount-assiniboine-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Citadel Peak Trail; 0.80 of 0.89 mi (90%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks Mount Assiniboine page (Citadel Pass, Magog Lake); the trail name is from OSM ways 377665387, 377665389, 377665392. No readable page names this trail."
+        },
+        {
+          "name": "Mount Magog Trail",
+          "source": "https://bcparks.ca/mount-assiniboine-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Mount Magog Trail; 0.99 of 1.01 mi (98%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks Mount Assiniboine page (Magog Lake core area); the trail name is from OSM way 1333142552. No readable page names this trail."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "way_id": 167123033,
@@ -9537,6 +9606,13 @@
     },
     {
       "id": "cypress-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Mount Hanover Trail",
+          "source": "https://www.alltrails.com/trail/canada/british-columbia/mount-hanover",
+          "reason": "Whole route (N3): the park polygon clips the OSM Mount Hanover Trail; 0.97 of 1.00 mi (97%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: AllTrails lists the Mount Hanover route from Brunswick Beach (OSM way 1360171313)."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2227369,
@@ -9585,6 +9661,13 @@
     },
     {
       "id": "mount-seymour-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Mount Elsay Trail",
+          "source": "https://bcparks.ca/mount-seymour-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Mount Elsay Trail; 1.03 of 1.10 mi (94%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks Mount Seymour page (Elsay Lake); the trail name is from OSM way 69792225. No readable page names this trail."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2230599,
@@ -9684,6 +9767,13 @@
     },
     {
       "id": "juan-de-fuca-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Botanical Beach Loop Trail",
+          "source": "https://bcparks.ca/juan-de-fuca-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Botanical Beach Loop Trail; 0.97 of 1.03 mi (94%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks names Botanical Beach as a Juan de Fuca destination; OSM ways 72946220, 246683847, 727038445 to 727038450."
+        }
+      ],
       "keep_trails": [
         {
           "name": "Juan de Fuca Marine Trail",
@@ -9711,6 +9801,25 @@
     },
     {
       "id": "cape-scott-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Cape Scott Trail",
+          "source": "https://bcparks.ca/cape-scott-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Cape Scott Trail; 13.29 of 14.26 mi (93%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks park page names the Cape Scott trail head (it does not describe the trail); OSM ways 368459849, 434319603, 434320517, 434323114, 886824374, 1362437771, 1362437772. 0.97 mi of the route lies outside the polygon."
+        },
+        {
+          "name": "San Josef Bay Trail",
+          "source": "https://bcparks.ca/cape-scott-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM San Josef Bay Trail; 1.72 of 1.78 mi (96%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks park page names San Josef Bay as a day-hike destination (it does not describe the trail); OSM ways 295549456, 368459848, 522657205, 827172790, 827172791."
+        }
+      ],
+      "remnant_drop": [
+        {
+          "name": "Cape Scott Trail",
+          "source": "https://bcparks.ca/cape-scott-park/",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.03 mi piece of the OSM Cape Scott Trail is deleted so the trail is one connected piece; the main route is untouched. Source: BC Parks park page names the Cape Scott trail head (it does not describe the trail); remnant left after the whole-route entry."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2227988,
@@ -9815,6 +9924,13 @@
     },
     {
       "id": "elk-lakes-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Fox Lake Trail",
+          "source": "https://bcparks.ca/elk-lakes-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Fox Lake Trail; 1.99 of 2.04 mi (98%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks names the summer hiking trail to Upper Elk Lake via Fox Lake; OSM way 239139916. The page does not give a trail length."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2228048,
@@ -9862,6 +9978,18 @@
     },
     {
       "id": "lynn-headwaters-regional-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Coliseum Mountain Trail",
+          "source": "https://vancouvertrails.com/trails/coliseum-mountain/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Coliseum Mountain Trail; 2.79 of 2.85 mi (98%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Vancouver Trails lists Coliseum Mountain in Lynn Headwaters Regional Park; OSM way 40021131."
+        },
+        {
+          "name": "Needles Traverse",
+          "source": "https://geoffzenger.com/needles-traverse-n-to-s",
+          "reason": "Whole route (N3): the park polygon clips the OSM Needles Traverse; 2.23 of 2.25 mi (99%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: A trip report names the Needles Traverse in Lynn Headwaters Regional Park (Metro Vancouver); OSM way 156426253. No agency page names it."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 14318886,
@@ -9917,6 +10045,20 @@
     },
     {
       "id": "pacific-spirit-regional-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Foreshore Trail",
+          "source": "https://vancouvertrails.com/trails/foreshore-trail/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Foreshore Trail; 1.53 of 1.66 mi (92%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Vancouver Trails lists the Foreshore Trail near Wreck Beach; OSM ways 682360081, 1128124855."
+        }
+      ],
+      "remnant_drop": [
+        {
+          "name": "Foreshore Trail",
+          "source": "https://vancouvertrails.com/trails/foreshore-trail/",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.01 mi piece of the OSM Foreshore Trail is deleted so the trail is one connected piece; the main route is untouched. Source: Vancouver Trails lists the Foreshore Trail near Wreck Beach."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 11683817,
@@ -9949,6 +10091,23 @@
     },
     {
       "id": "belcarra-regional-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Admiralty Point Trail",
+          "source": "https://vancouvertrails.com/trails/admiralty-point/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Admiralty Point Trail; 1.57 of 1.58 mi (99%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Vancouver Trails lists the Admiralty Point hike in Belcarra Regional Park; OSM way 370625576 and 19 more same-name ways."
+        },
+        {
+          "name": "Sugar Mountain Trail",
+          "source": "https://www.alltrails.com/nl-nl/wandelpad/canada/british-columbia/sugar-mountain-trail-to-white-pine-beach",
+          "reason": "Whole route (N3): the park polygon clips the OSM Sugar Mountain Trail; 2.00 of 2.10 mi (95%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: AllTrails lists the Sugar Mountain Trail to White Pine Beach in Belcarra Regional Park (Metro Vancouver); OSM ways 34387252, 40336350, 366705627."
+        },
+        {
+          "name": "Woodhaven Trail",
+          "source": "https://www.alltrails.com/trail/canada/british-columbia/woodhaven-swamp-loop-trail",
+          "reason": "Whole route (N3): the park polygon clips the OSM Woodhaven Trail; 1.01 of 1.05 mi (96%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: AllTrails lists the Woodhaven Swamp loop in Belcarra Regional Park (Metro Vancouver); OSM ways 35423361, 35423372 and 37 more same-name ways."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 14558710,
@@ -12831,6 +12990,13 @@
     },
     {
       "id": "goldstream-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Prospector's Trail",
+          "source": "https://www.alltrails.com/trail/canada/british-columbia/goldstream-falls-via-gold-mine-arbutus-ridge-upper-goldstream-and-prospector",
+          "reason": "Whole route (N3): the park polygon clips the OSM Prospector's Trail; 1.48 of 1.54 mi (96%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: AllTrails lists the Prospector trail in Goldstream Provincial Park; OSM ways 47599114, 47599130, 47599131, 76344900, 76344914, 231986740."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2227686,
@@ -14620,6 +14786,13 @@
     },
     {
       "id": "pinecone-burke-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "South Slope Trail",
+          "source": "https://www.alltrails.com/trail/canada/british-columbia/sterling-loop-trail",
+          "reason": "Whole route (N3): the park polygon clips the OSM South Slope Trail; 2.56 of 2.61 mi (98%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: AllTrails lists the South Slope Trail in Pinecone Burke (to Burke Ridge); OSM way 215296291."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2230601,
@@ -15056,6 +15229,13 @@
     },
     {
       "id": "gowlland-tod-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Ridgetop Trail",
+          "source": "https://nrs.objectstore.gov.bc.ca/kuwyyf/gowlland_tod_park_brochure_b63886906e.pdf",
+          "reason": "Whole route (N3): the park polygon clips the OSM Ridgetop Trail; 2.39 of 2.47 mi (97%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: The BC Parks Gowlland Tod brochure lists the Ridge Top Trail; OSM ways 46137599, 46772852, 315415238, 1081024710, 1081024711."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2227687,
@@ -15283,6 +15463,13 @@
     },
     {
       "id": "gladstone-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Deer Point Trail",
+          "source": "https://bcparks.ca/gladstone-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Deer Point Trail; 6.97 of 7.00 mi (100%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks lists the Deer Point Trail to Troy Creek (11.3 km); OSM ways 38630092, 749865558, 749865559."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2228235,
@@ -15739,6 +15926,13 @@
     },
     {
       "id": "ancient-forest-chun-t-oh-whudujut-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Driscoll Ridge Trail",
+          "source": "https://bcparks.ca/ancient-forest-chun-toh-whudujut-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Driscoll Ridge Trail; 7.76 of 8.66 mi (90%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks lists the Driscoll Ridge Trail (strenuous 15.5 km loop to the ridge line) for the park; OSM ways 197544134, 1229075744, 1560066369, 1560066370. 0.9 mi of the route lies outside the polygon."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 8648409,
@@ -15761,6 +15955,13 @@
     },
     {
       "id": "atlin-teix-gi-aan-tlein-provincial-park-ca-bc",
+      "remnant_drop": [
+        {
+          "name": "Shortest Railway Trail",
+          "source": "https://www.comeexplorecanada.com/british-columbia/parks/atlin-a-teixgi-aan-tlein-park",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.04 mi piece of the OSM Shortest Railway Trail is deleted so the trail is one connected piece; the main route is untouched. Source: The Taku Tram Shortest Railway Trail (OSM way 197674483, \"Taku Tram (Shortest Railway Trail)\") is described on the Come Explore Canada park page."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2226675,
@@ -16132,6 +16333,13 @@
     },
     {
       "id": "naikoon-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Pesuta Shipwreck Trail",
+          "source": "https://bcparks.ca/naikoon-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Pesuta Shipwreck Trail; 2.81 of 2.87 mi (98%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks lists the Pesuta Shipwreck Trail from the Tlell River day-use area; OSM ways 541135741, 541135742."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2236338,
@@ -16211,6 +16419,23 @@
     },
     {
       "id": "south-chilcotin-mountains-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Castle Pass Trail",
+          "source": "https://www.openstreetmap.org/way/443275902",
+          "reason": "Whole route (N3): the park polygon clips the OSM Castle Pass Trail; 4.97 of 5.04 mi (99%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: OSM way 443275902 only: BC Parks (bcparks.ca/south-chilcotin-mountains-park/) and Wikipedia are readable but do not name the Castle Pass trail."
+        },
+        {
+          "name": "High Trail",
+          "source": "https://en.wikipedia.org/wiki/South_Chilcotin_Mountains_Provincial_Park",
+          "reason": "Whole route (N3): the park polygon clips the OSM High Trail; 10.78 of 12.72 mi (85%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Wikipedia lists the High Trail among the park's main trails; OSM ways 124483577, 507704737, 513471379 to 513471391. 1.94 mi of the route lies outside the polygon."
+        },
+        {
+          "name": "Spruce Lake Main",
+          "source": "https://en.wikipedia.org/wiki/South_Chilcotin_Mountains_Provincial_Park",
+          "reason": "Whole route (N3): the park polygon clips the OSM Spruce Lake Main; 2.19 of 2.26 mi (97%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Wikipedia lists the Spruce Lake Trail among the park's main trails (OSM name Spruce Lake Main); OSM ways 443270959, 507704736, 507704738, 507704739, 513471392."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2226805,
@@ -16368,6 +16593,13 @@
     },
     {
       "id": "stone-mountain-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Summit Peak Trail",
+          "source": "https://bcparks.ca/stone-mountain-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Summit Peak Trail; 1.96 of 2.14 mi (92%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks lists the Summit Peak Trail (5 km round trip); OSM way 542181271."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2226568,
@@ -18877,6 +19109,13 @@
     },
     {
       "id": "capilano-river-regional-park-ca-bc",
+      "remnant_drop": [
+        {
+          "name": "Ryan & Hugh's Path",
+          "source": "https://www.trailforks.com/trails/ryan-and-hugh-s-path/",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.09 mi piece of the OSM Ryan & Hugh's Path is deleted so the trail is one connected piece; the main route is untouched. Source: Trailforks lists Ryan and Hugh's Path (Capilano River Regional Park)."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "way_id": 391320909,
@@ -19222,6 +19461,13 @@
     },
     {
       "id": "grouse-mountain-regional-park-ca-bc",
+      "remnant_drop": [
+        {
+          "name": "Grouse Grind",
+          "source": "https://en.wikipedia.org/wiki/Grouse_Grind",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.02 mi piece of the OSM Grouse Grind is deleted so the trail is one connected piece; the main route is untouched. Source: Wikipedia describes the Grouse Grind; OSM hiking route relation."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "way_id": 52955924,
@@ -20365,6 +20611,18 @@
     },
     {
       "id": "au-welnew-john-dean-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Surveyor's Trail",
+          "source": "https://www.alltrails.com/fr/randonnee/canada/british-columbia/pickles-bluff-surveyor-s-trail-and-woodward-trail",
+          "reason": "Whole route (N3): the park polygon clips the OSM Surveyor's Trail; 0.76 of 0.78 mi (98%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: AllTrails lists Surveyor's Trail in John Dean Park; OSM way 49398472."
+        },
+        {
+          "name": "Merrill Harrop Trail",
+          "source": "https://www.alltrails.com/trail/canada/british-columbia/mount-newton-via-merrill-harrop-trail",
+          "reason": "Whole route (N3): the park polygon clips the OSM Merrill Harrop Trail; 0.97 of 0.99 mi (98%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: AllTrails lists the Merrill Harrop Trail in John Dean Park; OSM ways 52560787, 52560788."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2227663,
@@ -20625,6 +20883,13 @@
     },
     {
       "id": "pkols-mount-douglas-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Norn",
+          "source": "https://www.alltrails.com/trail/canada/british-columbia/norn-via-whittaker-trail-loop",
+          "reason": "Whole route (N3): the park polygon clips the OSM Norn; 1.67 of 1.71 mi (98%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: AllTrails lists the Norn trail in PKOLS (Mount Douglas Park, Saanich); OSM ways 38581898, 328300218, 328300219, 386121077."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "way_id": 153815696,

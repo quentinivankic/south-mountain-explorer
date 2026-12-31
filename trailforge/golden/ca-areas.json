@@ -12063,13 +12063,6 @@
     },
     {
       "id": "parc-national-des-monts-valin-ca-qc",
-      "whole_route": [
-        {
-          "name": "Des Plateaux",
-          "source": "https://baliseqc.ca/3S/explorer/saguenay-lac-saint-jean/parc-national-des-monts-valin-LR0260",
-          "reason": "Whole route (N3, default 75% floor): Rando Québec / Balise lists the Des Plateaux trail of Monts-Valin National Park. The park polygon clips OSM way 427824461 (3.40 mi); 3.36 mi (99%) lie inside and no other area polygon holds the outside 0.04 mi. Closes a boundary-clip break."
-        }
-      ],
       "province": "qc",
       "state": "Canada",
       "relation_id": 8388316,

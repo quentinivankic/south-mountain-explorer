@@ -11314,6 +11314,25 @@
     },
     {
       "id": "parc-national-de-forillon-ca-qc",
+      "remnant_drop": [
+        {
+          "name": "Le Castor",
+          "source": "https://baliseqc.ca/3S/explorer/gaspesie/parc-national-forillon-LR0106",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.05 mi piece of the OSM Le Castor is deleted so the trail is one connected piece; the 0.52 mi main route is untouched. Source: Balise lists Le Castor for Forillon."
+        },
+        {
+          "name": "Le Ruisseau",
+          "source": "https://baliseqc.ca/3S/explorer/gaspesie/parc-national-forillon-LR0106",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): two separate 0.004 mi pieces of the OSM Le Ruisseau are deleted so the trail is one connected piece; the 1.63 mi main route is untouched. Source: Balise lists Le Ruisseau for Forillon."
+        }
+      ],
+      "whole_route": [
+        {
+          "name": "Les Graves",
+          "source": "https://baliseqc.ca/3S/explorer/gaspesie/parc-national-forillon-LR0106",
+          "reason": "Whole route (N3, default 75% floor): Rando Québec / Balise lists Les Graves for Forillon National Park. The park polygon cuts the OSM Les Graves route (11 ways, 5.82 mi) at the coast; 5.81 mi (99.8%) lie inside and no other area polygon holds the outside 0.01 mi. Closes a boundary-clip break so the trail is one connected piece."
+        }
+      ],
       "province": "qc",
       "state": "Canada",
       "relation_id": 1603116,
@@ -11571,6 +11590,13 @@
     },
     {
       "id": "parc-national-de-la-jacques-cartier-ca-qc",
+      "remnant_drop": [
+        {
+          "name": "Le Draveur Sud",
+          "source": "https://baliseqc.ca/3S/explorer/quebec/parc-national-de-la-jacques-cartier-LR0113",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.08 mi piece of the OSM Le Draveur Sud is deleted so the trail is one connected piece; the 4.40 mi main route is untouched. Source: Balise lists Le Draveur Sud for the park."
+        }
+      ],
       "province": "qc",
       "state": "Canada",
       "relation_id": 15421717,
@@ -11649,6 +11675,13 @@
     },
     {
       "id": "parc-national-des-hautes-gorges-de-la-riviere-malbaie-ca-qc",
+      "whole_route": [
+        {
+          "name": "L'Acropole des draveurs",
+          "source": "https://baliseqc.ca/3S/explorer/charlevoix/parc-national-des-hautes-gorges-de-la-riviere-malbaie-LR0109",
+          "reason": "Whole route (N3, default 75% floor): Rando Québec / Balise names L'Acropole des Draveurs, the park's summit hike. The park polygon clips OSM ways 297616022, 1413814828 and 297616016 (3.50 mi); 3.46 mi (99%) lie inside and no other area polygon holds the outside 0.04 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "qc",
       "state": "Canada",
       "relation_id": 8280000,
@@ -11760,6 +11793,20 @@
     },
     {
       "id": "parc-national-du-mont-megantic-ca-qc",
+      "remnant_drop": [
+        {
+          "name": "Promenade du Ruisseau",
+          "source": "https://baliseqc.ca/3S/explorer/cantons-de-lest/parc-national-du-mont-megantic-LR0144",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.018 mi piece of the OSM Promenade du Ruisseau is deleted so the trail is one connected piece; the 0.95 mi main route is untouched. Source: Balise lists the Promenade du Ruisseau for Mont-Mégantic."
+        }
+      ],
+      "whole_route": [
+        {
+          "name": "Sentier de la Traversée",
+          "source": "https://baliseqc.ca/3S/explorer/cantons-de-lest/parc-national-du-mont-megantic-LR0144",
+          "reason": "Whole route (N3, default 75% floor): Rando Québec / Balise lists La Traversée of Mont-Mégantic National Park (the cross-park route between the Franceville and Observatoire sectors). The park polygon clips 5 OSM ways (3.53 mi); 3.48 mi (99%) lie inside and no other area polygon holds the outside 0.05 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "qc",
       "state": "Canada",
       "relation_id": 4775777,
@@ -11805,6 +11852,13 @@
     },
     {
       "id": "parc-national-du-bic-ca-qc",
+      "remnant_drop": [
+        {
+          "name": "Le Pic Champlain",
+          "source": "https://baliseqc.ca/3S/explorer/bas-saint-laurent/parc-national-du-bic-LR0116",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.016 mi piece of the OSM Le Pic Champlain is deleted so the trail is one connected piece; the 1.77 mi main route is untouched. Source: Balise lists Le Pic Champlain for Bic."
+        }
+      ],
       "province": "qc",
       "state": "Canada",
       "relation_id": 5212364,
@@ -11892,6 +11946,13 @@
     },
     {
       "id": "parc-national-de-la-yamaska-ca-qc",
+      "whole_route": [
+        {
+          "name": "Sentier La Pinède",
+          "source": "https://terrespubliquesquebec.com/sentiers-hiver/parc-national-de-la-yamaska",
+          "reason": "Whole route (N3, default 75% floor): La Pinède is a named Sépaq trail of Yamaska National Park (listed in the Sépaq open trail data republished on this page; sepaq.com returns 403 to automation). The park polygon clips OSM way 438912494 (1.74 mi); 1.72 mi (99%) lie inside and no other area polygon holds the outside 0.02 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "qc",
       "state": "Canada",
       "way_id": 349671263,
@@ -11953,6 +12014,11 @@
           "source": "https://baliseqc.ca/3S/explorer/saguenay-lac-saint-jean/parc-national-du-fjord-du-saguenay-LR0261",
           "reason": "Whole route (N3, lowered floor 65%): the park's iconic Baie-Éternité hike to the Cap-Trinité statue (OSM route relation r9283121, 2.02 mi). Rando Québec / Balise lists it for the park (6.8 km return) and Quebec Spirit, Canada Spirit and Arpente name it. 70% of the route lies inside the polygon; no other area polygon holds the outside part; one connected piece, 0% overlap with another trail. Replaces the boundary-clipped exclude.",
           "min_share": 0.65
+        },
+        {
+          "name": "Sentier des Poètes",
+          "source": "https://baliseqc.ca/3S/explorer/saguenay-lac-saint-jean/parc-national-du-fjord-du-saguenay-LR0261",
+          "reason": "Whole route (N3, default 75% floor): Rando Québec / Balise lists the Sentier des Poètes for Fjord-du-Saguenay National Park. OSM route relation r9283120 has one member, way 111438449 (5.43 mi, a section of the same path the Sentier Les Caps relation uses, as already published). The park polygon clips it; 4.59 mi (84.5%) lie inside and 0.84 mi run outside the polygon, unowned by any other area polygon. Closes a boundary-clip break so the trail is one connected piece (R5: individual review of the 0.84 mi outside)."
         }
       ],
       "province": "qc",
@@ -11997,6 +12063,13 @@
     },
     {
       "id": "parc-national-des-monts-valin-ca-qc",
+      "whole_route": [
+        {
+          "name": "Des Plateaux",
+          "source": "https://baliseqc.ca/3S/explorer/saguenay-lac-saint-jean/parc-national-des-monts-valin-LR0260",
+          "reason": "Whole route (N3, default 75% floor): Rando Québec / Balise lists the Des Plateaux trail of Monts-Valin National Park. The park polygon clips OSM way 427824461 (3.40 mi); 3.36 mi (99%) lie inside and no other area polygon holds the outside 0.04 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "qc",
       "state": "Canada",
       "relation_id": 8388316,
@@ -17322,6 +17395,13 @@
     },
     {
       "id": "refuge-d-oiseaux-migrateurs-de-philipsburg-ca-qc",
+      "whole_route": [
+        {
+          "name": "Sentier rouge (Tangara écarlate)",
+          "source": "https://birdprotectionquebec.org/sanctuary/philipsburg-george-h-montgomery-bird-sanctuary/",
+          "reason": "Whole route (N3, default 75% floor): Bird Protection Quebec's sanctuary page describes the well-marked trails of the Philipsburg bird sanctuary, including trails crossing the neighbouring Steiche land that visitors may use; AllTrails lists the Philipsburg Bird Sanctuary Red Loop (403 to automation). The OSM red trail (3 ways, 1.99 mi) is clipped by the refuge polygon; 1.76 mi (88%) lie inside and no other area polygon holds the outside 0.23 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "qc",
       "state": "Canada",
       "relation_id": 20670846,
@@ -17366,6 +17446,20 @@
     },
     {
       "id": "reserve-ecologique-de-la-foret-la-blanche-ca-qc",
+      "remnant_drop": [
+        {
+          "name": "La Prucheraie",
+          "source": "https://baliseqc.ca/3S/explorer/outaouais/reserve-ecologique-de-la-foret-la-blanche-LR0472",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.005 mi piece of the OSM La Prucheraie is deleted so the trail is one connected piece; the 0.50 mi main route is untouched. Source: Balise lists La Prucheraie (signed trail #5 of the reserve)."
+        }
+      ],
+      "whole_route": [
+        {
+          "name": "L'Orignal",
+          "source": "https://baliseqc.ca/3S/explorer/outaouais/reserve-ecologique-de-la-foret-la-blanche-LR0472",
+          "reason": "Whole route (N3, default 75% floor): Rando Québec / Balise lists L'Orignal (4 km return) in the Forêt-la-Blanche ecological reserve. The reserve polygon clips OSM way 1077791582 (1.28 mi); 1.20 mi (94%) lie inside and no other area polygon holds the outside 0.08 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "qc",
       "state": "Canada",
       "way_id": 892712946,

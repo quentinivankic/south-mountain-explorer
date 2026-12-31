@@ -1187,7 +1187,7 @@
     },
     "belcarra-regional-park-ca-bc": {
       "trail_count": 9,
-      "total_mi": 11.2,
+      "total_mi": 11.3,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -1211,7 +1211,7 @@
     },
     "cape-scott-provincial-park-ca-bc": {
       "trail_count": 4,
-      "total_mi": 17.6,
+      "total_mi": 18.6,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -1272,7 +1272,7 @@
     },
     "e-c-manning-provincial-park-ca-bc": {
       "trail_count": 28,
-      "total_mi": 124.0,
+      "total_mi": 125.0,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -1295,7 +1295,7 @@
     },
     "elk-lakes-provincial-park-ca-bc": {
       "trail_count": 8,
-      "total_mi": 14.9,
+      "total_mi": 15.0,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Mount Foch Route",
@@ -1330,7 +1330,7 @@
     },
     "golden-ears-provincial-park-ca-bc": {
       "trail_count": 22,
-      "total_mi": 51.2,
+      "total_mi": 50.9,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Hanging Valley Route"
@@ -1396,7 +1396,7 @@
     },
     "kootenay-national-park-ca-bc": {
       "trail_count": 18,
-      "total_mi": 80.1,
+      "total_mi": 80.3,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Rockwall Trail"
@@ -1451,7 +1451,7 @@
     },
     "lynn-headwaters-regional-park-ca-bc": {
       "trail_count": 15,
-      "total_mi": 22.9,
+      "total_mi": 23.1,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -1476,7 +1476,7 @@
     },
     "mount-assiniboine-provincial-park-ca-bc": {
       "trail_count": 15,
-      "total_mi": 23.0,
+      "total_mi": 23.1,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Mount Cautley Route",
@@ -1557,7 +1557,7 @@
     },
     "mount-seymour-provincial-park-ca-bc": {
       "trail_count": 12,
-      "total_mi": 17.1,
+      "total_mi": 17.2,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Upper Perimeter Route"
@@ -1642,7 +1642,7 @@
     },
     "pacific-spirit-regional-park-ca-bc": {
       "trail_count": 17,
-      "total_mi": 21.9,
+      "total_mi": 22.2,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -1711,7 +1711,7 @@
     },
     "strathcona-provincial-park-ca-bc": {
       "trail_count": 32,
-      "total_mi": 114.5,
+      "total_mi": 114.4,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Albert Edward Route",
@@ -2318,7 +2318,7 @@
     },
     "goldstream-provincial-park-ca-bc": {
       "trail_count": 5,
-      "total_mi": 6.4,
+      "total_mi": 6.5,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -3175,7 +3175,7 @@
     },
     "gowlland-tod-provincial-park-ca-bc": {
       "trail_count": 4,
-      "total_mi": 6.9,
+      "total_mi": 7.0,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -3243,7 +3243,7 @@
     },
     "gladstone-provincial-park-ca-bc": {
       "trail_count": 3,
-      "total_mi": 13.8,
+      "total_mi": 13.9,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -3404,7 +3404,7 @@
     },
     "ancient-forest-chun-t-oh-whudujut-provincial-park-ca-bc": {
       "trail_count": 2,
-      "total_mi": 8.5,
+      "total_mi": 9.4,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -3490,7 +3490,7 @@
     },
     "south-chilcotin-mountains-provincial-park-ca-bc": {
       "trail_count": 14,
-      "total_mi": 76.6,
+      "total_mi": 78.7,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -3517,7 +3517,7 @@
     },
     "stone-mountain-provincial-park-ca-bc": {
       "trail_count": 4,
-      "total_mi": 11.8,
+      "total_mi": 12.0,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -4492,7 +4492,7 @@
     },
     "garibaldi-provincial-park-ca-bc": {
       "trail_count": 15,
-      "total_mi": 50.4,
+      "total_mi": 50.6,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Elfin Lakes Trail",
@@ -4623,7 +4623,7 @@
     },
     "juan-de-fuca-provincial-park-ca-bc": {
       "trail_count": 2,
-      "total_mi": 20.9,
+      "total_mi": 21.0,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Juan de Fuca Marine Trail"
@@ -4653,7 +4653,7 @@
     },
     "capilano-river-regional-park-ca-bc": {
       "trail_count": 3,
-      "total_mi": 3.1,
+      "total_mi": 3.0,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [

@@ -12014,11 +12014,6 @@
           "source": "https://baliseqc.ca/3S/explorer/saguenay-lac-saint-jean/parc-national-du-fjord-du-saguenay-LR0261",
           "reason": "Whole route (N3, lowered floor 65%): the park's iconic Baie-Éternité hike to the Cap-Trinité statue (OSM route relation r9283121, 2.02 mi). Rando Québec / Balise lists it for the park (6.8 km return) and Quebec Spirit, Canada Spirit and Arpente name it. 70% of the route lies inside the polygon; no other area polygon holds the outside part; one connected piece, 0% overlap with another trail. Replaces the boundary-clipped exclude.",
           "min_share": 0.65
-        },
-        {
-          "name": "Sentier des Poètes",
-          "source": "https://baliseqc.ca/3S/explorer/saguenay-lac-saint-jean/parc-national-du-fjord-du-saguenay-LR0261",
-          "reason": "Whole route (N3, default 75% floor): Rando Québec / Balise lists the Sentier des Poètes for Fjord-du-Saguenay National Park. OSM route relation r9283120 has one member, way 111438449 (5.43 mi, a section of the same path the Sentier Les Caps relation uses, as already published). The park polygon clips it; 4.59 mi (84.5%) lie inside and 0.84 mi run outside the polygon, unowned by any other area polygon. Closes a boundary-clip break so the trail is one connected piece (R5: individual review of the 0.84 mi outside)."
         }
       ],
       "province": "qc",

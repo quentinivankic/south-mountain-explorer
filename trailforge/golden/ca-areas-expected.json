@@ -552,7 +552,7 @@
     },
     "waterton-lakes-national-park-ca-ab": {
       "trail_count": 25,
-      "total_mi": 92.8,
+      "total_mi": 93.2,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Lost Lake Route",
@@ -621,7 +621,7 @@
     },
     "peter-lougheed-provincial-park-ca-ab": {
       "trail_count": 32,
-      "total_mi": 88.8,
+      "total_mi": 88.9,
       "total_mi_tolerance": 0.05,
       "required_names": [
         "Arethusa Cirque Route",
@@ -684,7 +684,7 @@
     },
     "elbow-sheep-wildland-provincial-park-ca-ab": {
       "trail_count": 18,
-      "total_mi": 68.4,
+      "total_mi": 68.3,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -831,7 +831,7 @@
     },
     "bow-valley-provincial-park-ca-ab": {
       "trail_count": 7,
-      "total_mi": 7.0,
+      "total_mi": 7.2,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -923,7 +923,7 @@
     },
     "glenbow-ranch-provincial-park-ca-ab": {
       "trail_count": 4,
-      "total_mi": 5.9,
+      "total_mi": 6.2,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -1013,7 +1013,7 @@
     },
     "spray-valley-provincial-park-ca-ab": {
       "trail_count": 10,
-      "total_mi": 27.9,
+      "total_mi": 28.0,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -1129,7 +1129,7 @@
     },
     "bow-valley-wildland-provincial-park-ca-ab": {
       "trail_count": 11,
-      "total_mi": 37.4,
+      "total_mi": 37.8,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -3701,7 +3701,7 @@
     },
     "bluerock-wildland-provincial-park-ca-ab": {
       "trail_count": 3,
-      "total_mi": 9.2,
+      "total_mi": 9.6,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -3742,7 +3742,7 @@
     },
     "brown-lowery-provincial-park-ca-ab": {
       "trail_count": 4,
-      "total_mi": 3.3,
+      "total_mi": 3.5,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -4085,7 +4085,7 @@
     },
     "ann-and-sandy-cross-conservation-area-ca-ab": {
       "trail_count": 4,
-      "total_mi": 4.8,
+      "total_mi": 4.7,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -4096,7 +4096,7 @@
     },
     "bunchberry-meadows-ca-ab": {
       "trail_count": 2,
-      "total_mi": 4.8,
+      "total_mi": 4.9,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [

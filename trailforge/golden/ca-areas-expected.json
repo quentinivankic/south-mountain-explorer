@@ -2460,7 +2460,7 @@
     },
     "parc-national-de-forillon-ca-qc": {
       "trail_count": 10,
-      "total_mi": 29.3,
+      "total_mi": 29.2,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -2538,7 +2538,7 @@
     },
     "parc-national-de-la-yamaska-ca-qc": {
       "trail_count": 6,
-      "total_mi": 9.2,
+      "total_mi": 9.3,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -2678,7 +2678,7 @@
     },
     "parc-national-du-mont-megantic-ca-qc": {
       "trail_count": 14,
-      "total_mi": 36.2,
+      "total_mi": 36.3,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -3615,7 +3615,7 @@
     },
     "reserve-ecologique-de-la-foret-la-blanche-ca-qc": {
       "trail_count": 4,
-      "total_mi": 4.2,
+      "total_mi": 4.3,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [
@@ -3626,7 +3626,7 @@
     },
     "refuge-d-oiseaux-migrateurs-de-philipsburg-ca-qc": {
       "trail_count": 2,
-      "total_mi": 2.9,
+      "total_mi": 3.1,
       "total_mi_tolerance": 0.05,
       "required_names": [],
       "forbidden_names": [

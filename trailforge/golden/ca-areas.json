@@ -5253,6 +5253,13 @@
     },
     {
       "id": "waterton-lakes-national-park-ca-ab",
+      "whole_route": [
+        {
+          "name": "Avion Ridge Trail",
+          "source": "https://trailpeak.com/trails/avion-ridge-near-waterton-park-gate-ab-1344",
+          "reason": "Whole route (N3): the park polygon clips the OSM Avion Ridge Trail; 3.33 of 3.77 mi (89%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: TrailPeak describes Avion Ridge as a classic signed Waterton trail from Red Rock Canyon; Parks Canada page could not be matched to it; OSM ways 376450706, 376450714, 589329463, 589329464. 0.43 mi of the route lies outside the polygon."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "relation_id": 6395476,
@@ -5483,6 +5490,13 @@
     },
     {
       "id": "peter-lougheed-provincial-park-ca-ab",
+      "whole_route": [
+        {
+          "name": "Ptarmigan Cirque Trail",
+          "source": "https://albertaparks.ca/parks/kananaskis/kananaskis-country/advisories-public-safety/trail-reports/peter-lougheed/ptarmigan-cirque-interpretive/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Ptarmigan Cirque Trail; 1.33 of 1.38 mi (97%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Alberta Parks trail report describes the Ptarmigan Cirque Interpretive trail from Highwood Meadows; OSM ways 24852242, 24852251, 24852323, 179657718, 629314394. 0.05 mi of the route lies outside the polygon."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "relation_id": 6365008,
@@ -5965,6 +5979,13 @@
     },
     {
       "id": "spray-valley-provincial-park-ca-ab",
+      "whole_route": [
+        {
+          "name": "Ribbon Creek Trail",
+          "source": "https://albertaparks.ca/parks/kananaskis/kananaskis-country/advisories-public-safety/trail-reports/kananaskis-valley/ribbon-creek-summer/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Ribbon Creek Trail; 4.01 of 4.11 mi (97%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Alberta Parks trail report describes the Ribbon Creek trail (8.8 km one way to Ribbon Falls); OSM ways 378815539 and 9 more same-name ways. 0.10 mi of the route lies outside the polygon."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "relation_id": 6364994,
@@ -6165,6 +6186,23 @@
     },
     {
       "id": "bow-valley-wildland-provincial-park-ca-ab",
+      "whole_route": [
+        {
+          "name": "Skogan Pass Track",
+          "source": "https://albertaparks.ca/parks/kananaskis/kananaskis-country/advisories-public-safety/trail-reports/kananaskis-valley/skogan-pass-summer/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Skogan Pass Track; 5.05 of 5.21 mi (97%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Alberta Parks trail report describes the Skogan Pass route from Ribbon Creek to Highway 1; OSM ways 24851679. 0.16 mi of the route lies outside the polygon."
+        },
+        {
+          "name": "Heart Mountain Trail",
+          "source": "https://albertaparks.ca/parks/kananaskis/bow-valley-wpp/trails/heart-mountain/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Heart Mountain Trail; 4.49 of 4.60 mi (98%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Alberta Parks lists the Heart Mountain trail in Bow Valley Wildland Provincial Park; OSM ways 24851687. 0.11 mi of the route lies outside the polygon."
+        },
+        {
+          "name": "Lady MacDonald Trail",
+          "source": "https://www.albertaparks.ca/parks/kananaskis/kananaskis-country/advisories-public-safety/trail-reports/canmore-and-area/lady-macdonald/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Lady MacDonald Trail; 1.89 of 2.04 mi (93%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Alberta Parks trail report describes the Lady MacDonald trail from the Cougar Creek trailhead in Canmore; OSM ways 232263570. 0.15 mi of the route lies outside the polygon."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "relation_id": 6364530,
@@ -6583,6 +6621,13 @@
     },
     {
       "id": "elbow-sheep-wildland-provincial-park-ca-ab",
+      "remnant_drop": [
+        {
+          "name": "Mist Creek Trail",
+          "source": "https://www.albertaparks.ca/parks/kananaskis/bluerock-wpp/",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.08 mi piece of the OSM Mist Creek Trail, 155 m from the main route, is deleted so the trail is one connected piece; the main route (5.57 mi) is untouched. Source: Alberta Parks lists the Mist Creek Trail on its Sheep Valley Trails Map (Bluerock and Elbow-Sheep pages); OSM ways 24836080."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "relation_id": 6364868,
@@ -7029,6 +7074,13 @@
     },
     {
       "id": "bow-valley-provincial-park-ca-ab",
+      "whole_route": [
+        {
+          "name": "Flowing Water Interpretive",
+          "source": "https://www.albertaparks.ca/parks/kananaskis/kananaskis-country/advisories-public-safety/trail-reports/bow-valley/flowing-water-interpretive/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Flowing Water Interpretive; 0.72 of 0.83 mi (87%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Alberta Parks trail report describes the Flowing Water Interpretive trail from the Willow Rock area; OSM ways 24851667, 24851689. 0.11 mi of the route lies outside the polygon."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "relation_id": 6364810,
@@ -7606,6 +7658,13 @@
     },
     {
       "id": "glenbow-ranch-provincial-park-ca-ab",
+      "whole_route": [
+        {
+          "name": "Bow River Loop",
+          "source": "https://albertaparks.ca/parks/kananaskis/kananaskis-country/advisories-public-safety/trail-reports/glenbow-ranch/bow-river-loop/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Bow River Loop; 2.74 of 3.00 mi (91%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Alberta Parks trail report describes the Bow River Loop in Glenbow Ranch Provincial Park; OSM ways 481655454 to 481655456. 0.26 mi of the route lies outside the polygon."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "relation_id": 6367690,
@@ -17731,6 +17790,20 @@
     },
     {
       "id": "bluerock-wildland-provincial-park-ca-ab",
+      "whole_route": [
+        {
+          "name": "Bluerock Creek Trail",
+          "source": "https://www.albertaparks.ca/parks/kananaskis/bluerock-wpp/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Bluerock Creek Trail; 3.92 of 4.39 mi (89%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Alberta Parks lists the Bluerock Creek Trail on the Bluerock Wildland Provincial Park page (Sheep Valley Trails Map); OSM ways 445602235. 0.46 mi of the route lies outside the polygon."
+        }
+      ],
+      "remnant_drop": [
+        {
+          "name": "Death Valley Trail",
+          "source": "https://www.albertaparks.ca/parks/kananaskis/bluerock-wpp/",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.03 mi piece of the OSM Death Valley Trail, 795 m from the main route, is deleted so the trail is one connected piece; the main route (3.71 mi) is untouched. Source: Alberta Parks lists the Death Valley Trail on the Bluerock Wildland Provincial Park page (Sheep Valley Trails Map); OSM ways 24834891, 390297149, 907902068."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "relation_id": 6364869,
@@ -17895,6 +17968,13 @@
     },
     {
       "id": "brown-lowery-provincial-park-ca-ab",
+      "whole_route": [
+        {
+          "name": "Lookout",
+          "source": "https://www.trailforks.com/trails/lookout-trail-749834/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Lookout; 0.84 of 1.03 mi (82%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Trailforks lists the 2 km Lookout hiking trail in Brown-Lowery Provincial Park; the Alberta Parks park-notes PDF (albertaparks.ca/media/5750243/brown-lowery-pp-park-notes.pdf) could not be read here; OSM ways 987540351. 0.19 mi of the route lies outside the polygon."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "way_id": 428124524,
@@ -17939,6 +18019,13 @@
     },
     {
       "id": "kootenay-plains-ecological-reserve-ca-ab",
+      "whole_route": [
+        {
+          "name": "Siffleur Falls Trail",
+          "source": "https://albertaparks.ca/parks/central/kootenay-plains-er/trails/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Siffleur Falls Trail; 4.34 of 4.39 mi (99%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Alberta Parks lists the Siffleur Falls trail (4 km one way) for the Kootenay Plains Ecological Reserve; OSM ways 220963082 to 220963086. 0.05 mi of the route lies outside the polygon."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "relation_id": 6395386,
@@ -19917,6 +20004,13 @@
     },
     {
       "id": "ann-and-sandy-cross-conservation-area-ca-ab",
+      "remnant_drop": [
+        {
+          "name": "Fescue Trail",
+          "source": "https://www.crossconservation.org/visit/blog/general-1/information-recent-trail-closures-changes-25/",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.07 mi piece of the OSM Fescue Trail, 36 m from the main route, is deleted so the trail is one connected piece; the main route (2.17 mi) is untouched. Source: the Ann & Sandy Cross Conservation Area names its Fescue Trail in a trail-changes notice; OSM ways 505199038, 1460413710."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "way_id": 223936608,
@@ -19951,6 +20045,13 @@
     },
     {
       "id": "bunchberry-meadows-ca-ab",
+      "whole_route": [
+        {
+          "name": "Tamarack Trail",
+          "source": "https://adventurealberta.ca/bunchberry-meadows-conservation-area/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Tamarack Trail; 2.03 of 2.10 mi (97%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Adventure Alberta lists the signed 3.33 km Tamarack Trail at Bunchberry Meadows; OSM ways 968562726 and 980396337. 0.07 mi of the route lies outside the polygon."
+        }
+      ],
       "province": "ab",
       "state": "Canada",
       "way_id": 778605355,

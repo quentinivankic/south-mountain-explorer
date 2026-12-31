@@ -9480,6 +9480,20 @@
     },
     {
       "id": "wells-gray-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Placid Lake Trail",
+          "source": "https://trailpeak.com/trails/Placid-Lake-Trail-near-Clearwater-BC-6457",
+          "reason": "Whole route (N3): the park polygon clips the OSM Placid Lake Trail; 3.17 of 3.28 mi (97%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: TrailPeak lists the Placid Lake Trail from the Clearwater Valley Road trailhead in Wells Gray Park; OSM ways 434568127, 434568128. BC Parks does not name it."
+        }
+      ],
+      "remnant_drop": [
+        {
+          "name": "Lakeshore Trail",
+          "source": "https://trailpeak.com/trails/lakeshorechain-meadows-trail-near-clearwater-bc-1952",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.04 mi piece of the OSM Lakeshore Trail is deleted so the trail is one connected piece; the main route is untouched. Source: TrailPeak lists the Lakeshore trail from the Clearwater Lake campsite in Wells Gray Park; OSM ways 179108351, 121991331, 347356238."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2233392,
@@ -13388,6 +13402,13 @@
     },
     {
       "id": "wittys-lagoon-regional-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Lagoon Trail",
+          "source": "https://www.victoriatrails.com/trails/wittys-lagoon/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Lagoon Trail; 1.06 of 1.10 mi (96%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Victoria Trails describes the Lagoon Trail at Witty's Lagoon Regional Park; OSM ways 568807337 and 48 more same-name ways."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 6603863,
@@ -13415,6 +13436,18 @@
     },
     {
       "id": "thetis-lake-regional-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Bellamy Trail",
+          "source": "https://www.gaiagps.com/hike/512281/bellamy-trail-loop/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Bellamy Trail; 2.18 of 2.80 mi (78%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Gaia GPS lists the Bellamy Trail Loop in Thetis Lake Regional Park (CRD); OSM ways 41553374, 1462915966. 0.61 mi of the route lies outside the polygon."
+        },
+        {
+          "name": "Mount Work Connector",
+          "source": "https://www.gaiagps.com/hike/trail/canada/british-columbia/thetis-lake-regional-park/mount-work-connector/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Mount Work Connector; 0.99 of 1.15 mi (86%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: Gaia GPS lists the 1.2 mi Mount Work Connector in Thetis Lake Regional Park (foot, bicycle and horse); OSM ways 903244983, 1255163056 to 1255163061, 1255163064."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 1793712,
@@ -15029,6 +15062,13 @@
     },
     {
       "id": "tantalus-provincial-park-ca-bc",
+      "whole_route": [
+        {
+          "name": "Lake Lovely Water Trail",
+          "source": "https://bcparks.ca/tantalus-park/",
+          "reason": "Whole route (N3): the park polygon clips the OSM Lake Lovely Water Trail; 2.43 of 3.11 mi (78%) lie inside it and no other area polygon holds the outside part. Closes a boundary-clip break so the trail is one connected piece. Source: BC Parks Tantalus page describes the 6.5 km hike to Lake Lovely Water, reached by boat across the Squamish River; OSM ways 527631375, 527631376. 0.68 mi of the route lies outside the polygon (the river-side trailhead)."
+        }
+      ],
       "province": "bc",
       "state": "Canada",
       "relation_id": 2226821,

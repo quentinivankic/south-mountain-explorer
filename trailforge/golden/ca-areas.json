@@ -10391,6 +10391,11 @@
           "source": "https://www.openstreetmap.org/way/775845106",
           "reason": "Whole route (M2, curated, min_share 0.5): the park polygon holds 64% of the single OSM way Fitzsimmons Trail (3.37 mi, sac_scale=mountain_hiking); the outside part lies in no other named area polygon. Same precedent as Cape Chignecto and Wedgemount. OSM only; no agency page is readable by automation.",
           "min_share": 0.5
+        },
+        {
+          "name": "Donevan Trail",
+          "source": "https://parks.canada.ca/pn-np/on/1000/activ/calendrier-even-calendar/4bcd9b1d-0684-494f-88b9-2ee55083ffc4",
+          "reason": "Whole route (N3, default 75% floor): a Parks Canada page for the Donevan Day guided hike names the Donevan Trail at Landons Bay, protected as part of Thousand Islands National Park. The park polygon clips the OSM Donevan Trail (2 footway ways, foot=yes, motor_vehicle=no; 2.60 mi); 2.41 mi (92.9%) lie inside and no other area polygon holds the outside 0.19 mi. Closes a boundary-clip break."
         }
       ],
       "province": "on",
@@ -10650,6 +10655,13 @@
     },
     {
       "id": "frontenac-provincial-park-ca-on",
+      "whole_route": [
+        {
+          "name": "Slide Lake Loop",
+          "source": "https://www.ontarioparks.ca/park/frontenac/activities",
+          "reason": "Whole route (N3, default 75% floor): the Ontario Parks activities page lists the Slide Lake Loop (21 km, 8 hour loop plus the approach hike). The park polygon clips the OSM Slide Lake Loop (11.70 mi, footway/path ways named Slide Lake Loop, no motor, piste or bike tags); 10.46 mi (89.4%) lie inside and 1.24 mi run outside the polygon, held by no other area polygon. Closes a boundary-clip break (R5: individual review of the 1.24 mi outside)."
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "way_id": 540578708,
@@ -10740,6 +10752,13 @@
     },
     {
       "id": "bon-echo-provincial-park-ca-on",
+      "whole_route": [
+        {
+          "name": "The Shield Trail",
+          "source": "https://www.ontarioparks.ca/park/bonecho/activities",
+          "reason": "Whole route (N3, default 75% floor): the Ontario Parks activities page lists the Shield Trail (4.8 km loop). The park polygon clips the OSM Shield Trail (2.51 mi) at the loop closure; 2.42 mi (96.5%) lie inside and no other area polygon holds the outside 0.09 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "relation_id": 903798,
@@ -10774,6 +10793,13 @@
     },
     {
       "id": "arrowhead-provincial-park-ca-on",
+      "whole_route": [
+        {
+          "name": "Homesteader Trail",
+          "source": "https://www.ontarioparks.ca/park/arrowhead/activities",
+          "reason": "Whole route (N3, default 75% floor): the Ontario Parks activities page lists the Homesteaders Trail (2.8 km). The park polygon clips the OSM Homesteader Trail (1.64 mi); 1.38 mi (84.1%) lie inside and the outside 0.26 mi is held by no other area polygon. Closes a boundary-clip break."
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "relation_id": 14401541,
@@ -10806,6 +10832,18 @@
     },
     {
       "id": "sleeping-giant-provincial-park-ca-on",
+      "whole_route": [
+        {
+          "name": "Kabeyun Trail",
+          "source": "https://www.ontarioparks.ca/park/sleepinggiant/activities",
+          "reason": "Whole route (N3, default 75% floor): the Ontario Parks activities page describes the Kabeyun Trail (main trail from the South Kabeyun trailhead, connecting to the Sawyer Bay and Talus Lake trails). The park polygon clips the OSM Kabeyun Trail (22.44 mi, highway=path/footway, sac_scale=hiking, foot=yes, no piste or motor tags); 21.84 mi (97.4%) lie inside and 0.60 mi run outside the polygon, held by no other area polygon. Closes a boundary-clip break (R5: individual review of the 0.60 mi outside)."
+        },
+        {
+          "name": "Ravine Lake Nature Trail",
+          "source": "https://www.ontarioparks.ca/park/sleepinggiant/activities",
+          "reason": "Whole route (N3, default 75% floor): the Ontario Parks activities page lists the Ravine Lake Nature Trail (1.9 km loop). The park polygon clips the OSM route (0.94 mi); 0.84 mi (89.7%) lie inside and no other area polygon holds the outside 0.10 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "relation_id": 11801920,
@@ -11011,6 +11049,18 @@
     },
     {
       "id": "sandbanks-provincial-park-ca-on",
+      "whole_route": [
+        {
+          "name": "Lakeview Trail",
+          "source": "https://www.ontarioparks.ca/park/sandbanks/activities",
+          "reason": "Whole route (N3, default 75% floor): the Ontario Parks activities page lists the Lakeview Trail (2.4 km one way). The park polygon clips the OSM Lakeview Trail (2.19 mi) at its end; 2.18 mi (99.4%) lie inside and no other area polygon holds the outside 0.01 mi. Closes a boundary-clip break so the trail is one connected piece."
+        },
+        {
+          "name": "Richardson Trail",
+          "source": "https://www.ontarioparks.ca/park/sandbanks/activities",
+          "reason": "Whole route (N3, default 75% floor): the Ontario Parks activities page lists Richardson's Trail (1 km one way). The park polygon clips the OSM Richardson Trail (0.67 mi); 0.62 mi (92%) lie inside and no other area polygon holds the outside 0.05 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "relation_id": 2582425,
@@ -11077,6 +11127,14 @@
     },
     {
       "id": "awenda-provincial-park-ca-on",
+      "whole_route": [
+        {
+          "name": "Robitaille Homestead Trail",
+          "source": "https://www.ontarioparks.ca/park/awenda/activities",
+          "reason": "Whole route (M2, curated, min_share 0.5): the Ontario Parks activities page lists the Robitaille Homestead Trail (3 km return, linear, easy). The park polygon holds 61.5% of the OSM route (0.59 of 0.96 mi, 3 pieces); the outside 0.37 mi is held by no other area polygon. Same lowered-floor precedent as Fitzsimmons Trail and Cape Chignecto. Closes a boundary-clip break so the trail is one connected piece.",
+          "min_share": 0.5
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "relation_id": 14397953,
@@ -17288,6 +17346,13 @@
     },
     {
       "id": "voyageur-provincial-park-ca-on",
+      "whole_route": [
+        {
+          "name": "Wàwàshkeshì Trail",
+          "source": "https://www.ontarioparks.ca/park/voyageur/activities",
+          "reason": "Whole route (N3, default 75% floor): the Ontario Parks activities page lists the Wàwàshkeshì Trail (3.6 km loop). The park polygon clips the OSM route (1.85 mi); 1.67 mi (90.3%) lie inside and the outside 0.18 mi is held by no other area polygon. Closes a boundary-clip break."
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "relation_id": 14194596,
@@ -17332,6 +17397,13 @@
     },
     {
       "id": "torrance-barrens-conservation-reserve-ca-on",
+      "whole_route": [
+        {
+          "name": "Pine Ridge Loop Trail",
+          "source": "https://www.discovermuskoka.ca/listings/torrance-barrens-455/",
+          "reason": "Whole route (N3, default 75% floor): Discover Muskoka describes three marked trails in Torrance Barrens, matching the three OSM trails (no agency trail list is published; the name is not verified against a written agency list, as in the area's curation note). The reserve polygon clips the OSM Pine Ridge Loop Trail (2.44 mi); 2.41 mi (98.6%) lie inside and no other area polygon holds the outside 0.03 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "relation_id": 14993007,
@@ -18720,6 +18792,13 @@
     },
     {
       "id": "depot-lakes-conservation-area-ca-on",
+      "whole_route": [
+        {
+          "name": "Lookout Trail",
+          "source": "https://media-002-ca.cdn.govstack.com/quinteconservation-013-ca/media/w5nhlreh/2025-depot-lakes-conservation-area-and-campground-brochure.pdf",
+          "reason": "Whole route (N3, default 75% floor): the Quinte Conservation brochure lists the Lookout Trail (1.5 km). The conservation-area polygon clips the OSM Lookout Trail (1.04 mi); 1.01 mi (97%) lie inside and no other area polygon holds the outside 0.03 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "way_id": 591107644,
@@ -19149,6 +19228,13 @@
     },
     {
       "id": "shade-s-mills-conservation-area-ca-on",
+      "remnant_drop": [
+        {
+          "name": "Woodlands Trail",
+          "source": "https://grandriver-001-ca.govstack.com/media/2pfftwgl/shadestearoff-2025-web.pdf",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): a separate 0.055 mi piece of the OSM Woodlands Trail is deleted so the trail is one connected piece; the 0.90 mi main route is untouched. Source: the GRCA Shade's Mills trail map lists the Woodlands trail (green)."
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "way_id": 1187896929,
@@ -19193,6 +19279,13 @@
     },
     {
       "id": "florian-diamante-nature-reserve-ncc-ca-on",
+      "whole_route": [
+        {
+          "name": "Noah Garno Trail",
+          "source": "https://www.openstreetmap.org/way/1084115036",
+          "reason": "Whole route (N3, default 75% floor): OSM way 1084115036 and its sibling ways carry name=Noah Garno Trail and operator=Nature Conservancy of Canada; the Ontario Trails page for the reserve (ontariotrails.on.ca/trail/florian-dimante-nature-reserve-trails) did not load for automation, and no NCC page is readable. The reserve polygon clips the OSM route (1.42 mi); 1.27 mi (89.3%) lie inside and the outside 0.15 mi is held by no other area polygon. Closes a boundary-clip break."
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "relation_id": 14378219,
@@ -22192,6 +22285,13 @@
     },
     {
       "id": "royal-botanical-gardens-ca-on",
+      "whole_route": [
+        {
+          "name": "Hopkins trail",
+          "source": "https://www.rbg.ca/visit/gardens-and-trails/nature-trails/",
+          "reason": "Whole route (N3, default 75% floor): RBG's nature-trail pages and Arboretum trail guide name the Hopkins trail (named in the area's curation; the rbg.ca page and PDF guides could not be text-checked by automation for this name; OSM ways 391695348-391695351 carry name=Hopkins trail, foot=yes or permissive, bicycle and horse no). The RBG polygon clips the OSM route (0.74 mi); 0.67 mi (94%) lie inside and no other area polygon holds the outside 0.04 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "on",
       "state": "Canada",
       "relation_id": 18431920,

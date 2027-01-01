@@ -48,6 +48,7 @@ import ca_adopt_ways  # noqa: E402
 import ca_boundary_parts  # noqa: E402
 import ca_hiking_tag_wins  # noqa: E402
 import ca_leg_merge  # noqa: E402
+import ca_join_unnamed  # noqa: E402
 import ca_park_boundary  # noqa: E402
 import ca_trail_filter  # noqa: E402
 import ca_way_name_override  # noqa: E402
@@ -245,6 +246,28 @@ def _check_leg_merges(aid: str, entry: dict[str, Any]) -> None:
     if stale:
         raise CaError(f"{aid}: leg_merges legs are still named by trail_name_fixes/keep_trails/exclude_trails: "
                       f"{sorted(stale)[:4]}")
+def _check_join_unnamed(aid: str, entry: dict[str, Any]) -> None:
+    """Opt-in: append listed unnamed OSM ways to one named assembled trail (scripts/ca_join_unnamed.py)."""
+    if "join_unnamed" not in entry:
+        return
+    try:
+        items = ca_join_unnamed.validate_join_unnamed(entry["join_unnamed"], f"{aid}: join_unnamed")
+    except ca_join_unnamed.JoinError as error:
+        raise CaError(str(error)) from None
+    listed = {i for e in items for i in e["way_ids"]}
+    other = {i for key in ("adopt_ways", "hiking_tag_wins") for e in entry.get(key, []) for i in e.get("way_ids", [])}
+    other |= {i for e in entry.get("way_name_overrides", []) for i in e.get("way_ids", [])}
+    if listed & other:
+        raise CaError(f"{aid}: join_unnamed and adopt_ways/hiking_tag_wins/way_name_overrides both list way ids "
+                      f"{sorted(listed & other)[:6]}")
+    gone = {str(x["id"]).split(":", 1)[1] for x in entry.get("exclude_trails", [])
+            if str(x.get("id", "")).startswith(("n:", "n*:"))}
+    stale = {e["trail"] for e in items} & gone
+    if stale:
+        raise CaError(f"{aid}: join_unnamed trails are excluded by exclude_trails (stale entry): {sorted(stale)[:4]}")
+    legs = {leg["name"] for e in entry.get("leg_merges", []) for leg in e["legs"]}
+    if {e["trail"] for e in items} & legs:
+        raise CaError(f"{aid}: join_unnamed names a trail that leg_merges replaces")
 def apply_leg_merge_id_plan(aid: str, geom: dict[str, Any], merges: list[dict[str, Any]], live_path: Path) -> None:
     """Registry `leg_merges` id plan: each merged trail must carry its planned `new_id`, none of the dropped
     `old_ids` may remain, and when the area is already live its trail ids must be the plan's "before" (every old
@@ -300,7 +323,7 @@ def _check_remnant_drop(aid: str, entry: dict[str, Any]) -> None:
 CONTAINER_EXCLUSIVE = ("boundary_by_id", "dedupe_ring_way", "keep_park_boundary", "park_boundary", "span_waiver",
                        "small_polygon_waiver", "whole_route", "adopt_ways", "hiking_tag_wins", "way_name_overrides",
                        "leg_merges", "accept_gap", "keep_superroute", "remnant_drop", "center_cluster",
-                       "boundary_parts")
+                       "boundary_parts", "join_unnamed")
 def _check_container_from_routes(aid: str, entry: dict[str, Any]) -> None:
     """Opt-in: the area is a ROUTE (relation_id = the anchor route relation), its container derived from the listed
     member ways (trailforge/assemble/areas.py ca_route_container). Long-distance rules stay in force: no listed
@@ -535,6 +558,7 @@ def load_registry(path: Path = REGISTRY_PATH) -> dict[str, Any]:
         _check_hiking_tag_wins(aid, entry)
         _check_way_name_overrides(aid, entry)
         _check_leg_merges(aid, entry)
+        _check_join_unnamed(aid, entry)
         _check_whole_route(aid, entry)
         _check_remnant_drop(aid, entry)
         _check_container_from_routes(aid, entry)

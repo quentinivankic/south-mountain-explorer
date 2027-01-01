@@ -173,6 +173,20 @@ if [ -n "$LM_COUNT" ]; then
   python3 ../scripts/ca_leg_merge.py --registry "$ROOT/trailforge/golden/ca-areas.json" --area-id "$AREA_ID" \
     --trails "data/aoi/$AREA_ID.trails.geojson" --removed "$A/removed.geojson" --report "$A/ca-leg-merge.json"
 fi
+# Optional join_unnamed (registry; relation- or way-backed): append the listed UNNAMED hiking-class OSM ways to ONE named
+# assembled trail whose pieces they connect (every gate fails closed; ANY failing entry fails the area). The live
+# geometry directory proves the ways are not another live trail's. Absent = this step does not run.
+JU_COUNT="$(jq -r --arg id "$AREA_ID" '.areas[] | select(.id == $id) | if has("join_unnamed") then (.join_unnamed | length | tostring) else empty end' \
+  "$ROOT_REGISTRY")"
+if [ -n "$JU_COUNT" ]; then
+  if [ "$JU_COUNT" = "0" ]; then
+    echo "SAFETY BLOCK: join_unnamed must be a non-empty list" >&2
+    exit 2
+  fi
+  python3 ../scripts/ca_join_unnamed.py --registry "$ROOT/trailforge/golden/ca-areas.json" --area-id "$AREA_ID" \
+    --pbf "data/aoi/$AREA_ID.osm.pbf" --trails "data/aoi/$AREA_ID.trails.geojson" --report "$A/ca-join-unnamed.json" \
+    --live-dir "$ROOT/public/areas/geom"
+fi
 # Canadian vocabulary + registry exclusions/fixes; its drops are appended to $A/removed.geojson.
 python3 ../scripts/ca_trail_filter.py --registry "$ROOT/trailforge/golden/ca-areas.json" --area-id "$AREA_ID" \
   --trails "data/aoi/$AREA_ID.trails.geojson" --removed "$A/removed.geojson" --report "$A/ca-filter.json"

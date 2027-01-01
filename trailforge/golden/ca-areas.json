@@ -12695,6 +12695,13 @@
     },
     {
       "id": "cypress-hills-interprovincial-park-west-block-ca-sk",
+      "whole_route": [
+        {
+          "name": "Meier Trail",
+          "source": "https://gotrails.app/parks/cypress-hills-interprovincial-park-west-block",
+          "reason": "Whole route (N3, default 75% floor): OSM way 255320091 (190 m, highway=track, name Meier Trail) bridges a 185 m boundary-clip break with both ends on the polygon edge. The route lists as Meier Trail (8.3 km on the GoTrails.app West Block page, fetched 2026-12-31; Sask Parks trail pages are JS-rendered and unreadable, and that aggregator reads OSM, so the way id is the evidence). It adds 0.14 mi outside the block polygon (about 94% stays inside) and that part is in no other area polygon. Replay on the 2026-12-30 extract: 2 pieces in 2 components to 1 piece in 1 component, 2.42 to 2.56 mi."
+        }
+      ],
       "province": "sk",
       "state": "Canada",
       "relation_id": 14686172,
@@ -12800,6 +12807,13 @@
     },
     {
       "id": "greenwater-lake-provincial-park-ca-sk",
+      "whole_route": [
+        {
+          "name": "Klinger's Trail",
+          "source": "https://www.tourismsaskatchewan.com/listings/3710/klingers-trail",
+          "reason": "Whole route (N3, default 75% floor): Tourism Saskatchewan listing for Klinger's Trail (8 km volunteer-funded trail linking Marean Lake and Greenwater Provincial Park over private and park land, fetched 2026-12-31). OSM way 1453740547 (16 m, highway=footway, name Klinger's Trail) bridges a 16 m boundary-clip break with both ends on the polygon edge; it adds 0.01 mi outside the park polygon (about 99% of the route stays inside) and that part is in no other area polygon. Replay on the 2026-12-30 extract: 5 pieces in 2 components to 2 pieces in 1 component, 3.33 to 3.34 mi."
+        }
+      ],
       "province": "sk",
       "state": "Canada",
       "way_id": 377882414,

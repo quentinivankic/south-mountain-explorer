@@ -56,7 +56,8 @@ OK_ACCESS = frozenset({"yes", "permissive", "designated"})
 BAN_PREFIXES = ("mtb:scale", "piste", "ski", "nordic", "snowmobile", "seasonal", "winter_road", "ice_road", "informal")
 LIFECYCLE = ("disused", "abandoned", "construction", "proposed", "planned", "demolished", "razed", "removed", "was")
 ACCESS_BASES = ("access", "foot", "bicycle", "motor_vehicle", "vehicle", "motorcar")
-PLACEHOLDER_HOST = re.compile(r"(^|\.)(example(\.[a-z]+)?|localhost|test|invalid|local|placeholder|tbd|todo)$")
+PLACEHOLDER_LABELS = frozenset({"example", "localhost", "test", "invalid", "local", "placeholder", "tbd", "todo",
+                               "yourwebsite", "yoursite", "yourdomain", "mydomain", "mysite", "domain", "website"})
 PLACEHOLDER_PATH = re.compile(r"placeholder|\btbd\b|\btodo\b|xxx|lorem", re.I)
 class JoinError(Exception):
     def __init__(self, gate: int, message: str) -> None:
@@ -100,8 +101,8 @@ def _check_source(item: dict, label: str) -> None:
     except ca_trail_filter.FilterError as error:
         raise JoinError(6, str(error)) from None
     parsed = urlparse(item["source"])
-    host = (parsed.hostname or "").lower()
-    if (not host or "." not in host or PLACEHOLDER_HOST.search(host) or re.fullmatch(r"[0-9.]+", host)
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if (not host or "." not in host or PLACEHOLDER_LABELS & set(host.split(".")) or re.fullmatch(r"[0-9.]+", host)
             or PLACEHOLDER_PATH.search(parsed.path + parsed.query)):
         raise JoinError(6, f"{label}: source {item['source']!r} is not a real page (placeholder or bare host)")
     if len(item["reason"].strip()) < 20:
@@ -120,7 +121,7 @@ def way_class_problems(wid: int, tags: dict[str, str], trail: str) -> list[str]:
     if name is not None and ca_trail_filter.fold(name) != ca_trail_filter.fold(trail):
         out.append(f"way {wid}: named {name!r} (only an unnamed way, or one named {trail!r}, may be joined)")
     for key, value in tags.items():
-        if key.startswith("name:") and ca_trail_filter.fold(value) != ca_trail_filter.fold(trail):
+        if (key.startswith("name:") or key.endswith("_name")) and ca_trail_filter.fold(value) != ca_trail_filter.fold(trail):
             out.append(f"way {wid}: {key}={value!r}")
     if tags.get("highway") not in ALLOWED_HIGHWAY:
         out.append(f"way {wid}: highway={tags.get('highway')!r} is not one of {sorted(ALLOWED_HIGHWAY)}")
@@ -138,6 +139,8 @@ def tag_problems(wid: int, tags: dict[str, str]) -> list[str]:
     if tags.get("bicycle") == "designated":
         out.append(f"way {wid}: bicycle=designated")
     for key, value in sorted(tags.items()):
+        if key.startswith(("access:", "foot:")) and value not in OK_ACCESS:
+            out.append(f"way {wid}: {key}={value}")
         if _banned(key) and value != "no":
             out.append(f"way {wid}: {key}={value}")
         for prefix in LIFECYCLE:

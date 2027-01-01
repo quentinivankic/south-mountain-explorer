@@ -447,3 +447,64 @@ def test_us_and_denmark_registries_do_not_carry_the_key():
     for name in ("dk-areas.json", "golden.json"):
         text = (ROOT / "trailforge/golden" / name).read_text(encoding="utf-8")
         assert "join_unnamed" not in text
+# ------------------------------------------------ review remediation --
+@pytest.mark.parametrize("source", ["https://example.com.au/x", "https://example.co.uk/x", "https://www.example.com./x",
+                                    "https://yourwebsite.com/x", "https://domain.com/x", "https://www.mydomain.org/x",
+                                    "https://trail.example.ca/x"])
+def test_gate6_wider_placeholder_hosts_are_refused(source):
+    with pytest.raises(ju.JoinError, match="gate 6"):
+        ju.validate_join_unnamed([entry(source=source)])
+@pytest.mark.parametrize("extra", [{"alt_name": "Other Path"}, {"official_name": "Other Path"}, {"loc_name": "Other Path"},
+                                   {"old_name": "Other Path"}, {"short_name": "Other Path"}, {"name_1": "x", "int_name": "Other"}])
+def test_gate2_mutation_other_name_tags_are_refused(extra):
+    if "name_1" in extra:
+        extra = {"int_name": "Other"}
+    refused(2, ways=dict([link(**extra)]))
+def test_gate2_other_name_tag_equal_to_the_trail_name_passes():
+    run(ways=dict([link(alt_name="test trail", loc_name="Test Trail")]))
+@pytest.mark.parametrize("tags", [{"access:foot": "no"}, {"foot:winter": "no"}, {"access:winter": "private"},
+                                  {"foot:bridge": "no"}, {"access:foot": "discouraged"}])
+def test_gate3_mutation_access_and_foot_variants_are_refused(tags):
+    refused(3, ways=dict([link(**tags)]))
+def test_gate3_access_and_foot_variants_with_allowed_values_pass():
+    run(ways=dict([link(**{"access:foot": "yes", "foot:level": "designated"})]))
+def _overlap_run(start_north):
+    """Another live trail starting start_north m north of LAT0, 5 m east of the 20 m way (500..520)."""
+    _, ev = run(others=[[pt(start_north, 5), pt(start_north + 60, 5)]])
+    return ev[0]["overlap_share"][101]
+def test_gate4_overlap_threshold_is_ten_percent_exactly():
+    assert _overlap_run(526.68) == pytest.approx(0.098, abs=0.002)        # just under 10% passes
+    refused(4, "another live trail", others=[[pt(526.62, 5), pt(586.62, 5)]])   # just over 10% (about 10.2%) refuses
+    refused(4, "another live trail", others=[[pt(526.3, 5), pt(586.3, 5)]])
+    assert _overlap_run(526.95) < 0.09
+def _inside_case(cut):
+    return _shifted_box(500.0 + cut)
+def test_gate4_inside_share_at_eighty_seven_percent_refuses_and_ninety_two_passes():
+    refused(4, "inside the boundary", boundary=_inside_case(2.6))        # 17.4 of 20 m = 87%
+    run(boundary=_inside_case(1.6))                                      # 18.4 of 20 m = 92%
+def test_gate1_link_rule_is_five_metres():
+    run(features=[trail(gap=6.0)], ways=dict([link(101, 500, 506)]))       # 6 m apart = two pieces, joined
+    refused(1, "one piece already", features=[trail(gap=4.0)], ways=dict([link(101, 500, 504)]))
+    refused(1, "not needed", ways=dict([way(101, [pt(500), pt(520, 6.0)])]))      # far end 6 m off piece B
+    run(ways=dict([way(101, [pt(500), pt(520, 4.0)])]))                         # far end 4 m off piece B
+def test_gate5_length_limit_is_exact_not_two_percent_loose():
+    run(ways=detour(101, 20, 74.5))                                       # 169 m against 170 m
+    refused(5, "over the", ways=detour(101, 20, 75.8))                    # 171.6 m
+def test_gate5_gap_limit_is_exact_not_two_percent_loose():
+    run(features=[trail(gap=199.0)], ways=dict([link(101, 500, 699)]))
+    refused(5, "bridged gap", features=[trail(gap=201.5)], ways=dict([link(101, 500, 701.5)]))
+def test_gate6_reason_length_minimum_is_twenty_characters():
+    base = "way 101 "
+    ju.validate_join_unnamed([entry(reason=(base + "x" * 12))])            # 20 characters
+    with pytest.raises(ju.JoinError, match="gate 6"):
+        ju.validate_join_unnamed([entry(reason=(base + "x" * 11))])        # 19 characters
+    with pytest.raises(ju.JoinError, match="gate 6"):
+        run(entries=[entry(reason=(base + "x" * 11))])
+def test_build_runs_the_gate7_other_trails_unchanged_check(monkeypatch):
+    real_copy, real_check, made = ju.copy.deepcopy, ju._check_result, []
+    monkeypatch.setattr(ju.copy, "deepcopy", lambda x: (made.append(real_copy(x)), made[-1])[1])
+    def tamper(*a, **k):
+        made[0][1]["properties"]["length_mi"] = 9.9
+        return real_check(*a, **k)
+    monkeypatch.setattr(ju, "_check_result", tamper)
+    refused(7, "Other Trail")

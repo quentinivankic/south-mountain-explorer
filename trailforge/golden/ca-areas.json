@@ -150,6 +150,20 @@
     },
     {
       "id": "cape-breton-highlands-national-park-ca-ns",
+      "remnant_drop": [
+        {
+          "name": "MacIntosh Brook Trail",
+          "source": "https://parks.canada.ca/pn-np/ns/cbreton/activ/randonnee-hiking",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): the Parks Canada hiking page lists the MacIntosh Brook trail (1.7 km). A 0.094 mi piece lies 25 m from the 0.385 mi main piece (no same-name way joins them); dropping it leaves one connected trail. Replay on the 2026-12-30 extract."
+        }
+      ],
+      "whole_route": [
+        {
+          "name": "Neils Brook Trail",
+          "source": "https://parks.canada.ca/pn-np/ns/cbreton/activ/randonnee-hiking/neils_brook",
+          "reason": "Whole route (N3, default 75% floor): the Parks Canada page for the Neils Brook Beach hike (2.5 km return, boreal forest to the Neils Harbour beach) covers this trail; the page title says Neils Brook Beach, the OSM way 1071365761 (highway=footway) is named Neils Brook Trail. The park polygon holds 0.80 of 0.90 mi (89%); no other area polygon holds the outside 0.10 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "ns",
       "state": "Canada",
       "relation_id": 4855583,
@@ -263,6 +277,13 @@
     },
     {
       "id": "kejimkujik-national-park-and-national-historic-site-ca-ns",
+      "remnant_drop": [
+        {
+          "name": "Snake Lake",
+          "source": "https://parks.canada.ca/pn-np/ns/kejimkujik/activ/rando-hiking",
+          "reason": "Stray remnants (N1, default 0.1 mi tier): the Parks Canada hiking page lists the Snake Lake Trail (3 km loop, closed until further notice). Two pieces of 0.045 mi (38 m away) and 0.044 mi (167 m away) lie off the 1.202 mi main piece; dropping them leaves one connected trail. Replay on the 2026-12-30 extract."
+        }
+      ],
       "province": "ns",
       "state": "Canada",
       "relation_id": 15670732,
@@ -416,6 +437,14 @@
     },
     {
       "id": "blue-mountain-birch-cove-lakes-wilderness-area-ca-ns",
+      "whole_route": [
+        {
+          "name": "Hobsons Lake Trail",
+          "source": "https://www.halifaxtrails.ca/kearney-lake-trail-system/",
+          "reason": "Whole route (M2, min_share 0.5): the Halifax Trails guide to the Blue Mountain-Birch Cove Lakes system lists Hobsons Lake among its trails (it does not print the trail name; OSM ways 187057989, 187057990, 283881913, 668103281, 668771222, 1572000815 do). The polygon holds 0.95 of 1.43 mi (66%); the outside 0.48 mi is in no other area polygon. Footway/path, sac_scale=hiking, no motor, piste or bike tags. Closes a boundary-clip break.",
+          "min_share": 0.5
+        }
+      ],
       "province": "ns",
       "state": "Canada",
       "relation_id": 4851205,
@@ -534,6 +563,11 @@
           "source": "https://www.openstreetmap.org/way/372269238",
           "reason": "Whole route (M2, curated): the park polygon cuts the OSM Eatonville Trail (two footways) at a notch; the park holds at least 50% of it and no other area polygon holds the outside part. OSM only; no agency page is readable by automation.",
           "min_share": 0.5
+        },
+        {
+          "name": "Coastal Trail",
+          "source": "https://parks.novascotia.ca/park/cape-chignecto",
+          "reason": "Whole route (N3, default 75% floor): the Nova Scotia Parks page for Cape Chignecto describes the Coastal Trail (hike-in from Red Rocks). The park polygon holds 12.35 of 12.39 mi (99.6%) of the OSM Coastal Trail (footway/path, foot=yes, no motor, piste or snowmobile tags); no other area polygon holds the outside 0.05 mi. Closes a boundary-clip break."
         }
       ],
       "province": "ns",
@@ -590,6 +624,13 @@
     },
     {
       "id": "cape-split-provincial-park-ca-ns",
+      "whole_route": [
+        {
+          "name": "Minas Basin Trail",
+          "source": "https://parks.novascotia.ca/park/cape-split",
+          "reason": "Whole route (N3, default 75% floor): the Nova Scotia Parks page for Cape Split describes the park hiking trail (about 13.2 km round trip); the name Minas Basin Trail is from OSM way 122321201 (highway=footway), which the page does not print. The polygon holds 3.63 of 3.74 mi (97.0%); no other area polygon holds the outside 0.11 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "ns",
       "state": "Canada",
       "relation_id": 6078134,
@@ -1541,6 +1582,13 @@
     },
     {
       "id": "taylor-head-provincial-park-ca-ns",
+      "whole_route": [
+        {
+          "name": "Beach Walk",
+          "source": "https://en.wikipedia.org/wiki/Taylor_Head_Provincial_Park",
+          "reason": "Whole route (N3, default 75% floor): the Wikipedia article on Taylor Head Provincial Park lists the Beach Walk (1 km, easy). The park polygon holds 1.32 of 1.35 mi (97.9%) of the OSM Beach Walk (ways 339087637, 1366379434, path/footway); no other area polygon holds the outside 0.03 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "ns",
       "state": "Canada",
       "relation_id": 4855744,
@@ -1772,6 +1820,13 @@
     },
     {
       "id": "waverley-salmon-river-long-lake-wilderness-area-ca-ns",
+      "whole_route": [
+        {
+          "name": "Salmon River Loop",
+          "source": "https://novascotiavacation.ca/regions/halifax/outdoor/crowbar-lake-trail/",
+          "reason": "Whole route (N3, default 75% floor): the Nova Scotia Tourism page for the Crowbar Lake trail network in this wilderness area lists the Salmon River Loop (18 km). The polygon holds 2.30 of 2.37 mi (97.0%) of the OSM loop (3 path ways, foot=designated, sac_scale=mountain_hiking, bicycle, motor_vehicle and snowmobile no); no other area polygon holds the outside 0.07 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "ns",
       "state": "Canada",
       "relation_id": 4851363,
@@ -1823,6 +1878,14 @@
     },
     {
       "id": "white-lake-wilderness-area-ca-ns",
+      "whole_route": [
+        {
+          "name": "South Granite Ridge Trail",
+          "source": "https://www.mta-ns.ca/south-granite-ridge-trail",
+          "reason": "Whole route (M2, min_share 0.5): the Musquodoboit Trailways Association page describes the South Granite Ridge Trail (backcountry, Ship Harbour Long Lake into White Lake Wilderness Area). The polygon holds 3.68 of 5.29 mi (69.5%) of the single OSM way w236641121; the outside 1.61 mi is in no other area polygon. R5 check: same highway=path, foot=yes, surface=ground way, no motor, piste or bike tags. Closes a boundary-clip break.",
+          "min_share": 0.5
+        }
+      ],
       "province": "ns",
       "state": "Canada",
       "relation_id": 4854496,
@@ -1850,6 +1913,13 @@
     },
     {
       "id": "whycocomagh-provincial-park-ca-ns",
+      "whole_route": [
+        {
+          "name": "Scout Trail",
+          "source": "https://parks.novascotia.ca/park/whycocomagh",
+          "reason": "Whole route (N3, default 75% floor): the Nova Scotia Parks page for Whycocomagh lists the Scout Trail. The park polygon holds 1.11 of 1.13 mi (98.2%) of the OSM Scout Trail (footway and path, foot=designated, motor_vehicle=no, sac_scale=mountain_hiking); no other area polygon holds the outside 0.02 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "ns",
       "state": "Canada",
       "relation_id": 4855753,
@@ -1987,6 +2057,18 @@
     },
     {
       "id": "crystal-crescent-beach-provincial-park-ca-ns",
+      "whole_route": [
+        {
+          "name": "Pennant Point Trail",
+          "source": "https://parks.novascotia.ca/park/crystal-crescent-beach",
+          "reason": "Whole route (N3, default 75% floor): the Nova Scotia Parks page for Crystal Crescent Beach names the hike to Pennant Point. The polygon holds 4.75 of 5.48 mi (86.7%); the outside 0.73 mi is in no other area polygon. R5 check: about 0.28 mi outside are gravel and boardwalk cycleway ways with foot and bicycle designated (same shared-use tagging as inside), 0.37 mi are footway; no motor, piste or snowmobile tags. Closes a boundary-clip break."
+        },
+        {
+          "name": "Spine Trail",
+          "source": "https://parks.novascotia.ca/park/crystal-crescent-beach",
+          "reason": "Whole route (N3, default 75% floor): the Spine Trail is the Pennant Point side route (OSM ways 339072314, 740048909, 936793377, highway=path, no motor or bike tags). The Nova Scotia Parks page names the Pennant Point hike, not the Spine Trail; the only page naming it (Trailforks) returns 403. The polygon holds 1.76 of 1.86 mi (94.9%); no other area polygon holds the outside 0.10 mi. Closes a boundary-clip break."
+        }
+      ],
       "province": "ns",
       "state": "Canada",
       "relation_id": 4855708,

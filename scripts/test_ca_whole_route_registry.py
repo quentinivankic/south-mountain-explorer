@@ -108,6 +108,8 @@ APPROVED_MIN_SHARE = {
     ("pacific-rim-national-park-reserve-of-canada-ca-bc", "South Beach Trail"): [],   # 70% floor (72.9% inside)
     ("parc-national-du-fjord-du-saguenay-ca-qc", "Sentier de la Statue"): [],   # 65% floor (70% inside)
     ("awenda-provincial-park-ca-on", "Robitaille Homestead Trail"): [],       # M2 0.5 floor (61.5% inside)
+    ("blue-mountain-birch-cove-lakes-wilderness-area-ca-ns", "Hobsons Lake Trail"): [],   # M2 0.5 floor (66% inside)
+    ("white-lake-wilderness-area-ca-ns", "South Granite Ridge Trail"): [],   # M2 0.5 floor (69.5% inside)
 }
 APPROVED_FLOOR = {("pacific-rim-national-park-reserve-of-canada-ca-bc", "South Beach Trail"): 0.7,
                   ("parc-national-du-fjord-du-saguenay-ca-qc", "Sentier de la Statue"): 0.65}

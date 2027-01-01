@@ -13050,6 +13050,13 @@
     },
     {
       "id": "whiteshell-provincial-park-ca-mb",
+      "whole_route": [
+        {
+          "name": "Mantario Trail",
+          "source": "https://www.gov.mb.ca/sd/parks/park-maps-and-locations/eastern/mantario-trail.html",
+          "reason": "Whole route (N3, default 75% floor): Manitoba Parks page for the Mantario Trail (60 km, Mantario Wilderness Zone, fetched 2026-12-31). OSM way 556632411 (494 m, highway=path, name Mantario Trail) bridges a 382 m boundary-clip break at the polygon edge; it adds 0.31 mi outside the park polygon (about 99% of the route stays inside) and that part is in no other area polygon. Replay on the 2026-12-30 extract: 6 pieces in 2 components to 3 pieces in 1 component, 37.95 to 38.26 mi."
+        }
+      ],
       "province": "mb",
       "state": "Canada",
       "relation_id": 2027251,

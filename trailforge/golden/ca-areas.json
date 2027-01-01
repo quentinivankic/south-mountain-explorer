@@ -2091,6 +2091,11 @@
       "id": "fundy-national-park-ca-nb",
       "remnant_drop": [
         {
+          "name": "Bennett Brook Trail",
+          "source": "https://parks.canada.ca/pn-np/nb/fundy/visit/sentiers-trails",
+          "reason": "Stray remnant (N1, default 0.1 mi tier): the Parks Canada Fundy trail table lists Bennett Brook (13 km return). A 0.025 mi piece lies 11.5 m from the 4.357 mi main piece (no same-name way joins them); dropping it leaves one connected trail. Replay on the 2026-12-30 extract."
+        },
+        {
           "name": "Goose River Trail",
           "source": "https://parks.canada.ca/pn-np/nb/fundy/visit/sentiers-trails/goose",
           "reason": "Stray remnants (N1): three separate pieces of 0.002 to 0.007 mi lie 1.0 to 1.1 km from the 4.60 mi main piece. The 172 m link piece (1.15 mi) is above the 0.1 mi threshold and stays."
@@ -2503,6 +2508,13 @@
     },
     {
       "id": "the-anchorage-provincial-park-ca-nb",
+      "whole_route": [
+        {
+          "name": "Red Point Trail",
+          "source": "https://www.openstreetmap.org/way/689369631",
+          "reason": "Whole route (N3, default 75% floor): the NB Parks page for The Anchorage (listed in this area's notes, Red Point boardwalk) names the Red Point trail; the page could not be fetched on 2026-12-31 (301 to parcsnbparks.ca, then 404), so the source is OSM way 689369631 (members 689369631, 696433838, 696507595). The park polygon holds 1.015 of 1.329 mi (76.4%) and the 0.31 mi outside is in no other area polygon. Closes a 483 m boundary-clip break."
+        }
+      ],
       "province": "nb",
       "state": "Canada",
       "relation_id": 9579538,
